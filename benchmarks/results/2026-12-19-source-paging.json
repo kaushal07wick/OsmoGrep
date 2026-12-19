@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-19",
+  "scope": "Default source-read paging and lossless long-line continuation; deterministic before/after regression evidence, not a model-quality or end-to-end speed score",
+  "source_commit": "5c829463f5fc03f9d1309bfa6bceb8e452e6914c",
+  "build": {
+    "base_commit": "1f90d2c71d77aa011585fb3b85944f23e7dd56ee",
+    "binary_sha256": "caef5fc8aac9900c6c77cbb620cf2ee79fbeca6e054d62001beb1e224f995a8a",
+    "build": "cargo build --locked --release",
+    "changes": {
+      "src/tools/read.rs": "b3ca865d0712427fd3f8d61b9c75752adaccfcec851e3c79096ca5356cba97ba"
+    },
+    "fixture_sha256": "abf60a684b3e6132fcf5089c50e88931457a4aa058db0adefcf355e5d25485ad",
+    "source_commit": "5c829463f5fc03f9d1309bfa6bceb8e452e6914c"
+  },
+  "paid_model_calls": 0,
+  "trigger": "A historical Click repository trial read three large files in parallel, returning 64,701 serialized tool-output bytes and triggering context summarization before edits. The summarization request timed out.",
+  "fixture": {
+    "sha256": "abf60a684b3e6132fcf5089c50e88931457a4aa058db0adefcf355e5d25485ad",
+    "context_window": 16384,
+    "source_files": 3,
+    "lines_per_file": 1000,
+    "before": {
+      "binary_sha256": "83d006bdefdf4e75b101c6f359c9c27d429fb887498127458387bf10f2f6bc89",
+      "source_commit": "f497d06f31710e2e15f1decfa088d065f503a658",
+      "serialized_tool_output_bytes": 57462,
+      "unexpected_compaction": true,
+      "outcome": "Fixture intentionally rejects premature compaction; the old binary aborts with an RPC error and produces no completed report.",
+      "log_sha256": "5f63e1d0558b6c47bf8af41881579b476dd80d3c6dbb024954a9ea00e6219f95"
+    },
+    "after": {
+      "binary_sha256": "caef5fc8aac9900c6c77cbb620cf2ee79fbeca6e054d62001beb1e224f995a8a",
+      "passed": 17,
+      "negative_scope_bytes": 4064,
+      "default_read_batch_bytes": 11901,
+      "checks": [
+        "greeting_without_tools",
+        "queued_turns_preserve_conversation",
+        "parallel_default_source_pages_fit_without_premature_compaction",
+        "invalid_edit_path_returns_tool_feedback_without_aborting_or_touching_external_files",
+        "identical_failed_actions_stop_before_execution_and_new_evidence_allows_recovery",
+        "negative_constraints_keep_compact_tools_and_original_user_message",
+        "independent_session_resume_and_full_history",
+        "permission_denial_preserves_files",
+        "turn_checkpoint_restore_and_conflict_protection",
+        "background_command_incremental_output_and_stdin",
+        "cancellation_is_responsive_and_rpc_remains_usable",
+        "provider_context_overflow_compacts_and_retries_once",
+        "in_loop_model_aware_compaction_archives_original_context",
+        "explicit_worker_isolation_includes_uncommitted_parent_changes",
+        "worker_permissions_and_reviewable_changes",
+        "worker_recursion_disabled",
+        "crash_recovery_keeps_completed_tools_without_automatic_reexecution"
+      ],
+      "model_requests": 50,
+      "paid_provider_calls": 0,
+      "scope": "Local process, filesystem, JSONL RPC, and deterministic HTTP fixtures; no model-quality or ultra-long-run claim"
+    },
+    "bytes_removed": 45561,
+    "measurement": "Serialized read-tool results from the same three-file fixture; bytes, not model tokens, latency or overall memory."
+  },
+  "behavior": [
+    "Default pages contain at most 200 lines and respect the existing 20 KiB output budget.",
+    "Explicit larger limits remain supported within the byte budget.",
+    "next_offset and next_column continue a partial long line at a validated UTF-8 byte boundary.",
+    "Leading blank lines are retained, zero limits are rejected even at EOF, and huge limits cannot overflow the line range.",
+    "The existing 20 MiB file-read budget and whole-file SHA-256 receipt remain unchanged."
+  ],
+  "rust_tests": {
+    "passed": 386,
+    "failed": 0,
+    "ignored": 7,
+    "log_sha256": "b5875671ba09436646d058aff958da60a39365181f89c754c63209e6abc528a2"
+  },
+  "native_checks": {
+    "schema_version": 1,
+    "binary_version": "osmogrep 0.4.9",
+    "binary_sha256": "caef5fc8aac9900c6c77cbb620cf2ee79fbeca6e054d62001beb1e224f995a8a",
+    "host": {
+      "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "architecture": "arm64",
+      "python": "3.14.7"
+    },
+    "paid_model_calls": 0,
+    "real_model_coding_score": null,
+    "checks": [
+      {
+        "name": "cli",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 1.156
+      },
+      {
+        "name": "provider",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 2.511
+      },
+      {
+        "name": "harness",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 4.152
+      },
+      {
+        "name": "team",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 11.412
+      },
+      {
+        "name": "lab",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 4.518
+      },
+      {
+        "name": "long-run",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 11.185
+      },
+      {
+        "name": "account",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 13.662
+      },
+      {
+        "name": "input",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 5.448
+      },
+      {
+        "name": "workspace",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 12.227
+      },
+      {
+        "name": "mac",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 71.521
+      },
+      {
+        "name": "mac-editor",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 7.348
+      }
+    ],
+    "note": "Fixture checks are reliability evidence, not a coding benchmark score."
+  },
+  "source_ci": [
+    "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50519917939",
+    "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50519917865"
+  ],
+  "limitations": [
+    "A 200-line page can require additional model requests when the rest of a file matters.",
+    "Read still loads and hashes files within the 20 MiB cap; this is an output/context fix, not a streaming filesystem implementation.",
+    "The controlled fixture verifies prevention of this premature compaction, not semantic retention over multi-hour coding tasks.",
+    "No installed binary was replaced and no release was published as part of this validation."
+  ]
+}

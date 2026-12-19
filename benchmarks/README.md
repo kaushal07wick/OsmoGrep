@@ -116,6 +116,23 @@ A separate, single post-repair model pass completed 9/10 tasks with 36 requests;
 retry semantics still failed. These exposed tasks and one unpaired pass cannot
 establish an improvement rate, and do not replace the frozen 60-trial baseline.
 
+The [retry diagnosis](results/2026-12-19-retry-validation.json) retains all 15
+additional attempts. Qwen failed three unchanged-baseline attempts, three with
+a stronger validation prompt, and three with a bounded completion reminder.
+Ministral 3B and 8B each passed one of three attempts on unchanged production
+source. Both instruction/reminder candidates were discarded. These are exposed
+task diagnostics; retry correctness remains unresolved.
+
+The [source-paging validation](results/2026-12-19-source-paging.json) records a
+separate fix prompted by excessive reads in a historical repository trial.
+Default reads now return at most 200 lines, with explicit larger ranges and
+UTF-8 byte cursors for continuing long lines. The identical three-file fixture
+returned 57,462 bytes before and 11,901 after; the old build prematurely invoked
+compaction while the candidate completed without it. This measures serialized
+tool-output bytes, not token savings or an overall speedup. The candidate passed
+386 Rust tests, 17 deterministic harness cases, all 11 native acceptance suites
+and both source CI workflows. It has not replaced the installed application.
+
 Build Pikachu from a recorded revision using its default Release options, keeping
 QuickJS and feedback enabled. The initial comparison pins
 `218b76ddb770a1d44e38a3e071e69eb81a26ab78`. Supply explicit binary paths; neither
