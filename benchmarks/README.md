@@ -2,7 +2,7 @@
 
 This setup evaluates the released OsmoGrep coding agent through [Harbor's installed-agent interface](https://docs.harborframework.com/agents/custom-agents). It preserves the native system prompt, tools, provider transport and agent loop. Harbor supplies isolated task containers and an independent verifier; an agent saying “done” is not a passing score.
 
-**Status: the free Debian-container controls passed; the first local-Ollama pilot finished without a successful task completion. Paid-provider runs remain disabled.** The adapter runs against Harbor 0.26.0. Existing Rust/UI/provider fixtures are regression checks, not a public coding-performance score.
+**Status: the free Debian-container controls passed. The first matched native pilot completed: OsmoGrep passed 22/30 attempts and Pikachu 8/30 on ten authored tasks with one local 4B model. This is not a public benchmark score. Paid-provider runs remain disabled.** The adapter runs against Harbor 0.26.0. Existing Rust/UI/provider fixtures are regression checks, not a public coding-performance score.
 
 ## Native Mac baseline
 
@@ -84,6 +84,37 @@ the same Mac. This is a diagnostic pilot, not Terminal-Bench, SWE-bench or evide
 from unfamiliar repositories. Python, JavaScript and SQLite graders check actual
 behavior; all ten reject the original broken fixtures and accept independent
 solutions. The original three-case live smoke command remains compatible.
+
+The [December 19 matched record](results/2026-12-19-matched-macos.json) includes
+all 60 attempts, setup calibrations, binary/source hashes and raw artifact hashes.
+Both binaries used the same Qwen3 4B Instruct model, 16K context, 2K maximum
+output, ten-request limit and 90-second timeout on an M1 Pro with 16 GiB RAM.
+
+| Harness | Passed attempts | Model requests | Time across all attempts |
+| --- | --- | --- | --- |
+| OsmoGrep | 22/30 | 105 | 888 s |
+| Pikachu | 8/30 | 210 | 1,346 s |
+
+These are native agent/model outcomes, not isolated harness latency. Failed
+attempts count toward time; two Pikachu timeouts have incomplete usage, so its
+aggregate token totals remain unknown. All original tests and `KEEP.txt` were
+preserved. OsmoGrep still failed configuration merging, retry semantics and
+Unicode handling in eight attempts. Its success summaries did not override
+the independent graders. Full raw traces remain local, not published artifacts.
+The calibration used `bug_fix`, so that task is not held out. Repeated small
+tasks establish neither unfamiliar-repository ability nor general superiority.
+
+The subsequent [repair validation](results/2026-12-19-harness-recovery.json)
+keeps its evidence separate: 383 Rust tests, 16 deterministic harness cases and
+all 11 native acceptance suites passed. Invalid edit paths now return tool
+feedback, identical failed actions stop before execution after three failures,
+and identical replacements are rejected. English negation hints keep
+unrequested specialist schemas out of the request: the captured tools array
+fell from 5,336 to 3,642 bytes without changing the original user message.
+This measures schema bytes, not token savings or end-to-end speedup.
+A separate, single post-repair model pass completed 9/10 tasks with 36 requests;
+retry semantics still failed. These exposed tasks and one unpaired pass cannot
+establish an improvement rate, and do not replace the frozen 60-trial baseline.
 
 Build Pikachu from a recorded revision using its default Release options, keeping
 QuickJS and feedback enabled. The initial comparison pins
@@ -214,4 +245,4 @@ Checked 2026-11-16 against the [site](https://unharnessed.dev/en#bench) and [pub
 
 The records also disclose mixed Opus versions on `atrx-vep-crispr` and `formal-crypto`, an OOM rerun for `jax-speedrun-gpu`, and a prompt-change rerun for `production-planning`. The landing-page comparison graphic contains a “Placeholder data” label. These are reasons to distinguish a self-reported demonstration from a reproduced, matched comparison; they do not by themselves invalidate every result. A shell-capable harness can already batch Python work, so the claim that fixed tools necessarily require one model call per file is too broad.
 
-We have not reproduced their runs, verified their reported bills, or established that OsmoGrep outperforms any harness. This adapter prepares that measurement without inventing a score.
+We have not reproduced their runs or verified their reported bills. These checks do not establish that OsmoGrep generally outperforms another harness.

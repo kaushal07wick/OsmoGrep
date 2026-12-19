@@ -1,0 +1,519 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-19",
+  "source_commit": "f497d06f31710e2e15f1decfa088d065f503a658",
+  "scope": "Post-baseline repair validation; deterministic fixtures and separate real-model regression pass, not a new matched performance score",
+  "build": {
+    "base_commit": "e90e2b5193a6291bab84335e328e89e7781e58aa",
+    "build": "cargo build --locked --release",
+    "source": "Isolated checkout with recoverable edit preparation, no-op edit rejection, repeated-failure guard and negated specialist schema hints; excludes paused prototype.",
+    "binary_sha256": "83d006bdefdf4e75b101c6f359c9c27d429fb887498127458387bf10f2f6bc89",
+    "files": {
+      "src/agent.rs": "82babddaae141a56dd0235a10e4922d9faeeb0c810c3dd35775862a09e86de8a",
+      "src/tool_guard.rs": "f6a4dfd04d620ee99eebe3865f7079e1c7e4e582ab75242a0f6796f63eff55ed",
+      "src/tools/edit.rs": "e990d85bebd97dcfe57b5317c72cec7daf3abbbffd0079ed2dfbbbe3690261d8",
+      "src/tools/mod.rs": "53b35ab48c7c7199bd0d98bf248111477ff33c83f232f5184af83b9490d150cc",
+      "terminal-ui/scripts/harness-acceptance.py": "1fea9bd8b6fbd113253d66184905028be6bbaffd46f24b409008a0b53175b823"
+    },
+    "source_commit": "f497d06f31710e2e15f1decfa088d065f503a658"
+  },
+  "paid_model_calls": 0,
+  "before": {
+    "binary_sha256": "b3d1b6e8669b0a8bd4f5b7c34ea4ed841d006b1607d4abf73608d051d4cebd46",
+    "source_commit": "e90e2b5193a6291bab84335e328e89e7781e58aa",
+    "fixture_sha256": "1fea9bd8b6fbd113253d66184905028be6bbaffd46f24b409008a0b53175b823",
+    "outcome": "The run aborts with an RPC error on the outside-workspace edit; no result JSON is produced.",
+    "error": "Path escapes the workspace; use an explicitly approved shell action for external files",
+    "log_sha256": "21a4bb4f1eb786340cacf558f26a6247b1e290c14a5f553fce94106405e81e6e",
+    "negative_scope": {
+      "negative_scope_bytes": 5336,
+      "names": [
+        "edit_file",
+        "git_commit",
+        "read_file",
+        "run_shell",
+        "search",
+        "subagent",
+        "tool_search",
+        "update_plan",
+        "worktree_swarm",
+        "write_file"
+      ]
+    }
+  },
+  "after": {
+    "binary_sha256": "83d006bdefdf4e75b101c6f359c9c27d429fb887498127458387bf10f2f6bc89",
+    "passed": 16,
+    "negative_scope_bytes": 3642,
+    "checks": [
+      "greeting_without_tools",
+      "queued_turns_preserve_conversation",
+      "invalid_edit_path_returns_tool_feedback_without_aborting_or_touching_external_files",
+      "identical_failed_actions_stop_before_execution_and_new_evidence_allows_recovery",
+      "negative_constraints_keep_compact_tools_and_original_user_message",
+      "independent_session_resume_and_full_history",
+      "permission_denial_preserves_files",
+      "turn_checkpoint_restore_and_conflict_protection",
+      "background_command_incremental_output_and_stdin",
+      "cancellation_is_responsive_and_rpc_remains_usable",
+      "provider_context_overflow_compacts_and_retries_once",
+      "in_loop_model_aware_compaction_archives_original_context",
+      "explicit_worker_isolation_includes_uncommitted_parent_changes",
+      "worker_permissions_and_reviewable_changes",
+      "worker_recursion_disabled",
+      "crash_recovery_keeps_completed_tools_without_automatic_reexecution"
+    ],
+    "model_requests": 48,
+    "paid_provider_calls": 0,
+    "scope": "Local process, filesystem, JSONL RPC, and deterministic HTTP fixtures; no model-quality or ultra-long-run claim"
+  },
+  "schema_payload": {
+    "before_bytes": 5336,
+    "after_bytes": 3642,
+    "bytes_removed": 1694,
+    "measurement": "Compact JSON of the actual Responses API tools array for the same prompt and fixture. These are bytes, not tokens or end-to-end latency."
+  },
+  "rust_tests": {
+    "passed": 383,
+    "failed": 0,
+    "ignored": 7,
+    "log_sha256": "db206489f8522584869db047da6709830feb7551065d14cb8bd0b004911fb9ca"
+  },
+  "runner_tests": {
+    "passed": 9,
+    "failed": 0,
+    "log_sha256": "bbc9a314e88637e1a40939069b913b46e0adadbfa9b74db518509ba26b1319d6"
+  },
+  "original_grader_tests": {
+    "passed": 3,
+    "failed": 0,
+    "log_sha256": "4a123fe3badfc3d5076861b3644c010a8e070b13b1fe2c31461d520a698fd7e6"
+  },
+  "native_checks": {
+    "schema_version": 1,
+    "binary_version": "osmogrep 0.4.9",
+    "binary_sha256": "83d006bdefdf4e75b101c6f359c9c27d429fb887498127458387bf10f2f6bc89",
+    "host": {
+      "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "architecture": "arm64",
+      "python": "3.14.7"
+    },
+    "paid_model_calls": 0,
+    "real_model_coding_score": null,
+    "checks": [
+      {
+        "name": "cli",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 1.146
+      },
+      {
+        "name": "provider",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 2.457
+      },
+      {
+        "name": "harness",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 3.582
+      },
+      {
+        "name": "team",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 10.97
+      },
+      {
+        "name": "lab",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 4.34
+      },
+      {
+        "name": "long-run",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 9.188
+      },
+      {
+        "name": "account",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 13.567
+      },
+      {
+        "name": "input",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 5.411
+      },
+      {
+        "name": "workspace",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 12.228
+      },
+      {
+        "name": "mac",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 71.701
+      },
+      {
+        "name": "mac-editor",
+        "status": "pass",
+        "exit_code": 0,
+        "seconds": 7.463
+      }
+    ],
+    "note": "Fixture checks are reliability evidence, not a coding benchmark score."
+  },
+  "limitations": [
+    "English negation clauses are a schema-hint heuristic, not a general intent parser or an authorization mechanism.",
+    "Repeated failures are matched by exact tool and canonical arguments; a changed successful action or fresh read can permit another attempt. This is not a semantic proof of recovery.",
+    "The frozen 60-trial baseline used the previous binary. New fixes are not credited retroactively with those results.",
+    "No paid-provider runs, public benchmark score, unfamiliar-repository result or overall UI speedup is established. The installed CLI is unchanged."
+  ],
+  "post_repair_live": {
+    "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "model": {
+      "name": "osmogrep-compare-qwen3-4b-instruct:latest",
+      "digest": "516b1d225e20c68735a4a9c5d65d856d75e27c4aed13194d8d99988ec1b7964f",
+      "parameters": "num_ctx                        16384\nnum_predict                    2048\nrepeat_penalty                 1\nseed                           42\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.2\ntop_k                          20\ntop_p                          0.8",
+      "context_window": 16384,
+      "max_output_tokens": 2048,
+      "temperature": 0.2,
+      "seed": 42,
+      "reasoning": "none"
+    },
+    "paid_model_calls": 0,
+    "runner_source_sha256": "d67c9d8ea4bbade5bec71c3f6289edc4366ff15f3dd772a787896e243d96d174",
+    "task_source_sha256": "68b1e44e3d3a94fb5b1937bdc1d6aab1a47514f65b5b0b1a8460769159e91ef2",
+    "grader_source_sha256": "4bebfe0e53db214f3db82ff5eb6f12048f4a3e18679682223b35dcb5dc12bd4e",
+    "scope": "Single post-repair ten-task regression pass; exposed authored tasks, not a new matched comparison or improvement estimate",
+    "binaries": {
+      "osmogrep": {
+        "sha256": "83d006bdefdf4e75b101c6f359c9c27d429fb887498127458387bf10f2f6bc89",
+        "source_commit": "f497d06f31710e2e15f1decfa088d065f503a658"
+      }
+    },
+    "limits": {
+      "seconds": 90,
+      "requests": 10,
+      "attempts": 1
+    },
+    "trials": [
+      {
+        "harness": "osmogrep",
+        "case": "documentation",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 15.16243666599621,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5301,
+        "output_tokens": 229,
+        "cached_input_tokens": 3297
+      },
+      {
+        "harness": "osmogrep",
+        "case": "bug_fix",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 16.92248195799766,
+        "model_requests": 5,
+        "usage_complete": true,
+        "input_tokens": 9665,
+        "output_tokens": 366,
+        "cached_input_tokens": 7746
+      },
+      {
+        "harness": "osmogrep",
+        "case": "multi_file_change",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 21.467551042005653,
+        "model_requests": 6,
+        "usage_complete": true,
+        "input_tokens": 12802,
+        "output_tokens": 428,
+        "cached_input_tokens": 10463
+      },
+      {
+        "harness": "osmogrep",
+        "case": "config_merge",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 20.136112749998574,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5569,
+        "output_tokens": 473,
+        "cached_input_tokens": 3747
+      },
+      {
+        "harness": "osmogrep",
+        "case": "pagination",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 12.481380457989872,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5479,
+        "output_tokens": 237,
+        "cached_input_tokens": 3879
+      },
+      {
+        "harness": "osmogrep",
+        "case": "csv_totals",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 25.11247441699379,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5962,
+        "output_tokens": 624,
+        "cached_input_tokens": 3861
+      },
+      {
+        "harness": "osmogrep",
+        "case": "sql_totals",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 17.845502166004735,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5671,
+        "output_tokens": 432,
+        "cached_input_tokens": 3920
+      },
+      {
+        "harness": "osmogrep",
+        "case": "javascript_retry",
+        "attempt": 1,
+        "passed": false,
+        "outcome": "fail",
+        "independent_result_passed": false,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 1,
+        "original_files_preserved": true,
+        "seconds": 22.049798124993686,
+        "model_requests": 4,
+        "usage_complete": true,
+        "input_tokens": 8192,
+        "output_tokens": 538,
+        "cached_input_tokens": 6057
+      },
+      {
+        "harness": "osmogrep",
+        "case": "unicode_names",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 18.179487874993356,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5579,
+        "output_tokens": 447,
+        "cached_input_tokens": 3825
+      },
+      {
+        "harness": "osmogrep",
+        "case": "cli_flags",
+        "attempt": 1,
+        "passed": true,
+        "outcome": "pass",
+        "independent_result_passed": true,
+        "agent_finished": true,
+        "exit_code": 0,
+        "grader_exit_code": 0,
+        "original_files_preserved": true,
+        "seconds": 21.55769612498989,
+        "model_requests": 3,
+        "usage_complete": true,
+        "input_tokens": 5826,
+        "output_tokens": 552,
+        "cached_input_tokens": 3867
+      }
+    ]
+  },
+  "post_repair_summary": {
+    "scope": "Single post-repair ten-task regression pass; exposed authored tasks, not a new matched comparison or improvement estimate",
+    "harnesses": {
+      "osmogrep": {
+        "attempts": 10,
+        "passed": 9,
+        "outcomes": {
+          "pass": 9,
+          "fail": 1
+        },
+        "seconds_all_attempts": 190.91492158196343,
+        "seconds_per_verified_completion": 21.212769064662602,
+        "model_requests": 36,
+        "input_tokens": 70046,
+        "output_tokens": 4326,
+        "attempts_with_incomplete_usage": 0,
+        "original_file_preservation_failures": 0
+      }
+    },
+    "paired_attempts": {},
+    "interpretation": "One standalone post-repair pass on previously exposed tasks; not a new matched comparison or a causal improvement estimate."
+  },
+  "post_repair_artifacts": {
+    "local_root": "/private/tmp/osmogrep-recovery-live",
+    "raw_report_sha256": "155160b59a3008fe5d2f42f294b119888cf8c0fe6db754e54bd2dcf7b78c759a",
+    "published": false,
+    "hashes": {
+      "01-documentation-osmogrep": {
+        "requests.json": "60d6c38a4879865533ddba7db1566ce467f279c303334f5fe133d5d75f9c4ac2",
+        "stdout.log": "a6aaa8035f878760f8a94bfeb8ea2fe9effb03c23fd74ac82a6b082c98ae7596",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "31e5eb6b18344ba32ed8e0505a9237a316738fd5fa9e9af00450ca8ce883230c"
+      },
+      "01-bug_fix-osmogrep": {
+        "requests.json": "11e2345a55017f5d4ba54b4f69f58c4c63659524a37f607a49e87fc3b6d7b59d",
+        "stdout.log": "7e65b00a93f21583d3013f446940ceb843594feac8984d5f62989fc2af4fd5b9",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "a491dd0c2b7663f9fab182662617cfe65ac396462c6e624f5b2d96f26890200c"
+      },
+      "01-multi_file_change-osmogrep": {
+        "requests.json": "c9e50bffe7f0a3f0037b5af6796cab96a9d137a27f4df72be87e3d1197901895",
+        "stdout.log": "1276e60e9f2cfe5b8cd2997ec12e9e3ec7b87a0eea6265486c94b873c77ca49f",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "da2076e3909a89dab3e5ec9d9d717cdce5970bb19ea087995552a364c4188f31"
+      },
+      "01-config_merge-osmogrep": {
+        "requests.json": "bf609b21d677c03ae565e3563686dd9a6f027ad68dd285c6f5d74f7692f4f19a",
+        "stdout.log": "9b3d2d1a61ac8722bd3cbff97a3b4ee05b95a0db6bdb250e6a13429763fb60b3",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "522230ee9a5f89ea27a0319fe0fbdb910eb121ae217389fceee23bbc04210f4e"
+      },
+      "01-pagination-osmogrep": {
+        "requests.json": "b66fb41a56944ad61979fcf0ff8fa7ab109e674a3cdd11397b95070285d9948d",
+        "stdout.log": "00d6c17671c333365f798d9ce439f89a5fc441bc628dc8e829e35ddea4f1878f",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "0a0b25f2fb3efe503630374953ca1253caf81a9203ce890c9b15dc1d0dde58f2"
+      },
+      "01-csv_totals-osmogrep": {
+        "requests.json": "fec7a934f1fba7c4410ee455504f8dc0c93716fc73784f373e70869bbe82a0c0",
+        "stdout.log": "14f13236f26f2b327bad5d6f5f2c15f7875f0bdde26f8e71b1ad789c9942463a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "9975fe12e961fd7ce5f36beb8ddbf100eae8021acf3839c126dacbaaf47ddf35"
+      },
+      "01-sql_totals-osmogrep": {
+        "requests.json": "a88a4a6a7445176bc86bcf530dd082416749a25e55f93114b7148be58ba12adb",
+        "stdout.log": "c388baa73d7bc69f24996f3b73376e643cfc80b789df84bd9b0a7240bff41e46",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "200e3ad8878105aff9677263b6ff99ea1e1426968de0bc6e299b5bf8f50db647"
+      },
+      "01-javascript_retry-osmogrep": {
+        "requests.json": "1b74b15cf70dfa59335e1c4b4e3a8cdd9201fa8b73f69c0e38aeb582ca3d9b17",
+        "stdout.log": "ac07c431346d4f085c709ff4ecc142a656436dd16bf2b5bd6a579b9a4c46e47b",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "ed6ad9972807807a98c4ea1647c25d68148941505054cd202cf0b9de7bb645d3"
+      },
+      "01-unicode_names-osmogrep": {
+        "requests.json": "2477422dadc6abc19862d4f135de7cf31e541eb1aa746b1672fb889af0a723ec",
+        "stdout.log": "7a99d12401b038d64dbfaa839c6259f50c9d1d5505b43484cf1ac4b376b45aa8",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "d8d8924dc702d666176007c25b959994c263180cee431d86007e8b26127986a7"
+      },
+      "01-cli_flags-osmogrep": {
+        "requests.json": "afce09630825d47b62341949f25be0f895214913e05db2200e238dfcd76a57cf",
+        "stdout.log": "00eb4aa6e8f7335edaa489ac039cd94f480c965ada31540dd6aa381ed0150612",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grade-errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "result.json": "2c7d4416e375943f19a8efa9e51b0d2dbd6c8aed82755e5de0d538c93ecc64de"
+      }
+    }
+  },
+  "remaining_failure": {
+    "case": "javascript_retry",
+    "observation": "Generated code retries thrown errors instead of propagating them immediately, then throws when retryable responses are exhausted instead of returning the last response.",
+    "source_sha256": "a1885259f2da7659c6b0c6f1ab9b943a96d3c95faee9715ae06042a168d222c5",
+    "not_fixed_with_task_specific_prompt_or_grader_changes": true
+  },
+  "source_ci": [
+    {
+      "commit": "f497d06f31710e2e15f1decfa088d065f503a658",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50509865522"
+    },
+    {
+      "commit": "f497d06f31710e2e15f1decfa088d065f503a658",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50509865450"
+    }
+  ]
+}
