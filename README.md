@@ -28,7 +28,7 @@
 
 ## Get started
 
-Install a prebuilt release with npm or pnpm (no Rust toolchain):
+Run `npx addfmb osmogrep` in a trusted project to install OsmoGrep as a dev dependency and start it. For a global install, choose npm or pnpm.
 
 ```sh
 npm install -g osmogrep

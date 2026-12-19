@@ -14,7 +14,7 @@ pnpm add -g osmogrep
 Pick one command. The small npm package downloads and verifies the matching native
 binary on first launch, then reuses its user-cache copy. Install scripts are not
 required, including under pnpm. It supports macOS arm64/x64, Linux x64 with glibc,
-and Windows x64. You can also run `npx osmogrep` or `pnpm dlx osmogrep`.
+and Windows x64. You can also run `npx addfmb osmogrep` or `pnpm dlx osmogrep`.
 GitHub releases retain `osmogrep-npm.tgz` for direct tarball installation.
 See [npm packaging](../npm/README.md).
 

@@ -10,8 +10,7 @@ pnpm add -g osmogrep
 osmogrep
 ```
 
-You can also use `npx osmogrep` or `pnpm dlx osmogrep`. GitHub releases include
-the same launcher as `osmogrep-npm.tgz` for direct tarball installation.
+To install and start in one project, run `npx addfmb osmogrep`. It adds OsmoGrep as a development dependency. For a temporary session, run `pnpm dlx osmogrep`. GitHub releases include a launcher tarball named `osmogrep-npm.tgz`.
 
 Requires Node.js 22.19+. This small package downloads the matching, checksummed
 Rust executable on its first launch and reuses it afterward. It does not depend
