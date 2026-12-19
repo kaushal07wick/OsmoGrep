@@ -50,6 +50,13 @@ class Model(http.server.BaseHTTPRequestHandler):
             requests.append(body)
             inputs = body['input']
             if any('Produce a factual handoff summary' in str(m.get('content', '')) for m in inputs if m.get('role') == 'system'):
+                if phases.get('reading_default_pages'):
+                    for archive in (project / '.context/osmogrep-runs').glob('*.context-*.json'):
+                        history = json.loads(archive.read_text())
+                        if any('CASE_READ_BUDGET' in str(m.get('content', '')) for m in history):
+                            size = sum(len(m.get('output', '').encode()) for m in history if m.get('type') == 'function_call_output')
+                            print(json.dumps({'default_read_batch_unexpected_compaction':True,'default_read_batch_bytes':size}),flush=True)
+                    raise AssertionError('Default read batch unexpectedly required compaction')
                 output = [text('The user requires CASE_CONTEXT to preserve REQUIREMENT_947. Reading large.txt completed. Continue the current task; no tests or delegation were requested.')]
             else:
                 index = max(i for i, m in enumerate(inputs) if m.get('role') == 'user')
@@ -85,6 +92,17 @@ class Model(http.server.BaseHTTPRequestHandler):
                             output = [call('subagent', {'action': 'changes', 'id': worker['id']})]
                         else:
                             output = [call('subagent', {'action': 'status', 'id': worker['id'], 'wait_ms': 1000})]
+                elif 'CASE_READ_BUDGET' in prompt:
+                    if not outputs:
+                        phases['reading_default_pages'] = True
+                        output = [call('read_file', {'path': f'page-{n}.py'}) for n in range(3)]
+                    else:
+                        assert len(outputs) == 3
+                        assert all(item['lines'] == 200 and item['next_offset'] == 200 and item['next_column'] == 0 for item in outputs), outputs
+                        phases['default_read_batch_bytes'] = sum(len(m['output'].encode()) for m in inputs if m.get('type') == 'function_call_output')
+                        phases['reading_default_pages'] = False
+                        print(json.dumps({'default_read_batch_bytes':phases['default_read_batch_bytes']}),flush=True)
+                        output = [text('Three source pages fit without a context summary.')]
                 elif 'CASE_NEGATIVE_SCOPE' in prompt:
                     phases['negative_scope_bytes'] = len(json.dumps(body['tools'], separators=(',', ':')).encode())
                     phases['negative_scope_names'] = [t['name'] for t in body['tools']]
@@ -137,14 +155,14 @@ class Model(http.server.BaseHTTPRequestHandler):
                         assert 'REQUIREMENT_947' in prompt
                         output = [text('Completed CASE_CONTEXT while preserving REQUIREMENT_947.')]
                     elif not outputs:
-                        output = [call('read_file', {'path': 'large.txt'})]
+                        output = [call('read_file', {'path': 'large.txt', 'limit': 1000})]
                     else:
                         raise AssertionError('Expected in-loop compaction before the next model request')
                 elif 'CASE_OVERFLOW' in prompt:
                     phase = phases.get('overflow', 0)
                     phases['overflow'] = phase + 1
                     if phase == 0:
-                        output = [call('read_file', {'path': 'large.txt'})]
+                        output = [call('read_file', {'path': 'large.txt', 'limit': 1000})]
                     elif phase == 1:
                         self.reply({'error': {'code': 'context_length_exceeded', 'message': 'maximum context length exceeded'}}, 400)
                         return
@@ -253,6 +271,8 @@ with tempfile.TemporaryDirectory(prefix='osmogrep-harness-') as folder:
     (project / 'recovery.txt').write_text('BEFORE\n')
     (temporary / 'outside.txt').write_text('USER_EXTERNAL\n')
     (project / 'large.txt').write_text('large line with relevant code context\n' * 1000)
+    for n in range(3):
+        (project / f'page-{n}.py').write_text("value = 'example'\n" * 1000)
     subprocess.run(['git', 'init', '-q', str(project)], check=True)
     subprocess.run(['git', '-C', str(project), 'add', '.'], check=True)
     subprocess.run(['git', '-C', str(project), '-c', 'user.name=Kaushal Choudhary', '-c', 'user.email=kaushalc64@gmail.com', 'commit', '-qm', 'fixture baseline'], check=True)
@@ -279,6 +299,13 @@ with tempfile.TemporaryDirectory(prefix='osmogrep-harness-') as folder:
         assert session['id'] == first.ready['session_id'] and len(session['messages']) >= 7
         assert any(isinstance(e.get('usage', {}).get('input'), int) or isinstance(e.get('usage', {}).get('input_tokens'), int) for e in first.events if e.get('type') == 'usage'), first.events
         first.close()
+        (config / 'config.toml').write_text('[model_options."openai/fixture-model"]\ncontext_window = 16384\nmax_output_tokens = 2048\nreasoning = "none"\n')
+        paged = Client(project, env)
+        clients.append(paged)
+        paged.prompt('CASE_READ_BUDGET: inspect the three source files in parallel.')
+        results.append('parallel_default_source_pages_fit_without_premature_compaction')
+        paged.close()
+        (config / 'config.toml').write_text('')
         scoped = Client(project, env)
         clients.append(scoped)
         scoped.prompt('CASE_NEGATIVE_SCOPE: Fix the parser. Do not commit or delegate.')
@@ -404,6 +431,7 @@ with tempfile.TemporaryDirectory(prefix='osmogrep-harness-') as folder:
 
 report = {'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(), 'passed': len(results),
           'negative_scope_bytes':phases.get('negative_scope_bytes'),
+          'default_read_batch_bytes':phases.get('default_read_batch_bytes'),
           'checks': results, 'model_requests': len(requests), 'paid_provider_calls': 0,
           'scope': 'Local process, filesystem, JSONL RPC, and deterministic HTTP fixtures; no model-quality or ultra-long-run claim'}
 args.output.parent.mkdir(parents=True, exist_ok=True)
