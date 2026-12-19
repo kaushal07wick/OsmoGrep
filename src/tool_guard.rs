@@ -5,6 +5,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 const EXACT_FAILURE_WARN_AFTER: usize = 2;
+const EXACT_FAILURE_STOP_AFTER: usize = 3;
 const SAME_TOOL_FAILURE_WARN_AFTER: usize = 3;
 const NO_PROGRESS_WARN_AFTER: usize = 2;
 
@@ -24,6 +25,20 @@ pub struct ToolLoopGuard {
 }
 
 impl ToolLoopGuard {
+    pub fn before_call(&self, name: &str, args: &Value) -> Option<String> {
+        if self.exact_failure_counts.is_empty()
+            || !matches!(
+                name,
+                "run_shell" | "write_file" | "edit_file" | "patch" | "notebook_edit"
+            )
+        {
+            return None;
+        }
+        (self.exact_failure_counts.get(&tool_signature(name, args)).copied().unwrap_or(0)
+            >= EXACT_FAILURE_STOP_AFTER)
+            .then(|| format!("Stopped an identical failed {name} action before execution. Inspect the failure and change strategy; unchanged retries cannot make progress."))
+    }
+
     pub fn after_call(
         &mut self,
         tool_name: &str,
@@ -59,6 +74,16 @@ impl ToolLoopGuard {
             return None;
         }
 
+        if tool_name == "run_shell" && result["running"] == true {
+            return None;
+        }
+        if matches!(
+            tool_name,
+            "write_file" | "edit_file" | "patch" | "notebook_edit" | "run_shell"
+        ) {
+            self.exact_failure_counts.clear();
+            self.same_tool_failure_counts.clear();
+        }
         self.exact_failure_counts.remove(&signature);
         self.same_tool_failure_counts.remove(tool_name);
 
@@ -84,6 +109,11 @@ impl ToolLoopGuard {
                 1
             }
         };
+
+        if tool_name == "read_file" && count == 1 {
+            self.exact_failure_counts.clear();
+            self.same_tool_failure_counts.clear();
+        }
 
         (count >= NO_PROGRESS_WARN_AFTER).then(|| ToolLoopWarning {
             code: "idempotent_no_progress",
@@ -165,6 +195,53 @@ fn canonical_json(value: &Value) -> Value {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn blocks_repeated_failures_until_new_evidence_or_success() {
+        let mut guard = ToolLoopGuard::default();
+        let args = json!({"cmd":"missing-command"});
+        guard.after_call(
+            "read_file",
+            &json!({"path":"source"}),
+            &json!({"text":"source"}),
+        );
+        for _ in 0..3 {
+            assert!(guard.before_call("run_shell", &args).is_none());
+            guard.after_call("run_shell", &args, &json!({"exit_code":1}));
+        }
+        assert!(guard.before_call("run_shell", &args).is_some());
+        assert!(guard
+            .before_call("run_shell", &json!({"cmd":"other-command"}))
+            .is_none());
+        assert!(guard.before_call("read_file", &args).is_none());
+        guard.after_call(
+            "read_file",
+            &json!({"path":"source"}),
+            &json!({"text":"source"}),
+        );
+        assert!(guard.before_call("run_shell", &args).is_some());
+        guard.after_call(
+            "run_shell",
+            &json!({"session_id":"active"}),
+            &json!({"running":true}),
+        );
+        assert!(guard.before_call("run_shell", &args).is_some());
+        guard.after_call(
+            "read_file",
+            &json!({"path":"source"}),
+            &json!({"text":"changed source"}),
+        );
+        assert!(guard.before_call("run_shell", &args).is_none());
+        for _ in 0..3 {
+            guard.after_call("run_shell", &args, &json!({"exit_code":1}));
+        }
+        guard.after_call(
+            "run_shell",
+            &json!({"cmd":"repair-environment"}),
+            &json!({"running":false,"exit_code":0}),
+        );
+        assert!(guard.before_call("run_shell", &args).is_none());
+    }
 
     #[test]
     fn warns_on_repeated_identical_failure() {

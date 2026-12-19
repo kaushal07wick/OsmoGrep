@@ -103,8 +103,9 @@ pub struct ToolScope {
 impl ToolScope {
     pub fn for_prompt(prompt: &str) -> Self {
         let lower = prompt.to_ascii_lowercase();
-        let ultracode = has_ultracode_suffix(&lower);
-        let include_devices = lower
+        let hints = affirmative_tool_hints(&lower);
+        let ultracode = has_ultracode_suffix(&hints);
+        let include_devices = hints
             .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
             .any(|word| {
                 matches!(
@@ -126,7 +127,7 @@ impl ToolScope {
             include_team: crate::team::enabled() || crate::team::mentions_peer(prompt),
             chat_only: is_small_talk(prompt),
             include_web: contains_any(
-                &lower,
+                &hints,
                 &[
                     "http://",
                     "https://",
@@ -143,7 +144,7 @@ impl ToolScope {
             ),
             include_mcp: crate::mcp::is_enabled() || include_devices,
             include_intelligence: contains_any(
-                &lower,
+                &hints,
                 &[
                     "code graph",
                     "query_code_graph",
@@ -154,9 +155,9 @@ impl ToolScope {
                     "dependency impact",
                 ],
             ),
-            include_notebooks: contains_any(&lower, &["notebook", ".ipynb", "jupyter"]),
+            include_notebooks: contains_any(&hints, &["notebook", ".ipynb", "jupyter"]),
             include_git_commit: contains_any(
-                &lower,
+                &hints,
                 &[
                     "commit",
                     "push",
@@ -169,12 +170,12 @@ impl ToolScope {
             ),
             include_worktree_swarm: std::env::var("OSMOGREP_DELEGATED").as_deref() != Ok("1")
                 && contains_any(
-                    &lower,
+                    &hints,
                     &["subagent", "sub-agent", "swarm", "delegate", "multi-agent"],
                 ),
             include_dynamic_workflow: ultracode
                 || contains_any(
-                    &lower,
+                    &hints,
                     &[
                         "dynamic workflow",
                         "workflow",
@@ -227,6 +228,19 @@ impl ToolScope {
             _ => false,
         }
     }
+}
+
+fn affirmative_tool_hints(prompt: &str) -> std::borrow::Cow<'_, str> {
+    // shortcut: English negation clauses affect schema hints only; broaden parsing when multilingual routing is needed.
+    static NEGATED: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    NEGATED
+        .get_or_init(|| {
+            regex::Regex::new(
+                r"\b(?:do not|don['’]t|never|without|no|must not|should not)\s+[^\n]*?(?:[.!?](?:\s|$)|[;\n]|\b(?:but|however|instead)\b|$)",
+            )
+            .unwrap()
+        })
+        .replace_all(prompt, " ")
 }
 
 fn is_small_talk(prompt: &str) -> bool {
@@ -1157,6 +1171,41 @@ mod tests {
         assert!(!names.contains(&"worktree_swarm".to_string()));
         assert!(!names.contains(&"dynamic_workflow".to_string()));
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn negative_constraints_do_not_advertise_unrequested_specialists() {
+        let registry = ToolRegistry::with_root(std::env::temp_dir());
+        let basic = registry.scoped_schema(&ToolScope::for_prompt("Fix the parser"));
+        for prompt in [
+            "Fix the parser. Do not commit or delegate.",
+            "Fix the parser; don't use subagents or push commits.",
+            "Fix the parser. Don’t delegate or commit.",
+            "Fix the parser. Never use the internet or a notebook.",
+            "Fix the parser without using subagents.",
+            "Fix the parser. Do not open notebook.ipynb or fetch https://example.com/commit.",
+        ] {
+            let actual = registry.scoped_schema(&ToolScope::for_prompt(prompt));
+            assert_eq!(schema_names(&actual), schema_names(&basic), "{prompt}");
+            assert_eq!(
+                serde_json::to_vec(&actual).unwrap().len(),
+                serde_json::to_vec(&basic).unwrap().len()
+            );
+        }
+        assert!(
+            ToolScope::for_prompt("Do not commit. Use a subagent to review the parser.")
+                .allows("subagent")
+        );
+        assert!(ToolScope::for_prompt("Use a subagent without editing files.").allows("subagent"));
+        assert!(
+            ToolScope::for_prompt("Don't commit, but use a subagent for review.")
+                .allows("subagent")
+        );
+        assert!(ToolScope::for_prompt("Commit the requested fix.").allows("git_commit"));
+        assert!(
+            ToolScope::for_prompt("Fix a no-op in the dynamic workflow.")
+                .allows("dynamic_workflow")
+        );
     }
 
     #[test]

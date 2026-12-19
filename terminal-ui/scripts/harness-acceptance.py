@@ -85,6 +85,34 @@ class Model(http.server.BaseHTTPRequestHandler):
                             output = [call('subagent', {'action': 'changes', 'id': worker['id']})]
                         else:
                             output = [call('subagent', {'action': 'status', 'id': worker['id'], 'wait_ms': 1000})]
+                elif 'CASE_NEGATIVE_SCOPE' in prompt:
+                    phases['negative_scope_bytes'] = len(json.dumps(body['tools'], separators=(',', ':')).encode())
+                    phases['negative_scope_names'] = [t['name'] for t in body['tools']]
+                    assert 'Do not commit or delegate.' in prompt
+                    print(json.dumps({'negative_scope_bytes':phases['negative_scope_bytes'],'names':phases['negative_scope_names']}),flush=True)
+                    output = [text('Kept the original instruction and scoped tools.')]
+                elif 'CASE_PATH_RECOVERY' in prompt:
+                    if not outputs:
+                        output = [call('edit_file', {'path': str(temporary / 'outside.txt'), 'old': 'USER_EXTERNAL', 'new': 'WRONG'})]
+                    elif len(outputs) == 1:
+                        assert 'Path escapes the workspace' in outputs[-1]['error'], outputs[-1]
+                        output = [call('read_file', {'path': 'recovery.txt'})]
+                    elif len(outputs) == 2:
+                        output = [call('edit_file', {'path': 'recovery.txt', 'old': 'BEFORE', 'new': 'RECOVERED'})]
+                    else:
+                        assert 'error' not in outputs[-1], outputs[-1]
+                        output = [text('Recovered from the invalid path and changed only recovery.txt.')]
+                elif 'CASE_LOOP_RECOVERY' in prompt:
+                    if len(outputs) < 5:
+                        output = [call('run_shell', {'cmd': 'printf "failed\\n" >> attempts.log; exit 1', 'yield_ms': 1000})]
+                    elif len(outputs) == 5:
+                        assert 'Stopped an identical failed' in outputs[-1]['error'], outputs[-1]
+                        output = [call('read_file', {'path': 'attempts.log'})]
+                    elif len(outputs) == 6:
+                        output = [call('run_shell', {'cmd': 'printf repaired > repaired.txt', 'yield_ms': 1000})]
+                    else:
+                        assert outputs[-1]['exit_code'] == 0
+                        output = [text('Stopped repeated failures and completed the changed strategy.')]
                 elif 'CASE_EDIT' in prompt or 'CASE_CRASH' in prompt:
                     if not outputs:
                         output = [call('read_file', {'path': 'notes.txt'})]
@@ -222,6 +250,8 @@ with tempfile.TemporaryDirectory(prefix='osmogrep-harness-') as folder:
     config.mkdir(parents=True)
     (project / '.gitignore').write_text('.context/\n')
     (project / 'notes.txt').write_text('ORIGINAL\n')
+    (project / 'recovery.txt').write_text('BEFORE\n')
+    (temporary / 'outside.txt').write_text('USER_EXTERNAL\n')
     (project / 'large.txt').write_text('large line with relevant code context\n' * 1000)
     subprocess.run(['git', 'init', '-q', str(project)], check=True)
     subprocess.run(['git', '-C', str(project), 'add', '.'], check=True)
@@ -249,6 +279,33 @@ with tempfile.TemporaryDirectory(prefix='osmogrep-harness-') as folder:
         assert session['id'] == first.ready['session_id'] and len(session['messages']) >= 7
         assert any(isinstance(e.get('usage', {}).get('input'), int) or isinstance(e.get('usage', {}).get('input_tokens'), int) for e in first.events if e.get('type') == 'usage'), first.events
         first.close()
+        scoped = Client(project, env)
+        clients.append(scoped)
+        scoped.prompt('CASE_NEGATIVE_SCOPE: Fix the parser. Do not commit or delegate.')
+        scoped.close()
+        recovering = Client(project, env, approve=False)
+        clients.append(recovering)
+        recovering.send('prompt', {'prompt': 'CASE_PATH_RECOVERY: repair recovery.txt within this workspace.'})
+        permission = recovering.wait(lambda e: e.get('type') == 'permission_request')
+        assert permission['tool_name'] == 'edit_file' and permission['args_summary'] == 'recovery.txt', permission
+        recovering.send('permission', {'request_id': permission['request_id'], 'allow': True})
+        recovering.wait(lambda e: e.get('type') == 'done')
+        assert sum(e.get('type') == 'permission_request' for e in recovering.events) == 1
+        assert all('outside.txt' not in str(e.get(key, '')) for e in recovering.events for key in ('path', 'target'))
+        assert (temporary / 'outside.txt').read_text() == 'USER_EXTERNAL\n'
+        assert (project / 'recovery.txt').read_text() == 'RECOVERED\n'
+        assert any(e.get('type') == 'tool_result' and 'Path escapes the workspace' in e.get('summary', '') for e in recovering.events)
+        results.append('invalid_edit_path_returns_tool_feedback_without_aborting_or_touching_external_files')
+        recovering.close()
+        looping = Client(project, env)
+        clients.append(looping)
+        looping.prompt('CASE_LOOP_RECOVERY: recover from a failing shell operation, inspect its output, then repair.')
+        assert (project / 'attempts.log').read_text() == 'failed\n' * 3
+        assert (project / 'repaired.txt').read_text() == 'repaired'
+        results.append('identical_failed_actions_stop_before_execution_and_new_evidence_allows_recovery')
+        looping.close()
+        assert not {'git_commit','subagent','worktree_swarm'} & set(phases['negative_scope_names'])
+        results.append('negative_constraints_keep_compact_tools_and_original_user_message')
         resumed = Client(project, env, resume=session['id'])
         clients.append(resumed)
         assert resumed.request('session')['messages'] == session['messages']
@@ -346,6 +403,7 @@ with tempfile.TemporaryDirectory(prefix='osmogrep-harness-') as folder:
         server.shutdown()
 
 report = {'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(), 'passed': len(results),
+          'negative_scope_bytes':phases.get('negative_scope_bytes'),
           'checks': results, 'model_requests': len(requests), 'paid_provider_calls': 0,
           'scope': 'Local process, filesystem, JSONL RPC, and deterministic HTTP fixtures; no model-quality or ultra-long-run claim'}
 args.output.parent.mkdir(parents=True, exist_ok=True)

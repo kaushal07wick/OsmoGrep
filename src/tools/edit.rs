@@ -48,6 +48,9 @@ impl Tool for Edit {
             .get("new")
             .and_then(Value::as_str)
             .ok_or("missing new")?;
+        if old == new {
+            return Err("old and new are identical; no file was changed. Use a replacement that changes the current source, or finish without editing if the task is already satisfied.".into());
+        }
         let all = args
             .get("all_occ")
             .and_then(Value::as_bool)
@@ -94,5 +97,25 @@ impl Tool for Edit {
             "post_hook": post_hook,
             "verification_stale": crate::verification::staleness_to_json(&verification_stale)
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identical_replacement_does_not_write_or_invalidate_verification() {
+        let root = std::env::temp_dir().join(format!("no-op-edit-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&root).unwrap();
+        let path = root.join("source.py");
+        fs::write(&path, "value = 1\n").unwrap();
+        let before = fs::metadata(&path).unwrap().modified().unwrap();
+        let result = Edit.call(json!({"path":path,"old":"value = 1","new":"value = 1"}));
+        assert!(result.unwrap_err().contains("identical"));
+        assert_eq!(fs::read_to_string(&path).unwrap(), "value = 1\n");
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), before);
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
+        fs::remove_dir_all(root).unwrap();
     }
 }

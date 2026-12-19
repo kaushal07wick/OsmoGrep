@@ -1106,12 +1106,21 @@ impl RunAgent {
                             invocation.args
                         };
                         let args_summary = invocation.args_summary;
+                        let preparation = match tool_guard.before_call(&name, &args) {
+                            Some(error) => Err(error),
+                            None => crate::file_guard::edit_paths(&name, &args)
+                                .into_iter()
+                                .map(|path| {
+                                    crate::project_context::directory_rules(
+                                        &repo_root,
+                                        Path::new(&path),
+                                    )
+                                })
+                                .collect::<Result<Vec<_>, _>>(),
+                        };
                         let mut new_rules = String::new();
-                        for path in crate::file_guard::edit_paths(&name, &args) {
-                            for (path, text) in crate::project_context::directory_rules(
-                                &repo_root,
-                                Path::new(&path),
-                            )? {
+                        if let Ok(rules) = &preparation {
+                            for (path, text) in rules.iter().flatten() {
                                 if loaded_rules.insert(path.clone()) {
                                     new_rules.push_str(&format!(
                                         "\nDirectory instructions ({}):\n{text}\n",
@@ -1131,7 +1140,9 @@ impl RunAgent {
                             continue;
                         }
 
-                        emit_agent_events(tx, pre_tool_events(&name, &args, &repo_root));
+                        if preparation.is_ok() {
+                            emit_agent_events(tx, pre_tool_events(&name, &args, &repo_root));
+                        }
                         let _ = tx.send(AgentEvent::ToolCall {
                             name: name.clone(),
                             args: normalize_tool_event_args(&name, &args, &repo_root),
@@ -1161,8 +1172,10 @@ impl RunAgent {
                             continue;
                         }
 
-                        if let Some((target, before, after)) =
-                            preview_diff_from_args(&name, &args, &repo_root)
+                        if let Some((target, before, after)) = preparation
+                            .as_ref()
+                            .ok()
+                            .and_then(|_| preview_diff_from_args(&name, &args, &repo_root))
                         {
                             let _ = tx.send(AgentEvent::PreviewDiff {
                                 tool: name.clone(),
@@ -1172,7 +1185,8 @@ impl RunAgent {
                             });
                         }
 
-                        let should_prompt = dangerous
+                        let should_prompt = preparation.is_ok()
+                            && dangerous
                             && self.permission_profile != PermissionProfile::FullAccess
                             && !self.auto_approve
                             && !crate::approval_rules::allows(&repo_root, &name, &args);
@@ -1209,29 +1223,35 @@ impl RunAgent {
                         }
 
                         let started = Instant::now();
-                        turn_checkpoint.capture(&repo_root, &name, &args)?;
-                        let mut in_flight = next_messages.clone();
-                        in_flight.push(item.clone());
-                        ledger.checkpoint(&json!(in_flight), "tool_in_flight")?;
-                        let cancel = self.cancel.clone();
-                        let call = || {
-                            self.tools
-                                .call_cancellable(&name, args.clone(), &|| cancel.is_cancelled())
-                        };
-                        let inspect_context = (name == "lab"
-                            && args["action"] == "current_context")
-                            || (name == "tool_search"
-                                && args["query"]
-                                    .as_str()
-                                    .is_some_and(crate::lab::workflows::inspects_context));
-                        let result = if inspect_context {
-                            crate::lab::context::with_current_request(
-                                &repo_root,
-                                &self.responses_payload(&input, false),
-                                call,
-                            )
+                        let rejected = preparation.is_err();
+                        let result = if let Err(error) = preparation {
+                            Err(error)
                         } else {
-                            call()
+                            turn_checkpoint.capture(&repo_root, &name, &args)?;
+                            let mut in_flight = next_messages.clone();
+                            in_flight.push(item.clone());
+                            ledger.checkpoint(&json!(in_flight), "tool_in_flight")?;
+                            let cancel = self.cancel.clone();
+                            let call = || {
+                                self.tools.call_cancellable(&name, args.clone(), &|| {
+                                    cancel.is_cancelled()
+                                })
+                            };
+                            let inspect_context = (name == "lab"
+                                && args["action"] == "current_context")
+                                || (name == "tool_search"
+                                    && args["query"]
+                                        .as_str()
+                                        .is_some_and(crate::lab::workflows::inspects_context));
+                            if inspect_context {
+                                crate::lab::context::with_current_request(
+                                    &repo_root,
+                                    &self.responses_payload(&input, false),
+                                    call,
+                                )
+                            } else {
+                                call()
+                            }
                         };
                         let mut result = result.unwrap_or_else(|e| json!({"error":e}));
                         if result.get("error").is_none() {
@@ -1289,10 +1309,12 @@ impl RunAgent {
                         if let Some(items) = plan_items_from_result(&name, &result) {
                             let _ = tx.send(AgentEvent::PlanUpdate { items });
                         }
-                        emit_agent_events(
-                            tx,
-                            post_tool_events(&name, &args, &result, &summary, ok, &repo_root),
-                        );
+                        if !rejected {
+                            emit_agent_events(
+                                tx,
+                                post_tool_events(&name, &args, &result, &summary, ok, &repo_root),
+                            );
+                        }
                         let status = if ok { "ok" } else { "error" };
                         ledger.tool_finished(
                             &name,
