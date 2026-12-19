@@ -93,7 +93,7 @@ class Model(http.server.BaseHTTPRequestHandler):
         elif latest=='UI_PERMISSION_PROBE':
             if not Model.permission_issued:
                 Model.permission_issued=True
-                value['output']=[{'type':'function_call','name':'patch','call_id':'permission_probe','arguments':json.dumps({'patch':'*** Begin Patch\n*** Update File: permission.txt\n@@\n-before\n+after\n*** End Patch'})}]
+                value['output']=[{'type':'function_call','name':'edit_file','call_id':'permission_probe','arguments':json.dumps({'path':'permission.txt','old':'before','new':'after'})}]
             else: value['output']=message('PERMISSION_FLOW_OK')
         data = (('data: '+json.dumps({'type':'response.completed','response':value})+'\n\ndata: [DONE]\n\n').encode())
         if latest in ['QUEUE_FIRST','STREAM_SCROLL_PROBE']: data=tail+data
@@ -255,7 +255,7 @@ try:
     result['session_center_live_preview_preserves_draft_and_ownership']=True
     at=len(transcript);paste('/settings');send(b'\r')
     wait_for(lambda:b'Choose a category' in plain(transcript[at:]) and b'Keyboard' in plain(transcript[at:]))
-    send(b'\x1b[B'*2);send(b'\r')
+    paste('Permissions');send(b'\r')
     wait_for(lambda:b'esc categories' in plain(transcript[at:]) and b'Ask for approval' in plain(transcript[at:]))
     at=len(transcript);send(b'\x1b')
     wait_for(lambda:b'Choose a category' in plain(transcript[at:]))
@@ -296,7 +296,7 @@ try:
     result['footer_provider_model_selectors'] = True
     # Appearance changes use the existing persisted workspace setting.
     send(b'\x1bOQ')  # F2: settings categories
-    send(b'\r')  # Appearance
+    paste('Appearance');send(b'\r')
     paste('Light')
     send(b'\r')
     wait_for(lambda:b'\x1b[48;2;237;235;230m' in transcript)
@@ -310,11 +310,11 @@ try:
     send(b'\x1b[19~')  # F8
     paste('Command center')
     send(b'\r')
-    send(b'\x10')  # Ctrl+P
+    send(b'\x07')  # Ctrl+G: Ctrl+P belongs to Find anything.
     wait_for(lambda:b'Shortcut saved' in transcript)
     send(b'\x1b')
     at=len(transcript)
-    send(b'\x10')
+    send(b'\x07')
     wait_for(lambda:b'WORKSPACE' in transcript[at:])
     send(b'\x1b')
     result['settings_and_real_key_remapping'] = True
@@ -330,9 +330,10 @@ try:
     send(b' ')
     send(b'\x1b')
     saved=state_path
-    settings=json.loads(saved.read_text())
+    settings_file=saved.with_suffix('.settings')
+    settings=json.loads((settings_file if settings_file.exists() else saved).read_text())
     assert settings['theme']=='dark'
-    assert settings['preferences']['key_bindings']['commands']=='ctrl+p'
+    assert settings['preferences']['key_bindings']['commands']=='ctrl+g'
     assert 'branch' not in settings['preferences']['status_fields']
     assert not requests, 'workspace controls and skill insertion must not call a model'
     result['statusline_and_skill_picker'] = True
@@ -414,8 +415,8 @@ try:
     send(b'y')
     wait_for(lambda:b'PERMISSION_FLOW_OK' in transcript[at:])
     assert (repo/'permission.txt').read_text()=='after\n'
-    assert b'Approved patch permission.txt' in plain(transcript[at:])
-    assert b'Approved patch {"patch"' not in plain(transcript[at:])
+    assert b'Approved edit_file permission.txt' in plain(transcript[at:])
+    assert b'Approved edit_file {"path"' not in plain(transcript[at:])
     assert b'48;2;9;30;20m' in transcript[at:], 'applied diff must use the shaded addition surface'
     result['real_permission_dock_and_numbered_diff'] = True
     assert b'Fresh passing evidence is required' not in plain(transcript[at:])
@@ -427,19 +428,19 @@ try:
     wait_for(lambda:b'permission.txt' in plain(transcript[at:]))
     result['clear_hides_diff_without_losing_session_changes']=True
     at=len(transcript);paste('CODE_COPY_PROBE');send(b'\r')
-    wait_for(lambda:b'CODE_BLOCK_READY' in plain(transcript[at:]) and '⧉ Copy'.encode() in plain(transcript[at:]))
+    wait_for(lambda:b'CODE_BLOCK_READY' in plain(transcript[at:]) and b' Copy' in plain(transcript[at:]))
     # Follow ANSI cursor positions to click the actual header, not hard-coded output rows.
     data=bytes(transcript[at:]);row=col=1;target=None
     for token in re.findall(rb'\x1b\[[0-?]*[ -/]*[@-~]|[^\x1b]+',data):
         cursor=re.fullmatch(rb'\x1b\[(\d+);(\d+)H',token)
         if cursor: row,col=map(int,cursor.groups());continue
         if token.startswith(b'\x1b['):continue
-        if '⧉ Copy'.encode() in token: target=(col+len(token[:token.index('⧉ Copy'.encode())].decode(errors='replace')),row)
+        if b' Copy' in token: target=(col+len(token[:token.index(b' Copy')].decode(errors='replace'))+1,row)
         col+=len(token.decode(errors='replace'))
     assert target,'code Copy target must be drawn'
     send(f'\x1b[<0;{target[0]};{target[1]}M'.encode())
     expected=base64.b64encode(b'python hey_bro_triangle.py')
-    wait_for(lambda:expected in transcript[at:] and '✓ Copied'.encode() in plain(transcript[at:]))
+    wait_for(lambda:expected in transcript[at:] and b' Copied' in plain(transcript[at:]))
     result['highlighted_command_card_click_copies_only_code']=True
     # Ordinary Enter messages remain separate FIFO turns while a response streams.
     at=len(requests);paste('QUEUE_FIRST');send(b'\r');paste('QUEUE_SECOND');send(b'\r');paste('QUEUE_THIRD');send(b'\r')
@@ -453,9 +454,12 @@ try:
     at=len(requests);paste('READ_PROBE');send(b'\r');wait_for(lambda:b'READ_PROBE_OK' in plain(transcript))
     assert len(requests[at:])==2
     result['assistant_preface_does_not_skip_requested_tools']=True
+    send(b'\x14')  # Expand completed output before testing full-transcript scrolling.
     at=len(transcript);paste('SCROLL_PROBE');send(b'\r');wait_for(lambda:b'SCROLL_LINE_199' in plain(transcript[at:]))
+    drain(.5)
     visible=[int(n) for n in re.findall(rb'SCROLL_LINE_(\d+)',plain(transcript[at:]))][-20:]
     moved=len(transcript);send(b'\x1b[<64;40;12M'*3)
+    wait_for(lambda:any(int(n)<min(visible) for n in re.findall(rb'SCROLL_LINE_(\d+)',plain(transcript[moved:]))))
     older=[int(n) for n in re.findall(rb'SCROLL_LINE_(\d+)',plain(transcript[moved:]))]
     assert older and min(older)<min(visible),(older,visible)
     copied_at=len(transcript);send(b'\x1b[<0;4;6M');send(b'\x1b[<32;100;30M');send(b'\x1b[<0;100;30m')
@@ -553,7 +557,7 @@ try:
     assert len(newest['conversation'])==1 and newest['logs']==[]
     assert len(requests)==request_count
     result['control_n_creates_fresh_session_from_center']=True
-    send(b'\x10')
+    send(b'\x07')
     wait_for(lambda:b'WORKSPACE' in transcript[at:])
     send(b'\x1b')
     paste('/exit')

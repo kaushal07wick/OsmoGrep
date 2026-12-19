@@ -97,6 +97,14 @@ struct Transcript {
     scrollbar: Option<Region>,
 }
 impl Transcript {
+    fn sync_scroll(&self, ui: &mut crate::state::UiState, requested: (bool, usize)) {
+        let unchanged = (ui.follow_tail, ui.exec_scroll) == requested;
+        ui.exec_scroll_max = self.max_scroll;
+        if unchanged && !ui.follow_tail {
+            ui.exec_scroll = self.max_scroll.saturating_sub(self.start);
+        }
+    }
+
     fn scroll_top_at(&self, y: u16) -> Option<usize> {
         let track = self.scrollbar.as_ref()?;
         let row = y
@@ -218,6 +226,7 @@ pub struct TypeScriptUi {
     pending_since: Option<Instant>,
     last_tail_activity: Option<(usize, usize, usize, usize)>,
     requested_size: (u16, u16),
+    requested_scroll: (bool, usize),
 }
 
 impl TypeScriptUi {
@@ -338,6 +347,7 @@ impl TypeScriptUi {
             pending_since: None,
             last_tail_activity: None,
             requested_size: (0, 0),
+            requested_scroll: (true, usize::MAX),
             animation_interval_ms: None,
         })
     }
@@ -636,6 +646,7 @@ impl TypeScriptUi {
     ) -> Result<Option<(Rect, Rect, usize, bool)>, String> {
         if self.pending_since.is_none() {
             self.requested_size = (width, height);
+            self.requested_scroll = (state.ui.follow_tail, state.ui.exec_scroll);
             self.sequence += 1;
             let mut snapshot = view(state, model, self.sequence, width, height);
             let activity = (
@@ -863,10 +874,7 @@ impl TypeScriptUi {
         self.images = frame.images;
         self.controls = frame.controls;
         if let Some(view) = &frame.transcript {
-            state.ui.exec_scroll_max = view.max_scroll;
-            if !state.ui.follow_tail {
-                state.ui.exec_scroll = view.max_scroll.saturating_sub(view.start);
-            }
+            view.sync_scroll(&mut state.ui, self.requested_scroll);
         }
         self.transcript = frame.transcript;
         queue!(
@@ -1067,6 +1075,32 @@ mod tests {
     }
     use super::*;
     use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
+
+    #[test]
+    fn pending_frames_preserve_new_scroll_input_and_acknowledge_matching_requests() {
+        let mut state = crate::init_state();
+        let view = Transcript {
+            area: Region { x: 0, y: 0, width: 80, height: 20 },
+            start: 80,
+            max_scroll: 100,
+            line_widths: vec![],
+            scrollbar: None,
+        };
+        state.ui.follow_tail = false;
+        state.ui.exec_scroll = 3;
+        view.sync_scroll(&mut state.ui, (true, 0));
+        assert_eq!(state.ui.exec_scroll, 3, "A pending tail frame must not erase a new wheel event");
+        state.ui.exec_scroll = 9;
+        view.sync_scroll(&mut state.ui, (false, 3));
+        assert_eq!(state.ui.exec_scroll, 9, "Repeated wheel input must survive a pending frame");
+        view.sync_scroll(&mut state.ui, (false, 9));
+        assert_eq!(state.ui.exec_scroll, 20, "The matching request may acknowledge clamping");
+        state.ui.follow_tail = true;
+        state.ui.exec_scroll = usize::MAX;
+        view.sync_scroll(&mut state.ui, (false, 20));
+        assert!(state.ui.follow_tail);
+        assert_eq!(state.ui.exec_scroll, usize::MAX, "An old history frame must not undo Latest");
+    }
 
     #[test]
     fn intro_ignores_hover_and_only_replays_a_settled_mark_on_click() {

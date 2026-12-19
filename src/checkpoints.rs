@@ -35,7 +35,11 @@ impl Turn {
         Ok(turn)
     }
     pub fn capture(&mut self, root: &Path, tool: &str, args: &Value) -> Result<(), String> {
-        for target in crate::file_guard::edit_paths(tool, args) {
+        let targets = crate::file_guard::edit_paths(tool, args);
+        if targets.is_empty() {
+            return Ok(());
+        }
+        for target in targets {
             let absolute = crate::file_guard::workspace_path(root, Path::new(&target), true)?;
             let relative = absolute
                 .strip_prefix(root.canonicalize().map_err(|e| e.to_string())?)
@@ -74,7 +78,11 @@ impl Turn {
         args: &Value,
         result: &Value,
     ) -> Result<(), String> {
-        for target in crate::file_guard::edit_paths(tool, args) {
+        let targets = crate::file_guard::edit_paths(tool, args);
+        if targets.is_empty() {
+            return Ok(());
+        }
+        for target in targets {
             let absolute = crate::file_guard::workspace_path(root, Path::new(&target), true)?;
             let relative = absolute
                 .strip_prefix(root.canonicalize().map_err(|e| e.to_string())?)
@@ -201,6 +209,72 @@ pub fn restore_files(root: &Path, turn: &Turn) -> Result<usize, String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[cfg(unix)]
+    #[test]
+    #[ignore = "Explicit native checkpoint I/O benchmark"]
+    fn benchmark_read_only_checkpoint_work() {
+        use std::os::unix::fs::MetadataExt;
+        let root =
+            std::env::temp_dir().join(format!("checkpoint-benchmark-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&root).unwrap();
+        let id = uuid::Uuid::new_v4().to_string();
+        let conversation = vec![json!({"role":"user","content":"context ".repeat(8192)})];
+        let mut turn = Turn::start(&root, &id, conversation.clone()).unwrap();
+        let checkpoint = path(&root, &id).unwrap();
+        let mut inode = fs::metadata(&checkpoint).unwrap().ino();
+        let mut replacements = 0;
+        let started = std::time::Instant::now();
+        for _ in 0..100 {
+            turn.capture(&root, "read_file", &json!({"path":"source.rs"}))
+                .unwrap();
+            let next = fs::metadata(&checkpoint).unwrap().ino();
+            replacements += usize::from(next != inode);
+            inode = next;
+            turn.complete(
+                &root,
+                "read_file",
+                &json!({"path":"source.rs"}),
+                &json!({"text":"source"}),
+            )
+            .unwrap();
+            let next = fs::metadata(&checkpoint).unwrap().ino();
+            replacements += usize::from(next != inode);
+            inode = next;
+        }
+        println!(
+            "{}",
+            json!({"scope":"100 read-only checkpoint pairs; 64 KiB conversation; native filesystem; excludes agent ledger and model/UI","milliseconds":started.elapsed().as_secs_f64()*1000.0,"checkpoint_replacements":replacements})
+        );
+        assert_eq!(load(&root, &id).unwrap().conversation, conversation);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn read_only_tools_leave_the_saved_turn_untouched() {
+        use std::os::unix::fs::MetadataExt;
+        let root =
+            std::env::temp_dir().join(format!("checkpoint-read-only-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&root).unwrap();
+        let id = uuid::Uuid::new_v4().to_string();
+        let mut turn = Turn::start(&root, &id, vec![]).unwrap();
+        let checkpoint = path(&root, &id).unwrap();
+        let initial = fs::metadata(&checkpoint).unwrap().ino();
+        for tool in ["read_file", "search", "list_dir", "git_diff"] {
+            turn.capture(&root, tool, &json!({"path":"source.rs"}))
+                .unwrap();
+            turn.complete(&root, tool, &json!({"path":"source.rs"}), &json!({}))
+                .unwrap();
+            assert_eq!(
+                fs::metadata(&checkpoint).unwrap().ino(),
+                initial,
+                "{tool} rewrote a file checkpoint without changing any tracked files"
+            );
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn restores_creations_and_edits_but_preserves_later_user_changes() {
         let root = std::env::temp_dir().join(format!("checkpoints-{}", uuid::Uuid::new_v4()));

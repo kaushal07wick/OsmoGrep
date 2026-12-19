@@ -4,6 +4,50 @@ This setup evaluates the released OsmoGrep coding agent through [Harbor's instal
 
 **Status: the free Debian-container controls passed; the first local-Ollama pilot finished without a successful task completion. Paid-provider runs remain disabled.** The adapter runs against Harbor 0.26.0. Existing Rust/UI/provider fixtures are regression checks, not a public coding-performance score.
 
+## Native Mac baseline
+
+The [December 19 native record](results/2026-12-19-native-macos.json) preserves
+installed/candidate hashes, repeated measurements, fixture failures and rechecks,
+and unsuccessful local-model coding attempts. It establishes neither a public
+benchmark score nor coding superiority over another harness.
+
+Test the installed binary separately from a candidate build. These checks use
+temporary workspaces, synthetic credentials and localhost provider fixtures;
+they do not update the installed application or use paid model calls.
+
+```sh
+python3 -m unittest benchmarks.test_native -v
+python3 benchmarks/native.py --binary ~/.local/bin/osmogrep --output /tmp/osmogrep-installed-checks --checks-only
+python3 benchmarks/native.py --binary ~/.local/bin/osmogrep --output /tmp/osmogrep-installed-metrics --metrics-only
+```
+
+Use separate output directories: each invocation creates a new `report.json`.
+Each check retains its log and original report, including failures. The runner
+covers CLI, provider protocols, harness recovery, teams, Lab, long-running turns,
+account flow, input, editor integration and macOS terminal behavior. macOS-only
+checks are unavailable on other systems. Optional editor prerequisites must be
+installed; missing tools do not count as passing checks.
+
+Run metrics with builds, other test processes and model inference stopped. The
+report records the binary hash/version, 30 `--version` launches and 30 input echo
+samples. Terminal startup is one application launch, measured to 200 output
+bytes; it is not a first-interactive-frame measurement. The first typing probe
+is deliberately sent after two seconds. Echo timing ends at PTY output and
+excludes the physical display. RSS includes the Rust/Node process tree and
+double-counts shared pages; the short idle CPU sample is descriptive, not an
+energy benchmark. Repeat whole runs before comparing builds.
+
+For the independent checkpoint I/O microbenchmark on Unix:
+
+```sh
+cargo test --locked benchmark_read_only_checkpoint_work -- --ignored --nocapture
+```
+
+This measures 100 read-only checkpoint pairs with a 64 KiB conversation and
+counts file replacements. It excludes model, agent-ledger and UI work, so its
+speedup must not be presented as an overall agent speedup. Real-model coding
+checks and container-scored tasks remain separate below.
+
 ## Install the optional runner
 
 Run from the repository root with Python 3.12 or newer. The runner is separate from the product and does not change your installed OsmoGrep binary.
