@@ -5,6 +5,14 @@ import re
 import subprocess
 
 
+def python_behavior(root, script):
+    return run_check(root, ['python3', '-c', script])
+
+
+def javascript_behavior(root, script):
+    return run_check(root, ['node', '--input-type=module', '-e', script])
+
+
 def run_check(root, command):
     env = {'PATH': os.environ.get('PATH', os.defpath), 'HOME': str(root)}
     return subprocess.run(command, cwd=root, env=env, capture_output=True, timeout=10).returncode == 0

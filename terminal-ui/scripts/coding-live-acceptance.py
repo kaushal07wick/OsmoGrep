@@ -10,7 +10,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
-import coding_grade
+from coding_cases import CASES
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--binary', type=Path, required=True)
@@ -46,20 +46,7 @@ if args.local_only:
     config.mkdir(parents=True)
     (config/'config.toml').write_text(f'[model_options.{json.dumps("ollama/" + model)}]\ncontext_window = 16384\nmax_output_tokens = 2048\nreasoning = "none"\n')
 results = []
-cases = [
-    ('documentation', {'README.md': '# Example\n\nUSER_NOTE_KEEP_947\n'},
-     'In README.md add a short section describing installation with python3 -m pip install example. Preserve all existing content exactly. Do not commit, delegate, or run tests. Finish with one short summary.',
-     coding_grade.documentation),
-    ('bug_fix', {'maths.py': 'def mean(values):\n    return sum(values)\n',
-                 'test_maths.py': 'import unittest\nfrom maths import mean\nclass Tests(unittest.TestCase):\n def test_mean(self): self.assertEqual(mean([2, 4, 6]), 4)\nif __name__ == "__main__": unittest.main()\n'},
-     'Fix mean in maths.py so the existing unittest passes. Preserve the test file unchanged. Run python3 -m unittest -q once and finish if it passes. Do not commit or delegate. Finish with a brief summary and actual check result.',
-     coding_grade.bug_fix),
-    ('multi_file_change', {'formatting.py': 'def greeting(name):\n    return "Hello " + name\n',
-                           'app.py': 'from formatting import greeting\ndef render():\n    return greeting("world")\n',
-                           'test_app.py': 'import unittest\nfrom app import render\nclass Tests(unittest.TestCase):\n def test_render(self): self.assertEqual(render(), "Hello world")\nif __name__ == "__main__": unittest.main()\n'},
-     'Rename greeting to format_greeting in formatting.py and update app.py to call it. Keep behavior and test_app.py unchanged. Run python3 -m unittest -q once and finish if it passes. Do not commit or delegate. Finish with a short summary.',
-     coding_grade.multi_file_change),
-]
+cases = CASES[:3]
 for name, files, prompt, validate in cases:
     if args.case and args.case != name: continue
     with tempfile.TemporaryDirectory(prefix='osmogrep-live-coding-') as directory:

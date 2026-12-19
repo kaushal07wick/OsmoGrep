@@ -77,6 +77,51 @@ The offline checks cover provider routing for Responses, Chat Completions and An
 
 ## Local Ollama checks
 
+### Matched native comparison with Pikachu
+
+`benchmarks/matched.py` runs ten authored tasks three times for each binary on
+the same Mac. This is a diagnostic pilot, not Terminal-Bench, SWE-bench or evidence
+from unfamiliar repositories. Python, JavaScript and SQLite graders check actual
+behavior; all ten reject the original broken fixtures and accept independent
+solutions. The original three-case live smoke command remains compatible.
+
+Build Pikachu from a recorded revision using its default Release options, keeping
+QuickJS and feedback enabled. The initial comparison pins
+`218b76ddb770a1d44e38a3e071e69eb81a26ab78`. Supply explicit binary paths; neither
+installation is replaced. With Ollama already running, create a separate alias:
+
+```sh
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+printf 'FROM qwen3:4b-instruct-2507-q4_K_M\nPARAMETER num_ctx 16384\nPARAMETER num_predict 2048\nPARAMETER temperature 0.2\nPARAMETER seed 42\n' > /tmp/osmogrep-match.Modelfile
+ollama create osmogrep-match -f /tmp/osmogrep-match.Modelfile
+python3 -m unittest benchmarks.test_matched -v
+python3 -m benchmarks.matched --osmogrep /path/to/osmogrep --pikachu /path/to/pikachu --model osmogrep-match --output /tmp/osmogrep-matched-run --attempts 3 --seconds 90 --requests 10
+python3 -m benchmarks.matched_report /tmp/osmogrep-matched-run/report.json
+```
+
+The runner refuses cloud-routed models and inherited provider credentials. A
+loopback proxy applies identical sampling/output settings, retains native tools
+and instructions, records actual usage, and caps requests including compaction
+and retries. Harness order alternates per case/attempt. Warm model caches and
+ordinary workstation activity remain timing confounds; local token totals are
+not API-dollar costs. Incomplete usage stays unknown in the summary, and failed
+attempts count toward total time per verified completion.
+
+Both agents get automatic tool approval inside the same macOS sandbox profile:
+writes are restricted to each task, temporary directory and isolated HOME;
+reads of the real HOME and sibling trial artifacts are denied; network access
+is restricted to that trial's model proxy. System files remain readable. This
+is a native process boundary, not a VM. Graders run separately with read-only
+task access. No device OS is downloaded or booted.
+
+The output folder must be new. It retains every trial's workspace, stdout,
+stderr, request/response trace and grader result, including timeouts and setup
+errors. Inspect these local artifacts before publishing. A timeout interrupts
+in-flight generation and process groups. The runner exits successfully when
+the experiment completes; individual failures remain explicit in `report.json`.
+
+### Three-case integration smoke
+
 A local model can exercise the real agent without paid API calls. Use an installed, tool-capable GGUF model. The local-only runner rejects cloud model metadata and non-loopback endpoints, isolates application configuration, and drops inherited provider credentials. Create a separate alias so the server context agrees with the agent budget:
 
 ```sh
