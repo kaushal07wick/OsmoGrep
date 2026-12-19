@@ -151,6 +151,37 @@ errors. Inspect these local artifacts before publishing. A timeout interrupts
 in-flight generation and process groups. The runner exits successfully when
 the experiment completes; individual failures remain explicit in `report.json`.
 
+### Historical repository pilot
+
+`benchmarks/repositories.py` extends the native runner to complete source trees
+at pinned historical revisions. The [task manifest](repositories.json) covers
+two Click bugs (environment-variable help and parameters named `help`) and
+Humanize's far-future duration overflow. These are selected public bugs, not a
+held-out dataset or a Terminal-Bench/SWE-bench score.
+
+```sh
+python3 -m venv /tmp/osmogrep-repository-tests
+/tmp/osmogrep-repository-tests/bin/python -m pip install -r benchmarks/native-repositories-requirements.txt
+/tmp/osmogrep-repository-tests/bin/python -m benchmarks.repositories --controls-only --output /tmp/osmogrep-repository-controls
+/tmp/osmogrep-repository-tests/bin/python -m benchmarks.repositories --binary /path/to/osmogrep --pikachu /path/to/pikachu --model osmogrep-match --output /tmp/osmogrep-repository-pilot
+```
+
+Every output directory must be new. Before model calls, the original revision
+must pass the selected existing tests and fail separate API assertions. Applying
+only the upstream production-code patch must pass both. Control failures stop
+the experiment. The agent receives the original tree and test environment,
+without reference history or new upstream regression tests. Humanize receives
+an identical generated version-metadata module in all workspaces.
+
+The grader runs separately with read-only task access. Original tests and test
+configuration are checked for preservation. Each harness gets 180 seconds and
+20 model requests; harness order alternates by task. `--pikachu` is optional.
+Both use native prompts and tools, the same local model, and the same sandbox.
+Reads of the real home, harness sources and unrelated temporary artifacts are
+denied; the runner's Python environment remains readable for dependencies.
+This is native macOS isolation, not a VM or an adversarial-security proof.
+All requests, workspaces, control logs and failed outcomes remain in the output.
+
 ### Three-case integration smoke
 
 A local model can exercise the real agent without paid API calls. Use an installed, tool-capable GGUF model. The local-only runner rejects cloud model metadata and non-loopback endpoints, isolates application configuration, and drops inherited provider credentials. Create a separate alias so the server context agrees with the agent budget:

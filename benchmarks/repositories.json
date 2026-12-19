@@ -1,0 +1,26 @@
+[
+  {
+    "name": "click-envvar-help",
+    "repository": "https://github.com/pallets/click.git",
+    "base": "bb695aaecdef95832d167fc1d508921745aa824e",
+    "reference": "8c73ff134480f436faa0d041bd19aaf949aac22c",
+    "tests": ["tests/test_options.py"],
+    "prompt": "Fix Click's show_envvar handling. An empty string or empty sequence should behave like no explicit envvar, including automatic-prefix fallback in help. A sequence of envvars must be listed as individual names in a missing-required-option error, rather than as a Python list representation. Preserve normal option parsing and the public API."
+  },
+  {
+    "name": "click-help-parameter",
+    "repository": "https://github.com/pallets/click.git",
+    "base": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+    "reference": "b67832c2167e5b0ff6764a8c04a0a9087e697b5a",
+    "tests": ["tests/test_basic.py", "tests/test_options.py"],
+    "prompt": "Fix Click parsing when a user argument or option has the internal name help, or matches the name of a custom automatic help flag. User values must reach the callback, while the automatic help flag must still display help and exit successfully. A user-defined option using the help flag should retain its own behavior. Preserve the public API and existing option semantics."
+  },
+  {
+    "name": "humanize-far-future",
+    "repository": "https://github.com/python-humanize/humanize.git",
+    "base": "d16e6352c9785c5ab86de0133222bd22e89b0db2",
+    "reference": "318888db38ac12e5aaf3144546a11b8ebe60555d",
+    "tests": ["tests/test_time.py"],
+    "prompt": "Fix OverflowError in humanize.naturaltime and humanize.precisedelta for far-future dates and very large negative timedeltas, including negative 800000-day timedeltas. Preserve the expected human-readable time direction, magnitude, existing formatting and ordinary date/duration behavior."
+  }
+]

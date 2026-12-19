@@ -111,7 +111,7 @@ class MatchedTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == 'darwin', 'Native Mac boundary')
     def test_sandbox_enforces_workspace_writes_peer_privacy_and_network_scope(self):
-        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(dir=Path.home()) as outside:
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory(dir=Path.home()) as outside, tempfile.TemporaryDirectory(dir='/private/tmp') as scratch:
             root = Path(folder).resolve()
             task, home, temporary = [root / p for p in ['task', 'home', 'tmp']]
             for p in [task, home, temporary]: p.mkdir()
@@ -119,12 +119,14 @@ class MatchedTests(unittest.TestCase):
             secret.write_text('fixture, not a real secret')
             peer = root / 'peer'
             peer.write_text('other trial')
+            scratch_file = Path(scratch) / 'previous-run'
+            scratch_file.write_text('another run must stay private')
             prefix = matched.sandbox(task, home, temporary, Path(sys.executable).resolve())
             def run(code):
                 return subprocess.run(prefix + [sys.executable, '-c', code], cwd=task,
                     env=matched.environment(home, temporary), capture_output=True, timeout=5)
             self.assertEqual(run('from pathlib import Path; Path("ok").write_text("ok")').returncode, 0)
-            for target in [secret, peer]:
+            for target in [secret, peer, scratch_file, matched.ROOT / 'benchmarks/matched.py']:
                 self.assertNotEqual(run(f'from pathlib import Path; Path({str(target)!r}).read_text()').returncode, 0)
             self.assertNotEqual(run(f'from pathlib import Path; Path({str(peer)!r}).write_text("bad")').returncode, 0)
             with socket.socket() as listener:
@@ -177,6 +179,57 @@ class MatchedTests(unittest.TestCase):
             backend.server_close()
             worker.join(timeout=2)
             proxy.join(timeout=2)
+
+
+class RepositorySnapshotTests(unittest.TestCase):
+    def test_snapshot_preserves_binary_assets_modes_and_nested_tests_without_history(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source, task = root / 'source', root / 'task'
+            (source / 'tests').mkdir(parents=True)
+            (source / '.git').mkdir()
+            (source / '.git' / 'reference').write_text('must not reach agent')
+            (source / 'tests' / 'fixture.bin').write_bytes(b'\x00\xff')
+            executable = source / 'check'
+            executable.write_text('#!/bin/sh\nexit 0\n')
+            executable.chmod(0o755)
+            task.mkdir()
+            protected = matched.prepare_task(task, {}, source)
+            self.assertEqual(protected['tests/fixture.bin'], b'\x00\xff')
+            self.assertEqual((task / 'tests/fixture.bin').read_bytes(), b'\x00\xff')
+            if sys.platform != 'win32':
+                self.assertEqual((task / 'check').stat().st_mode & 0o777, 0o755)
+            self.assertFalse((task / '.git').exists())
+            self.assertIn('KEEP.txt', protected)
+            self.assertTrue(matched.original_files_preserved(task, protected))
+            (task / 'tests/fixture.bin').write_bytes(b'changed')
+            self.assertFalse(matched.original_files_preserved(task, protected))
+            if sys.platform != 'win32':
+                (task / 'tests').rename(task / 'saved-tests')
+                external = root / 'external'
+                external.mkdir()
+                (external / 'fixture.bin').write_bytes(b'\x00\xff')
+                (task / 'tests').symlink_to(external, target_is_directory=True)
+                self.assertFalse(matched.original_files_preserved(task, protected))
+                (task / 'tests').unlink()
+                (task / 'saved-tests').rename(task / 'tests')
+            (source / 'KEEP.txt').write_text('existing user data')
+            with self.assertRaises(ValueError):
+                matched.prepare_task(task, {}, source)
+            (source / 'KEEP.txt').unlink()
+            if sys.platform != 'win32':
+                (source / 'link').symlink_to(executable)
+                with self.assertRaises(ValueError):
+                    matched.prepare_task(task, {}, source)
+
+    def test_repository_metadata_rejects_unpinned_or_escaping_inputs(self):
+        from benchmarks.repositories import CASES, validate_cases
+        validate_cases(CASES)
+        for key, value in [('base', 'main'), ('repository', 'file:///tmp/reference'), ('tests', ['../secret.py'])]:
+            with self.assertRaises(ValueError):
+                validate_cases([{**CASES[0], key: value}])
+        with self.assertRaises(ValueError):
+            validate_cases([CASES[0], CASES[0]])
 
 
 if __name__ == '__main__':

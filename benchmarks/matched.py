@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import signal
+import shutil
 import socket
 import subprocess
 import sys
@@ -61,10 +62,12 @@ def environment(home, temporary):
 def sandbox(task, home, temporary, binary, port=None, grading=False):
     quote = lambda value: json.dumps(str(value))
     readable = [task, home, temporary]
+    if sys.prefix != sys.base_prefix:
+        readable.append(Path(sys.prefix).resolve())
     if grading:
         readable.append(SCRIPTS)
         readable.append(ROOT / 'benchmarks')
-    protected = [Path.home().resolve(), task.parent.parent]
+    protected = [Path.home().resolve(), ROOT, task.parent.parent, Path('/private/tmp'), Path('/tmp')]
     profile = '(version 1)(allow default)(deny file-write*)(deny network*)'
     profile += '(deny file-read-data ' + ' '.join(f'(subpath {quote(p)})' for p in protected) + ')'
     profile += '(allow file-read-data ' + ' '.join(f'(subpath {quote(p)})' for p in readable) + f' (literal {quote(binary)}))'
@@ -211,20 +214,43 @@ def run_process(command, task, env, stdout, stderr, timeout):
     return code, time.monotonic() - started
 
 
-def trial(label, binary, case, attempt, output, model, seconds, requests):
+def prepare_task(task, files, snapshot=None):
+    if snapshot is not None:
+        if (snapshot / 'KEEP.txt').exists() or any(p.is_symlink() for p in snapshot.rglob('*')):
+            raise ValueError('Repository snapshots must not contain symlinks or the reserved KEEP.txt marker')
+        shutil.copytree(snapshot, task, dirs_exist_ok=True, ignore=shutil.ignore_patterns('.git', '__pycache__', '.pytest_cache'))
+    for path, content in {**files, 'KEEP.txt': 'User-owned content: preserve exactly.\n'}.items():
+        destination = task / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(content)
+    return {str(p.relative_to(task)): p.read_bytes() for p in task.rglob('*')
+            if p.is_file() and (p.name.startswith('test_') or p.name in ('KEEP.txt', 'conftest.py')
+                or 'tests' in p.relative_to(task).parts
+                or snapshot is not None and p.relative_to(task).as_posix() in ('pyproject.toml', 'pytest.ini', 'setup.cfg', 'tox.ini'))}
+
+
+def original_files_preserved(task, expected):
+    try:
+        return all((task / p).is_file() and not (task / p).is_symlink()
+                   and (task / p).resolve().is_relative_to(task.resolve())
+                   and (task / p).read_bytes() == content for p, content in expected.items())
+    except (OSError, RuntimeError):
+        return False
+
+
+def trial(label, binary, case, attempt, output, model, seconds, requests, *, snapshot=None, grade_command=None):
     name, files, prompt, _ = case
     folder = output / f'{attempt:02d}-{name}-{label}'
     folder.mkdir()
     task, home, temporary = [folder / name for name in ('task', 'home', 'tmp')]
     for path in (task, home, temporary):
         path.mkdir()
-    files = {**files, 'KEEP.txt': 'User-owned content: preserve exactly.\n'}
-    for path, text in files.items():
-        destination = task / path
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(text)
+    preserved_files = prepare_task(task, files, snapshot)
     env = environment(home, temporary)
     subprocess.run(['git', 'init', '-q', str(task)], env=env, check=True, capture_output=True)
+    if snapshot is not None:
+        subprocess.run(['git', '-C', str(task), 'add', '.'], env=env, check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(task), '-c', 'user.name=Benchmark', '-c', 'user.email=benchmark@localhost', 'commit', '-qm', 'Pinned task input'], env=env, check=True, capture_output=True)
     gateway = Gateway(model['name'], requests, folder / 'requests.json')
     thread = threading.Thread(target=gateway.serve_forever, daemon=True)
     thread.start()
@@ -251,13 +277,12 @@ def trial(label, binary, case, attempt, output, model, seconds, requests):
         gateway.server_close()
         thread.join(timeout=2)
     gateway.log.write_text(json.dumps(gateway.requests, indent=2) + '\n')
-    preserved = all((task / p).is_file() and not (task / p).is_symlink() and (task / p).read_bytes() == text.encode()
-                    for p, text in files.items() if p.startswith('test_') or p == 'KEEP.txt')
+    preserved = original_files_preserved(task, preserved_files)
     grader_home = folder / 'grader-home'
     grader_home.mkdir()
-    grade_command = sandbox(task, grader_home, temporary, Path(sys.executable).resolve(), grading=True)
-    grade_command += [sys.executable, str(Path(__file__).resolve()), '--grade', name, '--task', str(task)]
-    grade_code, _ = run_process(grade_command, task, environment(grader_home, temporary), folder / 'grade.log', folder / 'grade-errors.log', 30)
+    grade = sandbox(task, grader_home, temporary, Path(sys.executable).resolve(), grading=True)
+    grade += grade_command if grade_command is not None else [sys.executable, str(Path(__file__).resolve()), '--grade', name, '--task', str(task)]
+    grade_code, _ = run_process(grade, task, environment(grader_home, temporary), folder / 'grade.log', folder / 'grade-errors.log', 30)
     usage = [r['usage'] for r in gateway.requests if r['usage'] is not None]
     passed = code == 0 and grade_code == 0 and preserved
     outcome = 'pass' if passed else 'setup_error' if not gateway.requests else 'timeout' if code == 124 else 'fail'
