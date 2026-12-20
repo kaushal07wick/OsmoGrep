@@ -37,6 +37,23 @@ excludes the physical display. RSS includes the Rust/Node process tree and
 double-counts shared pages; the short idle CPU sample is descriptive, not an
 energy benchmark. Repeat whole runs before comparing builds.
 
+### Release footprint comparisons
+
+The `Native footprint (no models)` workflow builds a pinned baseline and the
+candidate on the same macOS runner, checks renderer compatibility and terminal
+behavior, then alternates three full-UI measurements per build. Builds and
+functional checks finish before timing starts. It runs on `perf/**` branches or
+manually with an explicit baseline revision. No models or device images are used.
+
+The uploaded `comparison.json` retains every report, both source revisions,
+binary hashes, hardware and Node version. It summarizes executable bytes,
+first-output time, Rust/Node process-tree RSS and input echo. Executable size
+excludes the installed Node runtime; this is not a standalone-package-size
+measurement. First output is not readiness to type, summed RSS is not unique
+physical memory, and three launches on shared CI hardware cannot establish a
+stable ranking against another harness. Never compare these numbers directly
+with another machine's published measurements.
+
 For the independent checkpoint I/O microbenchmark on Unix:
 
 ```sh
