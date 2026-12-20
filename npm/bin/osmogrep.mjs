@@ -12,9 +12,14 @@ try {
   const binary = await ensureBinary({version, onDownload: target => {
     process.stderr.write(`Downloading OsmoGrep ${version} for ${target} (first launch only)…\n`);
   }});
-  const child = spawn(binary, process.argv.slice(2), {stdio: 'inherit', env: {
+  const env = {
     ...process.env, PATH: dirname(process.execPath) + delimiter + (process.env.PATH ?? ''),
-  }});
+  };
+  // Replace the launcher so npm adds no resident process on macOS and Linux.
+  if (process.platform !== 'win32' && typeof process.execve === 'function') {
+    process.execve(binary, [binary, ...process.argv.slice(2)], env);
+  }
+  const child = spawn(binary, process.argv.slice(2), {stdio: 'inherit', env});
   // The terminal delivers Ctrl+C to both processes; let Rust restore its terminal before exiting.
   const interrupt = () => {}, terminate = () => child.kill('SIGTERM');
   process.on('SIGINT', interrupt);

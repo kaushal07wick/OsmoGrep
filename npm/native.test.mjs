@@ -1,11 +1,43 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
 import {writeFileSync,linkSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {checksumFor, ensureBinary, targetFor} from './native.mjs';
+
+test('Unix launcher replaces its PID and preserves arguments, environment, directory and exit status',
+  {skip:process.platform==='win32',timeout:10000},async()=>{
+  const root=await mkdtemp(join(tmpdir(),'osmogrep-npm-exec-'));
+  try{
+    const {version}=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8'));
+    const directory=join(root,'osmogrep','npm',version,targetFor(process.platform,process.arch));
+    await mkdir(directory,{recursive:true});
+    const binary=join(directory,'osmogrep');
+    await writeFile(binary,'#!/bin/sh\nprintf "%s\\n" "$$" "$1" "$2" "$OSMOGREP_NPM_TEST" "$PWD"\nexit 17\n');
+    await chmod(binary,0o755);
+    const child=spawn(process.execPath,[fileURLToPath(new URL('./bin/osmogrep.mjs',import.meta.url)),'spaces and $symbols','λ'],{
+      cwd:root,env:{...process.env,XDG_CACHE_HOME:root,OSMOGREP_NPM_TEST:'preserved'},stdio:['ignore','pipe','pipe'],
+    });
+    let stdout='',stderr='';
+    child.stdout.on('data',chunk=>stdout+=chunk);child.stderr.on('data',chunk=>stderr+=chunk);
+    const code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',resolve);});
+    assert.equal(code,17,stderr);
+    const lines=stdout.trim().split('\n');
+    assert.equal(lines[0],String(child.pid),'A waiting Node launcher must not remain as the parent');
+    assert.deepEqual(lines.slice(1,4),['spaces and $symbols','λ','preserved']);
+    assert.equal(await realpath(lines[4]),await realpath(root));
+    await writeFile(binary,'#!/bin/sh\nkill -TERM "$$"\n');
+    const signaled=spawn(process.execPath,[fileURLToPath(new URL('./bin/osmogrep.mjs',import.meta.url))],{
+      cwd:root,env:{...process.env,XDG_CACHE_HOME:root},stdio:'ignore',
+    });
+    const status=await new Promise((resolve,reject)=>{signaled.once('error',reject);signaled.once('close',(code,signal)=>resolve([code,signal]));});
+    assert.deepEqual(status,[null,'SIGTERM']);
+  }finally{await rm(root,{recursive:true,force:true});}
+});
 
 test('platform selection matches the three published Rust targets',()=>{
   assert.equal(targetFor('darwin','arm64'),'aarch64-apple-darwin');
