@@ -113,9 +113,10 @@ env['HOME']=str(test_home)
 env.update({'TERM':'xterm-ghostty','TERM_PROGRAM':'ghostty','COLORTERM':'truecolor',
             'OPENAI_API_KEY':'local-ui-test-key','OSMOGREP_BASE_URL':f'http://127.0.0.1:{server.server_port}',
             'OSMOGREP_PROVIDER':'openai','OSMOGREP_MODEL':'local-ui-test-model','OSMOGREP_MAX_ITERATIONS':'3',
-            'OSMOGREP_UI':'typescript','OSMOGREP_DISABLE_UPDATE_CHECK':'1','VLLM_REALTIME_AUTOCONNECT':'0',
+            'OSMOGREP_DISABLE_UPDATE_CHECK':'1','VLLM_REALTIME_AUTOCONNECT':'0',
             'NO_PROXY':'127.0.0.1,localhost'})
 env.pop('VLLM_REALTIME_PROXY_LISTEN',None)
+env.pop('OSMOGREP_UI',None)
 env.pop('OSMOGREP_MOUSE',None)
 env.pop('TMUX',None);env.pop('STY',None)
 env['OSMOGREP_CLIPBOARD_OSC52']='1'
@@ -189,11 +190,34 @@ def artwork_mask(png):
 def plain(data):
     return re.sub(rb'\x1b\[[0-?]*[ -/]*[@-~]',b'',data)
 
+def lifecycle_sample():
+    rows=[]
+    for line in subprocess.check_output(['ps','-axo','pid=,ppid=,rss=,command='],text=True).splitlines():
+        fields=line.split(None,3)
+        if len(fields)==4 and all(field.isdigit() for field in fields[:3]):
+            rows.append((int(fields[0]),int(fields[1]),int(fields[2]),fields[3]))
+    descendants={process.pid}
+    while True:
+        added={pid for pid,parent,_,_ in rows if parent in descendants}-descendants
+        if not added: break
+        descendants.update(added)
+    owned=[row for row in rows if row[0] in descendants]
+    return {'processes':len(owned),'summed_rss_mib':sum(row[2] for row in owned)/1024,
+            'compatibility_renderers':sum('osmogrep-ui-' in row[3] and 'renderer.mjs' in row[3] for row in owned)}
+
+lifecycle={'scope':'Acceptance-fixture process snapshots, including the shell wrapper; summed RSS counts shared pages; not quiet timing or a total UI memory guarantee','pss':None,'samples':{}}
+def save_lifecycle(name):
+    sample=lifecycle_sample()
+    lifecycle['samples'][name]=sample
+    (args.output/'lifecycle-metrics.json').write_text(json.dumps(lifecycle,indent=2)+'\n')
+    return sample
+
 result = {}
 try:
     wait_for(lambda:b'osmogrep' in transcript and b'local-ui-test-model' in transcript)
     assert b'Native UI restored' not in transcript
-    result['typescript_renderer_started'] = True
+    assert save_lifecycle('initial_header')['compatibility_renderers']==0, 'empty startup must render without Node'
+    result['native_startup_without_node'] = True
     first = len(transcript)
     drain(.7)
     assert startup_graphics(transcript[first:]), 'fine startup frames must use terminal graphics'
@@ -212,6 +236,7 @@ try:
     settled_image=startup_graphics(transcript)[-1]
     assert struct.unpack('>II',settled_image[16:24])==(52*12,26*24), 'smaller artwork must retain six times the linear dot resolution'
     result['central_morph_settles_into_fine_orbit'] = True
+    assert save_lifecycle('settled_empty_session')['compatibility_renderers']==0
     before_hover=len(transcript)
     send(b'\x1b[<35;85;21M')
     drain(.4)
@@ -224,10 +249,16 @@ try:
     send(b'\x1b\x1b')
     assert process.poll() is None and b'OSMOGREP_UI_EXIT' not in transcript
     result['escape_does_not_exit_idle_app']=True
+    send(b'ordinary edit probe');send(b'\x15')
+    wait_for(lambda:b'Cleared input.' in plain(transcript))
+    assert save_lifecycle('after_edit_and_clear')['compatibility_renderers']==0, 'ordinary draft editing must retain the native renderer'
+    result['native_draft_editing_without_node']=True
     at=len(transcript);paste('hello');send(b'\r')
     wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]))
     drain(.3)
     assert len(requests)==1 and requests[0]['tool_choice']=='none'
+    assert save_lifecycle('after_first_response')['compatibility_renderers']==1, 'conversation surfaces must retain the compatible renderer until their native port is complete'
+    result['compatibility_renderer_starts_for_conversation'] = True
     assert b'Auto-review queued' not in transcript[at:] and b'Auto-eval queued' not in transcript[at:]
     legacy_state_path=state_path
     latest=state_path.with_suffix('.latest').read_text().strip()

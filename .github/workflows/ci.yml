@@ -43,6 +43,8 @@ jobs:
       - run: npm test
       - run: node scripts/native-art-fixtures.mjs
       - run: git diff --exit-code -- fixtures/native-art.json
+      - run: node scripts/native-bootstrap-fixtures.mjs
+      - run: git diff --exit-code -- fixtures/native-bootstrap.json
       - run: npm run build
       - run: git diff --exit-code -- bundle/renderer.mjs
 

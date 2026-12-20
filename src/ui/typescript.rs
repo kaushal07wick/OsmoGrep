@@ -1,4 +1,4 @@
-//! Optional presentation process. The Rust runtime retains all input and agent execution.
+//! Native startup presentation with a lazily started compatibility process.
 use std::{
     fs,
     io::{self, BufRead, BufReader, Read, Write},
@@ -23,6 +23,9 @@ use crate::{
     agent::ModelConfig,
     state::{AgentState, InputMode},
 };
+
+#[path = "bootstrap.rs"]
+mod bootstrap;
 
 const BUNDLE: &str = include_str!("../../terminal-ui/bundle/renderer.mjs");
 const BOOTSTRAP: &str = r#"
@@ -58,6 +61,7 @@ fn poll_frame(
 }
 
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct Region {
     x: u16,
     y: u16,
@@ -74,11 +78,13 @@ impl Region {
     }
 }
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct Point {
     x: u16,
     y: u16,
 }
 #[derive(Deserialize, Clone)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct Preview {
     id: u32,
     x: u16,
@@ -96,6 +102,7 @@ impl Preview {
     }
 }
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct Control {
     id: String,
     #[serde(default)]
@@ -106,6 +113,7 @@ struct Control {
     area: Region,
 }
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct Transcript {
     #[serde(flatten)]
     area: Region,
@@ -147,11 +155,13 @@ impl Transcript {
     }
 }
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct PanelScroll {
     requested: usize,
     offset: usize,
 }
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(serde::Serialize))]
 struct Frame {
     id: u64,
     rows: Vec<String>,
@@ -226,34 +236,16 @@ impl IntroInteraction {
     }
 }
 
-pub struct TypeScriptUi {
-    tmux_graphics: bool,
-    pane_origin: (u16, u16),
-    pub(super) animation_interval_ms: Option<u64>,
+struct NodeRenderer {
     child: Child,
     input: SyncSender<Value>,
     frames: Receiver<Result<String, String>>,
     directory: PathBuf,
-    sequence: u64,
-    previous: Vec<String>,
-    images: Vec<Preview>,
-    controls: Vec<Control>,
-    size: (u16, u16),
-    intro: IntroInteraction,
-    transcript: Option<Transcript>,
-    selecting: bool,
-    scrolling: bool,
-    copy_pending: bool,
-    copied_code: Option<String>,
-    pending_since: Option<Instant>,
-    last_tail_activity: Option<(usize, usize, usize, usize)>,
-    requested_size: (u16, u16),
-    requested_scroll: (bool, usize),
-    artwork: super::art::Artwork,
+    session: String,
 }
 
-impl TypeScriptUi {
-    pub fn start() -> Result<Self, String> {
+impl NodeRenderer {
+    fn start(session: String, tmux_graphics: bool) -> Result<Self, String> {
         let directory = std::env::temp_dir().join(format!("osmogrep-ui-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&directory).map_err(|e| e.to_string())?;
         #[cfg(unix)]
@@ -262,15 +254,14 @@ impl TypeScriptUi {
             fs::set_permissions(&directory, fs::Permissions::from_mode(0o700))
                 .map_err(|e| e.to_string())?;
         }
-        let result = Self::spawn(directory.clone());
+        let result = Self::spawn(directory.clone(), session, tmux_graphics);
         if result.is_err() {
             let _ = fs::remove_dir_all(directory);
         }
         result
     }
 
-    fn spawn(directory: PathBuf) -> Result<Self, String> {
-        let tmux_graphics = super::terminal::tmux_graphics_enabled();
+    fn spawn(directory: PathBuf, session: String, tmux_graphics: bool) -> Result<Self, String> {
         let script = directory.join("renderer.mjs");
         fs::write(&script, BUNDLE).map_err(|e| e.to_string())?;
         let mut command = Command::new("node");
@@ -342,12 +333,55 @@ impl TypeScriptUi {
             }
         });
         Ok(Self {
-            tmux_graphics,
-            pane_origin: (0, 0),
             child,
             input: requests,
             frames,
             directory,
+            session,
+        })
+    }
+}
+
+impl Drop for NodeRenderer {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        let _ = fs::remove_dir_all(&self.directory);
+    }
+}
+
+pub struct TypeScriptUi {
+    tmux_graphics: bool,
+    pane_origin: (u16, u16),
+    pub(super) animation_interval_ms: Option<u64>,
+    node: Option<NodeRenderer>,
+    bootstrap: bootstrap::Bootstrap,
+    sequence: u64,
+    previous: Vec<String>,
+    images: Vec<Preview>,
+    controls: Vec<Control>,
+    size: (u16, u16),
+    intro: IntroInteraction,
+    transcript: Option<Transcript>,
+    selecting: bool,
+    scrolling: bool,
+    copy_pending: bool,
+    copied_code: Option<String>,
+    pending_since: Option<Instant>,
+    last_tail_activity: Option<(usize, usize, usize, usize)>,
+    requested_size: (u16, u16),
+    requested_scroll: (bool, usize),
+    artwork: super::art::Artwork,
+}
+
+impl TypeScriptUi {
+    pub fn start() -> Result<Self, String> {
+        let tmux_graphics = super::terminal::tmux_graphics_enabled();
+        Ok(Self {
+            tmux_graphics,
+            pane_origin: (0, 0),
+            node: None,
+            bootstrap: bootstrap::Bootstrap::default(),
             sequence: 0,
             previous: Vec::new(),
             images: Vec::new(),
@@ -660,51 +694,112 @@ impl TypeScriptUi {
         width: u16,
         height: u16,
     ) -> Result<Option<(Rect, Rect, usize, bool)>, String> {
-        if self.pending_since.is_none() {
+        let started = Instant::now();
+        let can_start_native = self
+            .node
+            .as_ref()
+            .is_none_or(|node| node.session != state.session.id)
+            && std::env::var("OSMOGREP_UI").as_deref() != Ok("typescript")
+            && if std::env::var_os("TMUX").is_some()
+                || std::env::var("TERM")
+                    .is_ok_and(|term| term.starts_with("screen") || term.starts_with("tmux"))
+            {
+                self.tmux_graphics
+            } else {
+                super::terminal::kitty_terminal()
+            };
+        let native = if can_start_native {
+            if !state.ui.input.is_empty() || self.size != (width, height) {
+                self.artwork.clear();
+            }
+            self.bootstrap.try_render(
+                state,
+                model,
+                self.sequence + 1,
+                width,
+                height,
+                &mut self.intro,
+            )?
+        } else {
+            None
+        };
+        let (mut frame, render_started) = if let Some(frame) = native {
+            self.node = None;
+            self.pending_since = None;
+            self.sequence += 1;
             self.requested_size = (width, height);
             self.requested_scroll = (state.ui.follow_tail, state.ui.exec_scroll);
-            self.sequence += 1;
-            let mut snapshot = view(state, model, self.sequence, width, height);
-            let activity = (
-                state.logs.iter().count(),
-                state.logs.iter().last().map_or(0, |log| log.text.len()),
-                state.ui.streaming_transcript.len(),
-                state
-                    .ui
-                    .diff_snapshot
-                    .last()
-                    .map_or(0, |diff| diff.after.len()),
-            );
-            snapshot["newActivity"] = json!(
-                !state.ui.follow_tail
-                    && self.last_tail_activity.is_some_and(|seen| seen != activity)
-            );
-            if state.ui.follow_tail {
-                self.last_tail_activity = Some(activity);
+            (frame, started)
+        } else {
+            self.bootstrap.clear();
+            if self.node.is_none() {
+                self.artwork.clear();
+                self.node = Some(NodeRenderer::start(
+                    state.session.id.clone(),
+                    self.tmux_graphics,
+                )?);
             }
-            snapshot["introElapsed"] = json!(self
-                .intro
-                .started
-                .get_or_insert_with(std::time::Instant::now)
-                .elapsed()
-                .as_millis() as u64);
-            snapshot["introScene"] =
-                json!(["horizon", "interference", "life", "lorenz"][self.intro.variant]);
-            snapshot["introBright"] = json!(self.intro.bright);
-            snapshot["nativeArtwork"] = json!(true);
-            snapshot["copiedCode"] = json!(self.copied_code);
-            self.input.try_send(snapshot).map_err(|e| e.to_string())?;
-            self.pending_since = Some(Instant::now());
-        }
-        let Some(raw) = poll_frame(&self.frames, self.pending_since.unwrap())? else {
-            return Ok(None);
+            self.node
+                .as_mut()
+                .unwrap()
+                .session
+                .clone_from(&state.session.id);
+            if self.pending_since.is_none() {
+                self.requested_size = (width, height);
+                self.requested_scroll = (state.ui.follow_tail, state.ui.exec_scroll);
+                self.sequence += 1;
+                let mut snapshot = view(state, model, self.sequence, width, height);
+                let activity = (
+                    state.logs.iter().count(),
+                    state.logs.iter().last().map_or(0, |log| log.text.len()),
+                    state.ui.streaming_transcript.len(),
+                    state
+                        .ui
+                        .diff_snapshot
+                        .last()
+                        .map_or(0, |diff| diff.after.len()),
+                );
+                snapshot["newActivity"] = json!(
+                    !state.ui.follow_tail
+                        && self.last_tail_activity.is_some_and(|seen| seen != activity)
+                );
+                if state.ui.follow_tail {
+                    self.last_tail_activity = Some(activity);
+                }
+                snapshot["introElapsed"] = json!(self
+                    .intro
+                    .started
+                    .get_or_insert_with(std::time::Instant::now)
+                    .elapsed()
+                    .as_millis() as u64);
+                snapshot["introScene"] =
+                    json!(["horizon", "interference", "life", "lorenz"][self.intro.variant]);
+                snapshot["introBright"] = json!(self.intro.bright);
+                snapshot["nativeArtwork"] = json!(true);
+                snapshot["copiedCode"] = json!(self.copied_code);
+                self.node
+                    .as_ref()
+                    .unwrap()
+                    .input
+                    .try_send(snapshot)
+                    .map_err(|e| e.to_string())?;
+                self.pending_since = Some(Instant::now());
+            }
+            let Some(raw) = poll_frame(
+                &self.node.as_ref().unwrap().frames,
+                self.pending_since.unwrap(),
+            )?
+            else {
+                return Ok(None);
+            };
+            let render_started = self.pending_since.take().unwrap();
+            if self.requested_size != (width, height) {
+                return Ok(None);
+            }
+            let frame: Frame =
+                serde_json::from_str(&raw).map_err(|_| "Invalid TypeScript UI frame")?;
+            (frame, render_started)
         };
-        let render_started = self.pending_since.take().unwrap();
-        if self.requested_size != (width, height) {
-            return Ok(None);
-        }
-        let mut frame: Frame =
-            serde_json::from_str(&raw).map_err(|_| "Invalid TypeScript UI frame")?;
         if frame.id != self.sequence
             || frame
                 .panel_scroll
@@ -968,9 +1063,6 @@ impl Drop for TypeScriptUi {
         if self.intro.capture {
             let _ = execute!(io::stdout(), DisableMouseCapture);
         }
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-        let _ = fs::remove_dir_all(&self.directory);
     }
 }
 

@@ -1,0 +1,541 @@
+//! The approved empty-session view, drawn without starting a JavaScript runtime.
+use std::collections::BTreeMap;
+
+use base64::{engine::general_purpose::STANDARD, Engine};
+use serde_json::{json, Value};
+
+use super::{Control, Frame, IntroInteraction, Point, Preview, Region, Transcript};
+use crate::{
+    agent::ModelConfig,
+    state::{AgentState, InputMode, LogKind, LogLevel},
+};
+
+#[path = "bootstrap/chrome.rs"]
+mod chrome;
+#[path = "bootstrap/graphics.rs"]
+mod graphics;
+use chrome::{bg, clip, fg, input_lines, paper_row, status_layout, website_mark, width, Canvas};
+use graphics::marks;
+
+const RESET: &str = "\x1b[0m";
+
+fn editor_notice(text: &str) -> bool {
+    matches!(
+        text,
+        "· Selected input."
+            | "· Cleared input."
+            | "· Killed input."
+            | "· Yanked input."
+            | "· Deleted previous word."
+    )
+}
+
+#[derive(Default)]
+pub(super) struct Bootstrap {
+    paper: Option<((u16, u16, bool), Preview)>,
+    mark: Option<((String, bool), Preview)>,
+}
+
+pub(super) fn eligible(state: &AgentState) -> bool {
+    let ui = &state.ui;
+    // shortcut: other surfaces retain the compatibility renderer until their native port is complete.
+    state.logs.iter().all(|log| {
+        log.kind == LogKind::Output && log.level == LogLevel::Info && editor_notice(&log.text)
+    }) && state.plan_items.is_empty()
+        && ui.user_turns == 0
+        && !state
+            .conversation
+            .messages
+            .iter()
+            .any(|m| m["role"] == "user")
+        && ui.input_mode == InputMode::AgentText
+        && ui.follow_tail
+        && ui.transcript_selection.is_none()
+        && ui.jump_log.is_none()
+        && !ui.agent_running
+        && !ui.streaming_active
+        && ui.panel.is_none()
+        && ui.experience.is_none()
+        && ui.pending_update.is_none()
+        && ui.pending_permission.is_none()
+        && ui.command_items.is_empty()
+        && ui.attachments.is_empty()
+        && ui.references.is_empty()
+        && ui.queued_agent_prompts.is_empty()
+        && ui.workspace_status.is_none()
+        && (!ui.diff_active || ui.diff_snapshot.is_empty())
+        && !state.voice.enabled
+        && !state.voice.connected
+        && ui
+            .copy_notice
+            .is_none_or(|(_, at)| at.elapsed().as_secs() >= 3)
+        && ui.input.len() <= 32 * 1024
+}
+
+fn text<'a>(v: &'a Value, key: &str) -> &'a str {
+    v[key].as_str().unwrap_or("")
+}
+fn number(v: &Value, key: &str) -> usize {
+    v[key].as_u64().unwrap_or(0) as usize
+}
+
+impl Bootstrap {
+    pub fn clear(&mut self) {
+        self.paper = None;
+        self.mark = None;
+    }
+
+    pub fn try_render(
+        &mut self,
+        state: &AgentState,
+        model: &ModelConfig,
+        id: u64,
+        width: u16,
+        height: u16,
+        intro: &mut IntroInteraction,
+    ) -> Result<Option<Frame>, String> {
+        if !eligible(state) {
+            return Ok(None);
+        }
+        let ui = &state.ui;
+        let cwd = state
+            .repo_root
+            .strip_prefix(dirs::home_dir().unwrap_or_default())
+            .map(|p| format!("~/{}", p.display()))
+            .unwrap_or_else(|_| state.repo_root.display().to_string());
+        let value = json!({"id":id,"width":width,"height":height,"cwd":cwd,"model":model.model,"provider":model.provider,
+            "theme":state.theme.as_str(),"accent":state.accent.as_str(),"density":state.density.as_str(),
+            "input":ui.input,"cursor":ui.input.char_indices().take_while(|(at,_)|*at<ui.input_cursor.min(ui.input.len())).count(),
+            "logs":state.logs.iter().map(|log|json!({"text":log.text,"level":"Info","kind":"Output"})).collect::<Vec<_>>(),
+            "selection":state.input_selection().map(|r|[ui.input[..r.start].chars().count(),ui.input[..r.end].chars().count()]),
+            "account":ui.account.as_ref().map(|a|json!({"name":a.name})),
+            "statusEntries":super::super::workbench::status_entries(state).into_iter().map(|(id,value)|json!({"id":id,"value":value})).collect::<Vec<_>>(),
+            "shortcuts":super::super::keymap::BINDINGS.iter().map(|b|(b.id,super::super::keymap::effective(&state.preferences,b))).collect::<BTreeMap<_,_>>(),
+            "introElapsed":intro.started.get_or_insert_with(std::time::Instant::now).elapsed().as_millis() as u64,
+            "introScene":(["horizon","interference","life","lorenz"][intro.variant]),"introBright":intro.bright,
+            "preferences":{"reduce_motion":state.preferences.reduce_motion,"ambient_art":state.preferences.ambient_art}});
+        self.render(&value)
+    }
+
+    pub(super) fn render(&mut self, v: &Value) -> Result<Option<Frame>, String> {
+        let safe = |s: &str| {
+            s.chars().all(|c| {
+                (!c.is_control() || matches!(c, '\n' | '\t'))
+                    && !matches!(
+                        c,
+                        '\u{200d}' | '\u{fe0e}' | '\u{fe0f}' | '\u{2028}' | '\u{2029}'
+                            | '\u{1f1e6}'..='\u{1f1ff}' | '\u{1f3fb}'..='\u{1f3ff}'
+                            | '\u{e0020}'..='\u{e007f}'
+                    )
+            })
+        };
+        if [
+            text(v, "input"),
+            text(v, "cwd"),
+            text(v, "model"),
+            text(v, "provider"),
+            text(&v["account"], "name"),
+        ]
+        .iter()
+        .any(|s| !safe(s))
+            || v["statusEntries"]
+                .as_array()
+                .is_some_and(|fields| fields.iter().any(|f| !safe(text(f, "value"))))
+        {
+            return Ok(None);
+        }
+        let (w, h) = (
+            number(v, "width").clamp(1, 1000),
+            number(v, "height").clamp(1, 500),
+        );
+        let gutter = usize::from(w >= 40);
+        let n = (w - gutter * 2).max(1);
+        let light = text(v, "theme") == "light";
+        let foreground = if light {
+            fg([35, 35, 35])
+        } else {
+            fg([255, 255, 255])
+        };
+        let dim = if light {
+            fg([95, 95, 95])
+        } else {
+            fg([145, 145, 145])
+        };
+        let accent = fg(match (text(v, "accent"), light) {
+            ("blue", false) => [95, 175, 255],
+            ("green", false) => [70, 190, 120],
+            ("violet", false) => [185, 140, 255],
+            ("rose", false) => [255, 110, 145],
+            ("blue", true) => [20, 105, 210],
+            ("green", true) => [20, 135, 80],
+            ("violet", true) => [120, 85, 210],
+            ("rose", true) => [190, 55, 90],
+            (_, true) => [210, 105, 20],
+            _ => [235, 155, 105],
+        });
+        let mut canvas = Canvas {
+            rows: vec![String::new(); h],
+            width: w,
+        };
+        let header_y = if h < 15 || text(v, "density") == "compact" {
+            0
+        } else if text(v, "density") == "spacious" {
+            2
+        } else {
+            1
+        };
+        let header_height = if h >= 15 && text(v, "density") != "compact" {
+            if text(v, "density") == "spacious" {
+                5
+            } else {
+                4
+            }
+        } else if h >= 8 {
+            2
+        } else {
+            0
+        };
+        let header = [
+            format!("{foreground}\x1b[1mosmogrep\x1b[22m{RESET}"),
+            if !v["account"].is_null() {
+                format!("{foreground}{}{RESET}", text(&v["account"], "name"))
+            } else {
+                format!("{dim}{} · {}{RESET}", text(v, "model"), text(v, "provider"))
+            },
+            format!("{dim}{}{RESET}", text(v, "cwd")),
+        ];
+        if header_height >= 4 && n >= 40 {
+            let mark = website_mark(light);
+            for i in 0..3 {
+                canvas.put(
+                    header_y + i,
+                    &format!("{}  {}", mark[i], header[i]),
+                    gutter,
+                    n,
+                );
+            }
+        } else if header_height > 0 {
+            canvas.put(header_y, &header[0], gutter, n);
+            canvas.put(header_y + 1, &header[2], gutter, n);
+        }
+        let pad = if n >= 40 {
+            2
+        } else if n >= 20 {
+            1
+        } else {
+            0
+        };
+        let text_width = n.saturating_sub(pad * 2 + 2).max(1);
+        let value = text(v, "input").replace('\t', "    ");
+        let cursor = number(v, "cursor").min(value.chars().count());
+        let (lines, ranges, position) = input_lines(&value, cursor, text_width);
+        let visible = lines.len().min((h / 3).clamp(1, 8));
+        let vertical = usize::from(h >= 8);
+        let composer_height = h.min(visible + vertical * 2);
+        let footer = if h > composer_height + header_height + header_y + 1 {
+            2
+        } else {
+            0
+        };
+        let composer_y = h.saturating_sub(footer + composer_height);
+        let input = Region {
+            x: gutter as u16,
+            y: composer_y as u16,
+            width: n as u16,
+            height: composer_height as u16,
+        };
+        let execution = Region {
+            x: gutter as u16,
+            y: (header_y + header_height) as u16,
+            width: n as u16,
+            height: composer_y.saturating_sub(header_y + header_height + 1) as u16,
+        };
+        let mut images = Vec::new();
+        let mut native_art = Vec::new();
+        let notices: Vec<_> = v["logs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|log| text(log, "text"))
+            .collect();
+        let transcript_width = n.saturating_sub(pad * 2).max(1);
+        if notices
+            .iter()
+            .any(|line| !editor_notice(line) || width(line) > transcript_width)
+        {
+            return Ok(None);
+        }
+        let max_scroll = notices.len().saturating_sub(execution.height as usize);
+        let mut line_widths = Vec::new();
+        for (i, line) in notices
+            .iter()
+            .skip(max_scroll)
+            .take(execution.height as usize)
+            .enumerate()
+        {
+            canvas.put(
+                execution.y as usize + i,
+                &format!("{dim}{line}{RESET}"),
+                gutter + pad,
+                transcript_width,
+            );
+            line_widths.push(width(line));
+        }
+        let reduced = v["preferences"]["reduce_motion"] == true;
+        let elapsed = if reduced {
+            10_000
+        } else {
+            number(v, "introElapsed")
+        };
+        let mut artwork = None;
+        if v["preferences"]["ambient_art"] != false
+            && notices.is_empty()
+            && value.is_empty()
+            && n >= 36
+            && execution.height >= 16
+        {
+            let clearance = ((f64::from(execution.height) * 0.15).floor() as usize).clamp(3, 6);
+            let rows = 26.min(usize::from(execution.height) - clearance - 1);
+            let columns = 56.min(rows * 2).min(n - 6);
+            let area = Region {
+                x: (gutter + (n - columns) / 2) as u16,
+                y: execution.y + (usize::from(execution.height) - clearance - rows) as u16 / 2,
+                width: columns as u16,
+                height: rows as u16,
+            };
+            native_art.push(crate::ui::art::Request {
+                id: std::process::id().wrapping_mul(128).wrapping_add(127),
+                kind: crate::ui::art::Kind::Intro,
+                x: area.x,
+                y: area.y,
+                width: area.width,
+                height: area.height,
+                elapsed: elapsed as u64,
+                light,
+                scene: serde_json::from_value(v["introScene"].clone()).unwrap_or_default(),
+                bright: v["introBright"] == true,
+                reduced: false,
+            });
+            artwork = Some(area);
+        }
+        for y in composer_y..composer_y + composer_height {
+            canvas.put(
+                y,
+                &paper_row("", n, y - composer_y, composer_height, light),
+                gutter,
+                n,
+            );
+        }
+        let top = position.1.saturating_sub(visible - 1);
+        let text_y = composer_y + vertical;
+        for i in 0..visible {
+            if text_y + i >= composer_y + composer_height - vertical {
+                break;
+            }
+            let index = top + i;
+            let line = lines.get(index).map(String::as_str).unwrap_or("");
+            let start = ranges.get(index).map_or(0, |range| range[0]);
+            let mut styled = String::new();
+            for (offset, c) in line.chars().enumerate() {
+                let selected = v["selection"].as_array().is_some_and(|s| {
+                    start + offset >= s[0].as_u64().unwrap_or(0) as usize
+                        && start + offset < s[1].as_u64().unwrap_or(0) as usize
+                });
+                if selected {
+                    styled.push_str("\x1b[7m");
+                }
+                styled.push(c);
+                if selected {
+                    styled.push_str("\x1b[27m");
+                }
+            }
+            let ink = if light {
+                fg([48, 46, 40])
+            } else {
+                fg([223, 218, 205])
+            };
+            if value.is_empty() {
+                styled = format!(
+                    "{}Try \"explain this codebase\"{ink}",
+                    if light {
+                        fg([121, 115, 102])
+                    } else {
+                        fg([142, 139, 125])
+                    }
+                );
+            }
+            let content = format!(
+                "{}{accent}{}{ink}{styled}",
+                " ".repeat(pad),
+                if index == 0 { "❯ " } else { "  " }
+            );
+            canvas.put(
+                text_y + i,
+                &paper_row(&content, n, text_y + i - composer_y, composer_height, light),
+                gutter,
+                n,
+            );
+        }
+        let mut controls = Vec::new();
+        if footer > 0 {
+            let sessions = text(&v["shortcuts"], "agents");
+            let sessions = if sessions.is_empty() {
+                "super+left"
+            } else {
+                sessions
+            };
+            let sessions = sessions
+                .replace("super+left", "⌘←")
+                .replace("shift+left", "shift+←");
+            let fallback = text(&v["shortcuts"], "sessions-fallback");
+            let fallback = if fallback.is_empty() {
+                "ctrl+s"
+            } else {
+                fallback
+            };
+            let hint = if sessions == "⌘←" {
+                if n >= 90 {
+                    format!("⌘← / {fallback}")
+                } else {
+                    fallback.into()
+                }
+            } else {
+                sessions
+            };
+            let right = format!("{dim}{hint} sessions{RESET}");
+            let reserve = if n >= 60 { width(&right) + 3 } else { 0 };
+            let provider = text(v, "provider").to_lowercase();
+            let mark = marks().get(&provider);
+            let (left, items) = status_layout(
+                v,
+                n.saturating_sub(pad * 2 + reserve).max(1),
+                mark.is_some(),
+            );
+            let left = format!("{dim}{left}{RESET}");
+            canvas.put(
+                h - 1,
+                &format!("{}{left}", " ".repeat(pad)),
+                gutter,
+                n.saturating_sub(pad).max(1),
+            );
+            for (id, x, cells) in &items {
+                if matches!(id.as_str(), "model" | "provider") {
+                    controls.push(Control {
+                        id: id.clone(),
+                        index: None,
+                        label: None,
+                        area: Region {
+                            x: (gutter + pad + x) as u16,
+                            y: (h - 1) as u16,
+                            width: *cells as u16,
+                            height: 1,
+                        },
+                    });
+                }
+            }
+            if let (Some(mark), Some((_, x, cells))) =
+                (mark, items.iter().find(|(id, _, _)| id == "provider"))
+            {
+                if *cells >= 2 {
+                    let key = (provider, light);
+                    if self.mark.as_ref().is_none_or(|(cached, _)| *cached != key) {
+                        let png = STANDARD
+                            .decode(if light { &mark.light } else { &mark.dark })
+                            .map_err(|e| e.to_string())?;
+                        let id = std::process::id().wrapping_mul(128).wrapping_add(124);
+                        self.mark = Some((
+                            key,
+                            Preview {
+                                id,
+                                x: 0,
+                                y: 0,
+                                sequence: crate::ui::art::kitty_graphic(&png, id, 2, 1)
+                                    .replacen("a=T,", "a=t,", 1),
+                                placement: Some(format!(
+                                    "\x1b_Ga=p,i={id},p=1,c=2,r=1,C=1,q=2;\x1b\\"
+                                )),
+                            },
+                        ));
+                    }
+                    let mut image = self.mark.as_ref().unwrap().1.clone();
+                    image.x = (gutter + pad + x) as u16;
+                    image.y = (h - 1) as u16;
+                    images.push(image);
+                }
+            }
+            if reserve > 0 {
+                canvas.rows[h - 1].push_str(
+                    &" ".repeat(
+                        n.saturating_sub(pad * 2 + width(&left) + width(&right))
+                            .max(1),
+                    ),
+                );
+                canvas.rows[h - 1].push_str(&right);
+            }
+        }
+        let mut paper = self.paper(n as u16, composer_height as u16, light)?;
+        paper.x = gutter as u16;
+        paper.y = composer_y as u16;
+        images.insert(0, paper);
+        let root = if light {
+            bg([250, 250, 250])
+        } else {
+            bg([0, 0, 0])
+        };
+        let restore = format!("{RESET}{root}{foreground}");
+        let rows = canvas
+            .rows
+            .into_iter()
+            .map(|row| {
+                let row = clip(&row, w, "");
+                format!(
+                    "{root}{foreground}{}{}{RESET}",
+                    row.replace(RESET, &restore),
+                    " ".repeat(w.saturating_sub(width(&row)))
+                )
+            })
+            .collect();
+        Ok(Some(Frame {
+            id: number(v, "id") as u64,
+            rows,
+            input,
+            editor_width: text_width as u16,
+            animate: artwork.is_some() && !reduced,
+            animation_interval_ms: if artwork.is_some() && elapsed >= 10_000 {
+                Some(125)
+            } else {
+                None
+            },
+            artwork,
+            native_art,
+            cursor: Point {
+                x: (gutter + pad + 2 + position.0).min(w - 1) as u16,
+                y: (text_y + position.1 - top).min(h - 1) as u16,
+            },
+            cursor_visible: None,
+            images,
+            controls,
+            transcript: Some(Transcript {
+                area: Region {
+                    x: (gutter + pad) as u16,
+                    y: execution.y,
+                    width: transcript_width as u16,
+                    height: execution.height,
+                },
+                start: max_scroll,
+                max_scroll,
+                line_widths,
+                scrollbar: None,
+            }),
+            panel_scroll: None,
+            workspace_scroll: None,
+            jumped_log: None,
+            selection_text: String::new(),
+            execution,
+        }))
+    }
+}
+
+#[cfg(test)]
+#[path = "bootstrap/tests.rs"]
+mod tests;
