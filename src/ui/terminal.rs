@@ -29,8 +29,13 @@ pub(super) fn tmux_graphics_enabled() -> bool {
     if !kitty_terminal() {
         return false;
     }
-    std::process::Command::new("tmux")
-        .args(["show-options", "-wv", "allow-passthrough"])
+    let pane = std::env::var("TMUX_PANE").unwrap_or_default();
+    allows_passthrough(&mut std::process::Command::new("tmux"), &pane)
+}
+
+fn allows_passthrough(tmux: &mut std::process::Command, pane: &str) -> bool {
+    // Include inherited window options and respect overrides in this pane's window.
+    tmux.args(["show-options", "-Awv", "-t", pane, "allow-passthrough"])
         .output()
         .is_ok_and(|out| {
             out.status.success()
@@ -198,6 +203,42 @@ fn parse_mouse_capture_setting(raw: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    #[test]
+    fn passthrough_honors_inherited_settings_and_window_overrides() {
+        let socket = format!("osmogrep-test-{}", uuid::Uuid::new_v4());
+        let tmux = || {
+            let mut cmd = std::process::Command::new("tmux");
+            cmd.env_remove("TMUX")
+                .env("SHELL", "/bin/sh")
+                .args(["-L", &socket, "-f", "/dev/null"]);
+            cmd
+        };
+        let Ok(session) = tmux()
+            .args(["new-session", "-d", "-P", "-F", "#{pane_id}", "sleep 10"])
+            .output()
+        else {
+            return;
+        };
+        assert!(session.status.success());
+        let pane = String::from_utf8(session.stdout).unwrap();
+        let set = |scope: &str, value: &str| {
+            tmux()
+                .args(["set-option", scope, "allow-passthrough", value])
+                .output()
+                .unwrap()
+                .status
+                .success()
+        };
+        let supported = set("-gw", "on");
+        let inherited = super::allows_passthrough(&mut tmux(), pane.trim());
+        let disabled = set("-w", "off") && !super::allows_passthrough(&mut tmux(), pane.trim());
+        let _ = tmux().arg("kill-server").output();
+        if supported {
+            assert!(inherited && disabled);
+        }
+    }
+
     #[test]
     fn passthrough_graphics_position_in_their_outer_pane_and_restore_the_cursor() {
         let image = "\x1b_Ga=p,i=1;\x1b\\";
