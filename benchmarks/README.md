@@ -54,6 +54,15 @@ physical memory, and three launches on shared CI hardware cannot establish a
 stable ranking against another harness. Never compare these numbers directly
 with another machine's published measurements.
 
+`terminal-ui/scripts/renderer-profile.mjs SOURCE_ROOT NEW_OUTPUT_DIR` bundles
+the renderer before measuring it, avoiding the memory overhead of Node's
+TypeScript loader. It accelerates a fixed intro/orbit/conversation sequence and
+uses forced GC between phases to diagnose retained resources. This is separate
+from normal full-app RSS. The same driver compares 96 decompressed PNG frames
+and 96 text fallbacks across scenes, themes, sizes and timestamps in CI; optimized
+rendering must preserve their pixels exactly. Run builds and these diagnostic
+profiles before the normal, serial full-app timing samples.
+
 The [December 20 comparison](results/2026-12-20-native-footprint.json) measured
 29,449,920 executable bytes before and 20,634,320 after thin LTO, one codegen
 unit, stripped symbols and a single Node startup process: **29.9% smaller**.

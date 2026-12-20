@@ -5,7 +5,7 @@ import {plain} from './chrome.ts';
 import {cachedCodeBlocks,copyTabIcon,type CodeCopy} from './code.ts';
 import { Image, Markdown, getCapabilities, renderImage, stripTerminalSequences, truncateToWidth, visibleWidth, wrapTextWithAnsi } from '@earendil-works/pi-tui';
 import { introDuration, websiteMark } from './brand.ts';
-import { introFrame, introPng } from './intro.ts';
+import { introFrame, introPng, releaseIntro } from './intro.ts';
 import { drawPanel, permissionLines, updateLines, type ReleaseView, type PanelView } from './panels.ts';
 import type {Scene} from './scenes.ts';
 import {statusLayout,activity,type StatusEntry} from './chrome.ts';
@@ -151,6 +151,7 @@ export function render(v: View): Rendered {
     return {id:v.id,rows:panel.rows,input:empty,execution:empty,editorWidth:Math.max(1,w-8),animate:!v.preferences?.reduce_motion&&(v.panel.health_running||v.panel.account_running||(v.panel.section===22&&panel.animate)||(v.panel.section===8&&(v.panel.elapsed??900)<900)||(v.panel.section===10&&!v.panel.previewing&&(v.panel.elapsed??900)<240)),animationIntervalMs:v.panel.section===22?(v.panel.account_running?150:33):undefined,artwork:null,panelScroll:panel.scroll,cursor:panel.cursor,cursorVisible:![8,22].includes(v.panel.section)&&!v.panel.previewing,images:accountImages,controls:panel.controls};
   }
   const conversationStarted=v.conversationStarted||v.running||!!v.stream||v.logs.some(log=>log.text.startsWith('USER|'));
+  if(conversationStarted)releaseIntro();
   const userTurns=v.userTurns??(v.conversationStarted?2:v.logs.filter(log=>log.text.startsWith('USER|')&&!log.text.startsWith('USER|/')).length);
   const hideHeader=userTurns>=2;
   const headerY = hideHeader || (v.approval&&h<32) || h < 15 || v.density === 'compact' ? 0 : v.density === 'spacious' ? 2 : 1;
