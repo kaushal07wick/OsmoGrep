@@ -38,6 +38,7 @@ export interface View {
   introElapsed?: number;
   introScene?: Scene;
   introBright?: boolean;
+  nativeArtwork?: boolean;
   conversationStarted?:boolean;
   userTurns?:number;
   workspaceStatus?:string|null;
@@ -64,6 +65,7 @@ export interface Rendered {
   animate: boolean;
   animationIntervalMs?:number;
   artwork: Rect | null;
+  nativeArt?: (Rect & {id:number;kind:'intro'|'orb';elapsed:number;light:boolean;scene?:Scene;bright?:boolean;reduced?:boolean})[];
   controls?:{id:'model'|'provider'|'choice'|'voice'|'team'|'copy'|'update'|'permission'|'expand'|'latest'|'link'|'workspace'|'source';index?:number;label?:string;x:number;y:number;width:number;height:number}[];
   transcript?:{x:number;y:number;width:number;height:number;start:number;maxScroll:number;lineWidths:number[];scrollbar?:Rect|null};
   selectionText?:string;
@@ -116,6 +118,7 @@ export function render(v: View): Rendered {
   const paper=paperColors(light);
   const controls:NonNullable<Rendered['controls']>=[];
   const images: Rendered['images'] = [];
+  const nativeArt:NonNullable<Rendered['nativeArt']>=[];
   const paperGraphics=getCapabilities().images==='kitty';
   const tint = (color: string) => (s: string) => color + s + reset;
   const markdown = (text: string, n: number) => new Markdown(clean(text), 0, 0, {
@@ -311,7 +314,9 @@ export function render(v: View): Rendered {
     const clearance=Math.max(3,Math.min(6,Math.floor(execution.height*.15)));
     const height = Math.min(26, execution.height-clearance-1), columns = Math.min(56, height*2, width-6);
     artwork = {x:gutter+Math.floor((width-columns)/2),y:execution.y+Math.floor((execution.height-clearance-height)/2),width:columns,height};
-    if (getCapabilities().images === 'kitty') {
+    if (v.nativeArtwork && paperGraphics) {
+      nativeArt.push({...artwork,id:(process.pid*128+127)>>>0,kind:'intro',elapsed:introElapsed,light,scene:v.introScene??'horizon',bright:!!v.introBright});
+    } else if (getCapabilities().images === 'kitty') {
       const graphicId = (process.pid*128+127)>>>0;
       const png=introPng(introElapsed,columns,height,light,v.introScene,v.introBright).toString('base64');
       const image=renderImage(png,{widthPx:columns*12,heightPx:height*24},{imageId:graphicId,maxWidthCells:columns,maxHeightCells:height,moveCursor:false});
@@ -324,13 +329,14 @@ export function render(v: View): Rendered {
   const status = v.release?'':v.update ?? (v.permission&&!v.approval?v.permission:null) ?? (v.running ? activity(v.runElapsed??v.elapsed,v.approval?'Waiting for permission':v.phase,v.approval||v.phase==='thinking'?null:v.tool,!!v.preferences?.reduce_motion) : v.workspaceStatus??'');
   if(status){
     if(v.running&&activityHeight===4&&!v.update){
-      const y=activityBottom-4,frame=orb(v.runElapsed??v.elapsed,light,!!v.preferences?.reduce_motion),info=activityInfo(v.runElapsed??v.elapsed,v.approval?'Waiting for approval':v.phase,v.approval?null:v.tool,!!v.preferences?.reduce_motion);
+      const y=activityBottom-4,native=v.nativeArtwork&&paperGraphics,frame=native?null:orb(v.runElapsed??v.elapsed,light,!!v.preferences?.reduce_motion),info=activityInfo(v.runElapsed??v.elapsed,v.approval?'Waiting for approval':v.phase,v.approval?null:v.tool,!!v.preferences?.reduce_motion);
       const id=(process.pid*128+125)>>>0;
-      const graphic=paperGraphics?renderImage(frame.png.toString('base64'),{widthPx:36,heightPx:36},{imageId:id,maxWidthCells:6,maxHeightCells:3,moveCursor:false}):null;
-      frame.rows.forEach((line,i)=>{
+      const graphic=paperGraphics&&frame?renderImage(frame.png.toString('base64'),{widthPx:36,heightPx:36},{imageId:id,maxWidthCells:6,maxHeightCells:3,moveCursor:false}):null;
+      (frame?.rows??['','','']).forEach((line,i)=>{
         const label=i===1?accent+clip(info.label,Math.max(1,width-pad*2-8)):i===2?dim+clip(`${info.time} elapsed · esc interrupt`,Math.max(1,width-pad*2-8)):'';
-        put(y+i,(graphic?' '.repeat(6):dim+line+reset)+'  '+label+reset,gutter+pad,Math.max(1,width-pad*2));
+        put(y+i,(graphic||native?' '.repeat(6):dim+line+reset)+'  '+label+reset,gutter+pad,Math.max(1,width-pad*2));
       });
+      if(native)nativeArt.push({id,kind:'orb',x:gutter+pad,y,width:6,height:3,elapsed:v.runElapsed??v.elapsed,light,reduced:!!v.preferences?.reduce_motion});
       if(graphic)images.push({id,x:gutter+pad,y,sequence:graphic.sequence});
     }else{const action=v.running?'esc interrupt':'';const left=clip(status,Math.max(1,width-action.length-4));put(activityBottom-(v.workspaceStatus&&!v.running?2:1),accent+left+reset+(width>action.length+visibleWidth(left)+3?' '.repeat(width-visibleWidth(left)-action.length)+dim+action+reset:''));}
   }
@@ -467,7 +473,7 @@ export function render(v: View): Rendered {
         + ' '.repeat(Math.max(0, w - visibleWidth(clipped))) + reset;
     }), input: inputRect, execution, editorWidth: textWidth, animate: !!copyNotice || v.running || !!teamDock.length || !!artwork && !v.preferences?.reduce_motion, animationIntervalMs:teamDock.length&&!v.running?250:artwork&&introElapsed>=introDuration?125:undefined,artwork,
     cursor: { x: Math.min(w - 1, gutter + pad + 2 + input.position.x), y: Math.min(h - 1, textY + input.position.y - topLine) },
-    images, controls,
+    images, controls, ...(nativeArt.length?{nativeArt}:{}),
     transcript:{x:gutter+pad,y:execution.y,width:Math.max(1,width-pad*2),height:execution.height,start,maxScroll,scrollbar,lineWidths:transcript.slice(start,start+contentHeight).map(line=>Math.min(Math.max(1,width-pad*2),visibleWidth(line)))},
     jumpedLog:jump!=null?v.jumpLog??undefined:undefined,
     selectionText:selectedTranscript(transcript,v.transcriptSelection),

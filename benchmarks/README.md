@@ -92,6 +92,33 @@ unique physical memory was measured. Removing that runtime requires native
 presentation parity; switching to the visually different fallback would not
 validate the same product. No installed app or package release was changed.
 
+### Native artwork migration
+
+The [native artwork record](results/2026-12-20-native-artwork.json) moves the
+approved intro and working-orb rasterization and PNG encoding into Rust on
+Kitty-capable terminals. Layout and text fallbacks retain their current behavior.
+There are no new dependencies or assembly. Rust matches 160 approved decoded
+RGB references exactly on macOS, Linux and Windows. All 107 TypeScript tests and
+37 complete release UI checks passed. Scene geometry is created only while
+morphing and discarded after settlement; the small orb drops intro buffers.
+
+The final three-launch sample measured full-process idle RSS medians of
+**100.8 → 84.8 MiB**, with first-output medians of 251.1 → 228.7 ms. Executable
+size grew by 49,856 bytes to 20,684,176 bytes. An intermediate native version
+measured 87.5 → 84.1 MiB; the record keeps that run and a cancelled attempt too.
+These shared-runner samples have substantial baseline variation and do not
+establish a universal speedup. Input echo and short CPU samples do not establish
+an improvement. Both standard UI versions still use two resident processes.
+
+Unit tests bound retained raster/geometry vectors below 10 MiB while morphing,
+4 MiB after settlement and 64 KiB for the small orb, and require identical
+pixels after replay. These are component capacity checks, excluding encoder
+transients and other presentation allocations. **The total 10 MiB additional
+UI target is still unmet:** the Node layout process remains. PSS and complete
+startup memory peaks were not measured. The profiling script's accelerated
+TypeScript diagnostics now describe the retained legacy fallback; native pixel
+parity is checked independently in Rust. No release or model calls were made.
+
 For the independent checkpoint I/O microbenchmark on Unix:
 
 ```sh

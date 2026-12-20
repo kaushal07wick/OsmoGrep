@@ -1,0 +1,743 @@
+//! Native rasterization of the approved artwork. Dimensions and retained buffers are bounded.
+use std::f64::consts::{PI, TAU};
+
+use base64::{engine::general_purpose::STANDARD, Engine};
+use image::{codecs::png::PngEncoder, ColorType, ImageEncoder};
+use serde::Deserialize;
+
+const LOGO: [&[u8]; 10] = [
+    b"...iiiii...",
+    b".iiiiiiiii.",
+    b".ii.....ii.",
+    b"ii.......ii",
+    b"ii.......aa",
+    b"ii.......aa",
+    b"ii.......ii",
+    b".ii.....ii.",
+    b".iiiiiiiii.",
+    b"...iiiii...",
+];
+const BAYER: [usize; 16] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub(super) enum Scene {
+    #[default]
+    Horizon,
+    Interference,
+    Life,
+    Lorenz,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub(super) enum Kind {
+    Intro,
+    Orb,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct Request {
+    pub id: u32,
+    pub kind: Kind,
+    pub x: u16,
+    pub y: u16,
+    pub width: u16,
+    pub height: u16,
+    pub elapsed: u64,
+    pub light: bool,
+    #[serde(default)]
+    pub scene: Scene,
+    #[serde(default)]
+    pub bright: bool,
+    #[serde(default)]
+    pub reduced: bool,
+}
+
+impl Request {
+    pub fn valid(&self, width: u16, height: u16) -> bool {
+        let dimensions = match self.kind {
+            Kind::Intro => (1..=56).contains(&self.width) && (1..=26).contains(&self.height),
+            Kind::Orb => self.width == 6 && self.height == 3,
+        };
+        dimensions
+            && u32::from(self.x) + u32::from(self.width) <= u32::from(width)
+            && u32::from(self.y) + u32::from(self.height) <= u32::from(height)
+    }
+
+    fn key(&self) -> Self {
+        let mut key = self.clone();
+        key.x = 0;
+        key.y = 0;
+        key.elapsed = match self.kind {
+            Kind::Intro if self.elapsed >= 10_000 => {
+                10_000 + (self.elapsed - 10_000) / 125 % 96 * 125
+            }
+            Kind::Orb => {
+                if self.reduced {
+                    0
+                } else {
+                    self.elapsed / 125 % 32 * 125
+                }
+            }
+            _ => self.elapsed,
+        };
+        key
+    }
+}
+
+#[derive(Default)]
+enum Geometry {
+    #[default]
+    None,
+    Life(Vec<Vec<[u8; 2]>>),
+    Lorenz([Vec<[f32; 3]>; 2]),
+}
+
+#[derive(Default)]
+pub(super) struct Artwork {
+    mesh: Vec<[f32; 6]>,
+    noise: Vec<f32>,
+    geometry: Geometry,
+    scene: Scene,
+    depth: Vec<f32>,
+    shade: Vec<f32>,
+    orange: Vec<u8>,
+    rgb: Vec<u8>,
+    size: (usize, usize),
+    settled: bool,
+    last: Option<(Request, String)>,
+}
+
+fn smooth(a: f64, b: f64, t: f64) -> f64 {
+    let x = ((t - a) / (b - a)).clamp(0.0, 1.0);
+    x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+}
+fn fract(value: f64) -> f64 {
+    value - value.floor()
+}
+fn pixel(x: f64, y: f64) -> u8 {
+    let row = ((y + 1.0) * 5.0).floor();
+    let column = ((x / 1.1 + 1.0) * 5.5).floor();
+    if row < 0.0 || column < 0.0 {
+        return b'.';
+    }
+    LOGO.get(row as usize)
+        .and_then(|line| line.get(column as usize))
+        .copied()
+        .unwrap_or(b'.')
+}
+
+fn lorenz(delta: f64) -> Vec<[f32; 3]> {
+    let (mut x, mut y, mut z) = (0.1 + delta, 0.0, 0.0);
+    let mut points = Vec::with_capacity(60_000);
+    let f = |a: f64, b: f64, c: f64| [10.0 * (b - a), a * (28.0 - c) - b, a * b - 8.0 * c / 3.0];
+    let dt = 0.005;
+    for i in 0..65_000 {
+        let a = f(x, y, z);
+        let b = f(
+            x + a[0] * dt / 2.0,
+            y + a[1] * dt / 2.0,
+            z + a[2] * dt / 2.0,
+        );
+        let c = f(
+            x + b[0] * dt / 2.0,
+            y + b[1] * dt / 2.0,
+            z + b[2] * dt / 2.0,
+        );
+        let d = f(x + c[0] * dt, y + c[1] * dt, z + c[2] * dt);
+        x += dt * (a[0] + 2.0 * b[0] + 2.0 * c[0] + d[0]) / 6.0;
+        y += dt * (a[1] + 2.0 * b[1] + 2.0 * c[1] + d[1]) / 6.0;
+        z += dt * (a[2] + 2.0 * b[2] + 2.0 * c[2] + d[2]) / 6.0;
+        if i >= 5_000 {
+            points.push([
+                (x / 22.0) as f32,
+                (-(z - 25.0) / 25.0) as f32,
+                (y / 30.0) as f32,
+            ]);
+        }
+    }
+    points
+}
+
+fn life() -> Vec<Vec<[u8; 2]>> {
+    let mut cells = [0u8; 76 * 44];
+    for (x, y) in [
+        (24, 0),
+        (22, 1),
+        (24, 1),
+        (12, 2),
+        (13, 2),
+        (20, 2),
+        (21, 2),
+        (34, 2),
+        (35, 2),
+        (11, 3),
+        (15, 3),
+        (20, 3),
+        (21, 3),
+        (34, 3),
+        (35, 3),
+        (0, 4),
+        (1, 4),
+        (10, 4),
+        (16, 4),
+        (20, 4),
+        (21, 4),
+        (0, 5),
+        (1, 5),
+        (10, 5),
+        (14, 5),
+        (16, 5),
+        (17, 5),
+        (22, 5),
+        (24, 5),
+        (10, 6),
+        (16, 6),
+        (24, 6),
+        (11, 7),
+        (15, 7),
+        (12, 8),
+        (13, 8),
+    ] {
+        cells[(y + 6) * 76 + x + 5] = 1;
+    }
+    let mut states = Vec::with_capacity(240);
+    for _ in 0..240 {
+        let mut alive = Vec::new();
+        let mut next = [0u8; 76 * 44];
+        for y in 1..43 {
+            for x in 1..75 {
+                let at = y * 76 + x;
+                if cells[at] != 0 {
+                    alive.push([x as u8, y as u8]);
+                }
+                let n = cells[at - 77]
+                    + cells[at - 76]
+                    + cells[at - 75]
+                    + cells[at - 1]
+                    + cells[at + 1]
+                    + cells[at + 75]
+                    + cells[at + 76]
+                    + cells[at + 77];
+                next[at] = u8::from(n == 3 || cells[at] != 0 && n == 2);
+            }
+        }
+        states.push(alive);
+        cells = next;
+    }
+    states
+}
+
+impl Artwork {
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+
+    fn prepare(&mut self, scene: Scene, morphing: bool) {
+        if self.mesh.is_empty() {
+            self.mesh = Vec::with_capacity(384 * 144);
+            for u in 0..384 {
+                let a = u as f64 / 384.0 * TAU;
+                let (ca, sa) = (a.cos(), a.sin());
+                let (mut inner, mut outer): (f64, f64) = (1.5, 0.0);
+                for i in 0..256 {
+                    let r = i as f64 / 256.0 * 1.5;
+                    if pixel(ca * r, sa * r) != b'.' {
+                        inner = inner.min(r);
+                        outer = r;
+                    }
+                }
+                for v in 0..144 {
+                    let b = v as f64 / 144.0 * TAU;
+                    let r = (outer + inner) / 2.0 + (outer - inner) / 2.0 * b.cos();
+                    self.mesh.push([
+                        (ca * r) as f32,
+                        (sa * r) as f32,
+                        (0.16 * b.sin()) as f32,
+                        (0.35 + 0.5 * b.sin().max(0.0)) as f32,
+                        f32::from(u8::from(pixel(ca * r, sa * r) == b'a')),
+                        1.0,
+                    ]);
+                }
+            }
+        }
+        if !morphing {
+            self.noise = Vec::new();
+            self.geometry = Geometry::None;
+            return;
+        }
+        if self.noise.is_empty() {
+            self.noise = (0..self.mesh.len())
+                .map(|i| fract((i as f64 * 127.1 + 311.7).sin() * 43758.5453) as f32)
+                .collect();
+        }
+        if self.scene != scene || matches!(self.geometry, Geometry::None) {
+            self.geometry = Geometry::None;
+            self.geometry = match scene {
+                Scene::Life => Geometry::Life(life()),
+                Scene::Lorenz => Geometry::Lorenz([lorenz(0.0), lorenz(0.00001)]),
+                _ => Geometry::None,
+            };
+            self.scene = scene;
+        }
+    }
+
+    fn target(&self, i: usize, seconds: f64) -> [f32; 6] {
+        let count = self.mesh.len() as f64;
+        let (q, n) = (i as f64 / count, self.noise[i] as f64);
+        let (x, y, z, shade, warm, alpha) = match self.scene {
+            Scene::Horizon if q < 0.73 => {
+                let r = 0.51 + n.powf(0.65) * 0.85;
+                let a = q / 0.73 * TAU * 31.0 + seconds * (0.3 + 1.1 / (r * r));
+                let (x, yy) = (r * a.cos(), r * a.sin());
+                let (y, z) = (yy * 0.23, yy * 0.95);
+                (
+                    x,
+                    y,
+                    z,
+                    0.28 + 0.6 * (1.0 - (r - 0.51) / 0.85),
+                    ((0.86 - r) * 3.0).clamp(0.0, 1.0),
+                    if x * x + y * y < 0.205 && z < 0.0 {
+                        0.0
+                    } else {
+                        0.8
+                    },
+                )
+            }
+            Scene::Horizon => {
+                let a = (q - 0.73) / 0.27 * TAU;
+                let r = 0.46 + n * 0.065;
+                (
+                    a.cos() * r,
+                    a.sin() * r,
+                    0.08,
+                    0.35 + 0.6 * (a - seconds * 0.5).sin().max(0.0).powi(3),
+                    0.18,
+                    1.0,
+                )
+            }
+            Scene::Interference => {
+                let cols = (count * 2.5).sqrt().ceil();
+                let rows = (count / cols).ceil();
+                let x = (i as f64 % cols / (cols - 1.0) - 0.5) * 2.5;
+                let y = ((i as f64 / cols).floor() / (rows - 1.0) - 0.5) * 1.8;
+                let wave = (17.0 * (x + 0.7).hypot(y - 0.28) - 3.0 * seconds).sin()
+                    + (17.0 * (x + 0.7).hypot(y + 0.28) - 3.0 * seconds).sin();
+                (
+                    x,
+                    y,
+                    wave * 0.115,
+                    0.35 + 0.3 * (1.0 + wave / 2.0),
+                    (wave.abs() / 2.0).powi(5) * 0.7,
+                    1.0,
+                )
+            }
+            Scene::Life => {
+                let Geometry::Life(states) = &self.geometry else {
+                    unreachable!()
+                };
+                let alive = &states[(seconds * 18.0).floor() as usize % 240];
+                let cell = alive[i % alive.len()];
+                let face = i / alive.len();
+                (
+                    (f64::from(cell[0]) / 75.0 - 0.5) * 2.6 + (n - 0.5) * 0.025,
+                    (f64::from(cell[1]) / 43.0 - 0.5) * 1.5 + (fract(n * 97.0) - 0.5) * 0.025,
+                    (face % 3) as f64 * 0.025 - 0.025,
+                    0.4 + 0.4 * fract(n * 13.0),
+                    if cell[0] > 34 { 0.8 } else { 0.0 },
+                    1.0,
+                )
+            }
+            Scene::Lorenz => {
+                let Geometry::Lorenz(paths) = &self.geometry else {
+                    unreachable!()
+                };
+                let age = (i / 2) as f64 / (count / 2.0);
+                let end = 18_000 + (seconds * 1600.0).floor() as usize % 36_000;
+                let p = paths[i % 2][end - (age * 16000.0).floor() as usize];
+                (
+                    f64::from(p[0]) + (n - 0.5) * 0.008,
+                    f64::from(p[1]) + (fract(n * 19.0) - 0.5) * 0.008,
+                    f64::from(p[2]),
+                    0.35 + 0.6 * (1.0 - age),
+                    if i % 2 != 0 { 0.78 } else { 0.0 },
+                    0.3 + 0.65 * (1.0 - age),
+                )
+            }
+        };
+        [
+            x as f32,
+            y as f32,
+            z as f32,
+            shade as f32,
+            warm as f32,
+            alpha as f32,
+        ]
+    }
+
+    fn intro(&mut self, request: &Request) {
+        let (width, height) = (
+            usize::from(request.width) * 12,
+            usize::from(request.height) * 24,
+        );
+        let size = width * height;
+        if self.size != (width, height) {
+            self.depth = Vec::new();
+            self.shade = Vec::new();
+            self.orange = Vec::new();
+            self.rgb = Vec::new();
+            self.depth = vec![f32::NEG_INFINITY; size];
+            self.shade = vec![0.0; size];
+            self.orange = vec![0; size];
+            self.rgb = vec![0; size * 3];
+            self.size = (width, height);
+            self.settled = false;
+        }
+        let t = (request.elapsed as f64 / 10_000.0).clamp(0.0, 1.0);
+        let morph = smooth(0.12, 0.38, t) * (1.0 - smooth(0.64, 0.94, t));
+        if request.elapsed < 10_000 || !self.settled {
+            self.prepare(request.scene, morph > 0.0);
+            if self.depth.len() != size {
+                self.depth = vec![f32::NEG_INFINITY; size];
+            }
+            if self.orange.len() != size {
+                self.orange = vec![0; size];
+            }
+            self.depth.fill(f32::NEG_INFINITY);
+            self.shade.fill(0.0);
+            self.orange.fill(0);
+            let turns = smooth(0.07, 0.38, t) + smooth(0.64, 0.95, t);
+            let yaw = if turns == 2.0 { 0.0 } else { TAU * turns };
+            let pitch = 0.15 * yaw.sin()
+                + morph
+                    * match request.scene {
+                        Scene::Horizon => 0.0,
+                        Scene::Interference => 1.02,
+                        Scene::Life => 0.24,
+                        Scene::Lorenz => -0.1,
+                    };
+            let (cy, sy, cx, sx) = (yaw.cos(), yaw.sin(), pitch.cos(), pitch.sin());
+            let scale = 0.6
+                * (1.0 + 0.025 * (TAU * t).sin() * morph)
+                * (width as f64 / 2.7).min(height as f64 / 2.5);
+            let curl = 0.18 * (PI * morph).sin() * (PI * t).sin();
+            for i in 0..self.mesh.len() {
+                let points = self.mesh[i];
+                let target = if morph > 0.0 {
+                    self.target(i, request.elapsed as f64 / 1000.0)
+                } else {
+                    points
+                };
+                let angle = curl * (i as f64 * 2.399963).sin();
+                let mx = f64::from(points[0]) * (1.0 - morph) + f64::from(target[0]) * morph;
+                let my = f64::from(points[1]) * (1.0 - morph) + f64::from(target[1]) * morph;
+                let x = mx * angle.cos() - my * angle.sin();
+                let y = mx * angle.sin() + my * angle.cos();
+                let z = f64::from(points[2]) * (1.0 - morph) + f64::from(target[2]) * morph;
+                let xx = x * cy + z * sy;
+                let zz = z * cy - x * sy;
+                let yy = y * cx - zz * sx;
+                let rotated_z = y * sx + zz * cx;
+                let perspective = 4.0 / (4.0 - rotated_z);
+                let px = (width as f64 / 2.0 + xx * scale * perspective).floor() as i64;
+                let py = (height as f64 / 2.0 + yy * scale * perspective).floor() as i64;
+                let alpha = 1.0 - morph + f64::from(target[5]) * morph;
+                if alpha < 0.05 {
+                    continue;
+                }
+                let illumination =
+                    (f64::from(points[3]) * (1.0 - morph) + f64::from(target[3]) * morph) * alpha;
+                for dy in 0..2 {
+                    for dx in 0..2 {
+                        let (ax, ay) = (px + dx, py + dy);
+                        if ax < 0 || ay < 0 || ax >= width as i64 || ay >= height as i64 {
+                            continue;
+                        }
+                        let at = ay as usize * width + ax as usize;
+                        if rotated_z > f64::from(self.depth[at]) {
+                            self.depth[at] = rotated_z as f32;
+                            self.shade[at] = illumination as f32;
+                            self.orange[at] = u8::from(
+                                f64::from(points[4]) * (1.0 - morph) + f64::from(target[4]) * morph
+                                    > 0.45,
+                            );
+                        }
+                    }
+                }
+            }
+            self.settled = request.elapsed >= 10_000;
+            if self.settled {
+                self.mesh = Vec::new();
+                self.noise = Vec::new();
+                self.depth = Vec::new();
+                self.orange = Vec::new();
+                self.geometry = Geometry::None;
+            }
+        }
+        self.rgb.fill(if request.light { 250 } else { 0 });
+        let gain = 0.66
+            + if request.bright {
+                0.30 * (1.0 - smooth(0.82, 1.0, t))
+            } else {
+                0.0
+            };
+        let phase = ((request.elapsed.saturating_sub(10_000) / 125 % 96) as f64) / 96.0 * TAU;
+        let (neutral, orange) = if request.light {
+            ([65.0, 63.0, 59.0], [190.0, 65.0, 10.0])
+        } else {
+            ([205.0, 198.0, 185.0], [255.0, 110.0, 24.0])
+        };
+        for y in (0..height).step_by(2) {
+            for x in (0..width).step_by(2) {
+                let at = y * width + x;
+                if f64::from(self.shade[at])
+                    <= (BAYER[(y / 2 % 4) * 4 + x / 2 % 4] as f64 + 0.5) / 16.0
+                {
+                    continue;
+                }
+                let warm = if morph > 0.0 {
+                    f64::from(self.orange[at])
+                } else {
+                    let delta = (y as f64 - height as f64 / 2.0)
+                        .atan2(x as f64 - width as f64 / 2.0)
+                        - phase;
+                    (1.0 - delta.sin().atan2(delta.cos()).abs() / 0.32)
+                        .max(0.0)
+                        .powf(0.4)
+                };
+                let level = (gain + warm * 0.24).min(1.0);
+                for c in 0..3 {
+                    let color = neutral[c] * (1.0 - warm) + orange[c] * warm;
+                    self.rgb[at * 3 + c] = if request.light {
+                        250.0 - (250.0 - color) * level
+                    } else {
+                        color * level
+                    }
+                    .round() as u8;
+                }
+            }
+        }
+    }
+
+    fn orb(&mut self, request: &Request) {
+        if self.size != (0, 0) {
+            self.clear();
+        }
+        self.rgb.resize(36 * 36 * 3, 0);
+        self.rgb.fill(if request.light { 250 } else { 0 });
+        let frame = if request.reduced {
+            0
+        } else {
+            request.elapsed / 125 % 32
+        };
+        let angle = frame as f64 * PI / 16.0;
+        for y in (0..36).step_by(2) {
+            for x in (0..36).step_by(2) {
+                let u = (x as f64 - 17.5) / 16.0;
+                let v = (y as f64 - 17.5) / 16.0;
+                let r = u * u + v * v;
+                if r >= 1.0 {
+                    continue;
+                }
+                let z = (1.0 - r).sqrt();
+                let longitude = u.atan2(z) + angle;
+                let latitude = v.asin();
+                let ribbons = 0.55
+                    + 0.45
+                        * (longitude * 5.0 + latitude * 3.0 + (latitude * 4.0 + angle).sin() * 0.4)
+                            .sin()
+                            .powi(2);
+                let lightness = ((0.3 + z * 0.5 - u * 0.24 - v * 0.22) * ribbons).max(0.08);
+                if lightness < 0.2 + ((x * 13 + y * 7) % 17) as f64 / 17.0 * 0.32 {
+                    continue;
+                }
+                let shade = if request.light {
+                    170.0 - lightness * 105.0
+                } else {
+                    55.0 + lightness * 145.0
+                }
+                .round() as u8;
+                let at = (y * 36 + x) * 3;
+                self.rgb[at] = shade;
+                self.rgb[at + 1] = if request.light {
+                    shade
+                } else {
+                    shade.saturating_sub(8)
+                };
+                self.rgb[at + 2] = if request.light {
+                    shade
+                } else {
+                    shade.saturating_sub(19)
+                };
+            }
+        }
+    }
+
+    pub fn image(&mut self, request: &Request) -> Result<String, String> {
+        if !request.valid(u16::MAX, u16::MAX) {
+            return Err("Invalid native artwork dimensions".into());
+        }
+        let key = request.key();
+        if let Some((cached, value)) = &self.last {
+            if cached == &key {
+                return Ok(value.clone());
+            }
+        }
+        match request.kind {
+            Kind::Intro => self.intro(&key),
+            Kind::Orb => self.orb(&key),
+        }
+        let (w, h) = match request.kind {
+            Kind::Intro => (
+                u32::from(request.width) * 12,
+                u32::from(request.height) * 24,
+            ),
+            Kind::Orb => (36, 36),
+        };
+        let mut png = Vec::new();
+        PngEncoder::new_with_quality(
+            &mut png,
+            image::codecs::png::CompressionType::Fast,
+            image::codecs::png::FilterType::NoFilter,
+        )
+        .write_image(&self.rgb, w, h, ColorType::Rgb8)
+        .map_err(|e| e.to_string())?;
+        let encoded = STANDARD.encode(png);
+        let mut sequence = String::with_capacity(encoded.len() + encoded.len() / 4096 * 30 + 100);
+        for (i, chunk) in encoded.as_bytes().chunks(4096).enumerate() {
+            let more = usize::from((i + 1) * 4096 < encoded.len());
+            if i == 0 {
+                sequence.push_str(&format!(
+                    "\x1b_Ga=T,f=100,i={},c={},r={},C=1,q=2,m={more};",
+                    request.id, request.width, request.height
+                ));
+            } else {
+                sequence.push_str(&format!("\x1b_Gm={more};"));
+            }
+            sequence.push_str(std::str::from_utf8(chunk).map_err(|e| e.to_string())?);
+            sequence.push_str("\x1b\\");
+        }
+        self.last = Some((key, sequence.clone()));
+        Ok(sequence)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+
+    #[derive(Deserialize)]
+    struct Case {
+        request: Request,
+        rgb_sha256: String,
+    }
+
+    fn retained(art: &Artwork) -> usize {
+        art.mesh.capacity() * std::mem::size_of::<[f32; 6]>()
+            + art.noise.capacity() * 4
+            + art.depth.capacity() * 4
+            + art.shade.capacity() * 4
+            + art.orange.capacity()
+            + art.rgb.capacity()
+            + art.last.as_ref().map_or(0, |(_, value)| value.capacity())
+            + match &art.geometry {
+                Geometry::None => 0,
+                Geometry::Lorenz(paths) => paths
+                    .iter()
+                    .map(|p| p.capacity() * std::mem::size_of::<[f32; 3]>())
+                    .sum(),
+                Geometry::Life(states) => {
+                    states.capacity() * std::mem::size_of::<Vec<[u8; 2]>>()
+                        + states.iter().map(|s| s.capacity() * 2).sum::<usize>()
+                }
+            }
+    }
+
+    #[test]
+    fn native_art_matches_approved_rgb_and_bounds_its_buffers() {
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../terminal-ui/fixtures/native-art.json"))
+                .unwrap();
+        assert_eq!(cases.len(), 160);
+        let mut art = Artwork::default();
+        for case in &cases {
+            match case.request.kind {
+                Kind::Intro => art.intro(&case.request),
+                Kind::Orb => art.orb(&case.request),
+            }
+            assert_eq!(
+                hex::encode(Sha256::digest(&art.rgb)),
+                case.rgb_sha256,
+                "{:?}",
+                case.request
+            );
+            assert!(
+                retained(&art) <= 10 * 1024 * 1024,
+                "Native artwork buffers exceeded their budget: {}",
+                retained(&art)
+            );
+            if case.request.kind == Kind::Intro && case.request.elapsed >= 10_000 {
+                assert!(
+                    retained(&art) < 4 * 1024 * 1024,
+                    "Settled artwork retained discarded scene geometry"
+                );
+            }
+            if case.request.kind == Kind::Orb {
+                assert!(
+                    retained(&art) < 64 * 1024,
+                    "Small orb retained intro buffers"
+                );
+            }
+        }
+        let replay = cases
+            .iter()
+            .find(|case| {
+                case.request.kind == Kind::Intro
+                    && case.request.scene == Scene::Lorenz
+                    && case.request.width == 56
+                    && case.request.light
+                    && case.request.elapsed == 5000
+            })
+            .unwrap();
+        art.intro(&replay.request);
+        assert_eq!(hex::encode(Sha256::digest(&art.rgb)), replay.rgb_sha256);
+        art.clear();
+        assert_eq!(retained(&art), 0);
+    }
+
+    #[test]
+    fn native_art_rejects_unbounded_requests_and_preserves_png_pixels() {
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../terminal-ui/fixtures/native-art.json"))
+                .unwrap();
+        let mut request = cases[0].request.clone();
+        let mut art = Artwork::default();
+        assert!(request.valid(6, 3));
+        assert!(!request.valid(5, 3));
+        request.width = u16::MAX;
+        assert!(art.image(&request).is_err());
+        assert_eq!(retained(&art), 0);
+        request = cases[0].request.clone();
+        let sequence = art.image(&request).unwrap();
+        let encoded = sequence
+            .split("\x1b_G")
+            .skip(1)
+            .map(|chunk| chunk.split_once(';').unwrap().1.trim_end_matches("\x1b\\"))
+            .collect::<String>();
+        let png = STANDARD.decode(encoded).unwrap();
+        let pixels = image::load_from_memory(&png).unwrap().to_rgb8();
+        assert_eq!(pixels.dimensions(), (36, 36));
+        assert_eq!(
+            hex::encode(Sha256::digest(pixels.as_raw())),
+            cases[0].rgb_sha256
+        );
+        assert_eq!(art.image(&request).unwrap(), sequence);
+        request.elapsed = u64::MAX;
+        assert!(art.image(&request).is_ok());
+        request.reduced = true;
+        assert_eq!(art.image(&request).unwrap(), sequence);
+    }
+}
