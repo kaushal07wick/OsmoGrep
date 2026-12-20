@@ -68,14 +68,6 @@ impl Request {
             && u32::from(self.y) + u32::from(self.height) <= u32::from(height)
     }
 
-    fn background(&self) -> u8 {
-        if self.light {
-            250
-        } else {
-            0
-        }
-    }
-
     fn key(&self) -> Self {
         let mut key = self.clone();
         key.x = 0;
@@ -114,7 +106,7 @@ pub(super) struct Artwork {
     depth: Vec<f32>,
     shade: Vec<f32>,
     orange: Vec<u8>,
-    rgb: Vec<u8>,
+    rgba: Vec<u8>,
     size: (usize, usize),
     settled: bool,
     last: Option<(Request, String)>,
@@ -397,11 +389,11 @@ impl Artwork {
             self.depth = Vec::new();
             self.shade = Vec::new();
             self.orange = Vec::new();
-            self.rgb = Vec::new();
+            self.rgba = Vec::new();
             self.depth = vec![f32::NEG_INFINITY; size];
             self.shade = vec![0.0; size];
             self.orange = vec![0; size];
-            self.rgb = vec![0; size * 3];
+            self.rgba = vec![0; size * 4];
             self.size = (width, height);
             self.settled = false;
         }
@@ -486,7 +478,7 @@ impl Artwork {
                 self.geometry = Geometry::None;
             }
         }
-        self.rgb.fill(request.background());
+        self.rgba.fill(0);
         let gain = 0.66
             + if request.bright {
                 0.30 * (1.0 - smooth(0.82, 1.0, t))
@@ -518,15 +510,12 @@ impl Artwork {
                         .powf(0.4)
                 };
                 let level = (gain + warm * 0.24).min(1.0);
+                // Dithering selects the dots. The terminal applies their opacity once.
+                let dot = &mut self.rgba[at * 4..][..4];
                 for c in 0..3 {
-                    let color = neutral[c] * (1.0 - warm) + orange[c] * warm;
-                    self.rgb[at * 3 + c] = if request.light {
-                        250.0 - (250.0 - color) * level
-                    } else {
-                        color * level
-                    }
-                    .round() as u8;
+                    dot[c] = (neutral[c] * (1.0 - warm) + orange[c] * warm).round() as u8;
                 }
+                dot[3] = (level * 255.0).round() as u8;
             }
         }
     }
@@ -535,8 +524,8 @@ impl Artwork {
         if self.size != (0, 0) {
             self.clear();
         }
-        self.rgb.resize(36 * 36 * 3, 0);
-        self.rgb.fill(request.background());
+        self.rgba.resize(36 * 36 * 4, 0);
+        self.rgba.fill(0);
         let frame = if request.reduced {
             0
         } else {
@@ -569,18 +558,18 @@ impl Artwork {
                     55.0 + lightness * 145.0
                 }
                 .round() as u8;
-                let at = (y * 36 + x) * 3;
-                self.rgb[at] = shade;
-                self.rgb[at + 1] = if request.light {
-                    shade
+                let at = (y * 36 + x) * 4;
+                let dot = if request.light {
+                    [shade, shade, shade, 255]
                 } else {
-                    shade.saturating_sub(8)
+                    [
+                        shade,
+                        shade.saturating_sub(8),
+                        shade.saturating_sub(19),
+                        255,
+                    ]
                 };
-                self.rgb[at + 2] = if request.light {
-                    shade
-                } else {
-                    shade.saturating_sub(19)
-                };
+                self.rgba[at..at + 4].copy_from_slice(&dot);
             }
         }
     }
@@ -607,13 +596,13 @@ impl Artwork {
             Kind::Orb => (36, 36),
         };
         let sequence = png_graphic(
-            &self.rgb,
+            &self.rgba,
             w,
             h,
             request.id,
             request.width,
             request.height,
-            Some(request.background()),
+            png::ColorType::Rgba,
         )?;
         self.last = Some((key, sequence.clone()));
         Ok(sequence)
@@ -621,26 +610,22 @@ impl Artwork {
 }
 
 pub(super) fn png_graphic(
-    rgb: &[u8],
+    pixels: &[u8],
     width: u32,
     height: u32,
     id: u32,
     columns: u16,
     rows: u16,
-    transparent_gray: Option<u8>,
+    color: png::ColorType,
 ) -> Result<String, String> {
     let mut png = Vec::new();
     let mut encoder = png::Encoder::new(&mut png, width, height);
-    encoder.set_color(png::ColorType::Rgb);
+    encoder.set_color(color);
     encoder.set_compression(png::Compression::Fast);
     encoder.set_filter(png::FilterType::NoFilter);
-    if let Some(gray) = transparent_gray {
-        // PNG tRNS marks only the empty pixels, without an extra alpha plane per frame.
-        encoder.set_trns(vec![0, gray, 0, gray, 0, gray]);
-    }
     encoder
         .write_header()
-        .and_then(|mut writer| writer.write_image_data(rgb))
+        .and_then(|mut writer| writer.write_image_data(pixels))
         .map_err(|e| e.to_string())?;
     Ok(kitty_graphic(&png, id, columns, rows))
 }
@@ -672,7 +657,7 @@ mod tests {
     #[derive(Deserialize)]
     struct Case {
         request: Request,
-        rgb_sha256: String,
+        rgba_sha256: String,
     }
 
     fn retained(art: &Artwork) -> usize {
@@ -681,7 +666,7 @@ mod tests {
             + art.depth.capacity() * 4
             + art.shade.capacity() * 4
             + art.orange.capacity()
-            + art.rgb.capacity()
+            + art.rgba.capacity()
             + art.last.as_ref().map_or(0, |(_, value)| value.capacity())
             + match &art.geometry {
                 Geometry::None => 0,
@@ -697,7 +682,7 @@ mod tests {
     }
 
     #[test]
-    fn native_art_matches_approved_rgb_and_bounds_its_buffers() {
+    fn native_art_matches_approved_rgba_and_bounds_its_buffers() {
         let cases: Vec<Case> =
             serde_json::from_str(include_str!("../../terminal-ui/fixtures/native-art.json"))
                 .unwrap();
@@ -709,8 +694,8 @@ mod tests {
                 Kind::Orb => art.orb(&case.request),
             }
             assert_eq!(
-                hex::encode(Sha256::digest(&art.rgb)),
-                case.rgb_sha256,
+                hex::encode(Sha256::digest(&art.rgba)),
+                case.rgba_sha256,
                 "{:?}",
                 case.request
             );
@@ -743,7 +728,7 @@ mod tests {
             })
             .unwrap();
         art.intro(&replay.request);
-        assert_eq!(hex::encode(Sha256::digest(&art.rgb)), replay.rgb_sha256);
+        assert_eq!(hex::encode(Sha256::digest(&art.rgba)), replay.rgba_sha256);
         art.clear();
         assert_eq!(retained(&art), 0);
     }
@@ -758,33 +743,54 @@ mod tests {
     }
 
     #[test]
-    fn only_empty_art_pixels_are_transparent_on_both_themes() {
+    fn artwork_transmits_straight_alpha_and_clears_previous_dots() {
         let cases: Vec<Case> =
             serde_json::from_str(include_str!("../../terminal-ui/fixtures/native-art.json"))
                 .unwrap();
         let mut art = Artwork::default();
-        for case in cases.iter().filter(|c| match c.request.kind {
-            Kind::Orb => c.request.elapsed == 0,
-            Kind::Intro => {
-                c.request.scene == Scene::Horizon
-                    && c.request.width == 40
-                    && c.request.elapsed == 10_000
-            }
+        for case in cases.iter().filter(|case| {
+            let req = &case.request;
+            req.kind == Kind::Orb || (req.scene == Scene::Horizon && req.width == 40)
         }) {
-            let sequence = art.image(&case.request).unwrap();
+            let req = &case.request;
+            let sequence = art.image(req).unwrap();
+            assert!(sequence.starts_with("\x1b_Ga=T,f=100,"));
+            let wrapped = crate::ui::terminal::graphic_at(&sequence, true, (4, 3), 1, 2);
+            let forwarded = wrapped
+                .strip_prefix("\x1bPtmux;")
+                .unwrap()
+                .strip_suffix("\x1b\\")
+                .unwrap()
+                .replace("\x1b\x1b", "\x1b");
+            assert_eq!(forwarded, format!("\x1b7\x1b[6;6H{sequence}\x1b8"));
             let png = decode_kitty_png(&sequence);
-            let rgba = image::load_from_memory(&png).unwrap().to_rgba8();
-            assert_eq!(rgba.get_pixel(0, 0)[3], 0);
-            if case.request.kind == Kind::Intro {
-                assert_eq!(rgba.get_pixel(rgba.width() / 2, rgba.height() / 2)[3], 0);
-            }
-            let bg = [case.request.background(); 3];
-            assert!(rgba.pixels().any(|p| p[3] == 255));
-            for (pixel, rgb) in rgba.pixels().zip(art.rgb.chunks_exact(3)) {
-                assert_eq!(pixel[3], if rgb == bg { 0 } else { 255 });
-                if pixel[3] != 0 {
-                    assert_eq!(&pixel.0[..3], rgb);
+            let image = image::load_from_memory(&png).unwrap();
+            let rgba = image.as_rgba8().expect("straight RGBA8 artwork");
+            assert_eq!(hex::encode(Sha256::digest(rgba.as_raw())), case.rgba_sha256);
+            assert_eq!(rgba.get_pixel(0, 0).0, [0; 4]);
+            assert_eq!(
+                rgba.get_pixel(rgba.width() - 1, rgba.height() - 1).0,
+                [0; 4]
+            );
+            assert!(rgba.pixels().any(|p| p[3] != 0));
+            for (x, y, p) in rgba.enumerate_pixels() {
+                if x % 2 != 0 || y % 2 != 0 || p[3] == 0 {
+                    assert_eq!(p.0, [0; 4]);
+                } else if req.kind == Kind::Orb {
+                    assert_eq!(p[3], 255);
                 }
+            }
+            if req.kind == Kind::Intro && req.elapsed >= 10_000 {
+                assert_eq!(
+                    rgba.get_pixel(rgba.width() / 2, rgba.height() / 2).0,
+                    [0; 4]
+                );
+                let ink = if req.light {
+                    [65, 63, 59, 168]
+                } else {
+                    [205, 198, 185, 168]
+                };
+                assert!(rgba.pixels().any(|p| p.0 == ink));
             }
         }
     }
@@ -804,11 +810,11 @@ mod tests {
         request = cases[0].request.clone();
         let sequence = art.image(&request).unwrap();
         let png = decode_kitty_png(&sequence);
-        let pixels = image::load_from_memory(&png).unwrap().to_rgb8();
+        let pixels = image::load_from_memory(&png).unwrap().to_rgba8();
         assert_eq!(pixels.dimensions(), (36, 36));
         assert_eq!(
             hex::encode(Sha256::digest(pixels.as_raw())),
-            cases[0].rgb_sha256
+            cases[0].rgba_sha256
         );
         assert_eq!(art.image(&request).unwrap(), sequence);
         request.elapsed = u64::MAX;

@@ -14,7 +14,7 @@ use crate::{
 mod chrome;
 #[path = "bootstrap/graphics.rs"]
 mod graphics;
-use chrome::{bg, clip, fg, input_lines, paper_row, status_layout, website_mark, width, Canvas};
+use chrome::{clip, fg, input_lines, paper_row, status_layout, website_mark, width, Canvas};
 use graphics::marks;
 
 const RESET: &str = "\x1b[0m";
@@ -477,11 +477,8 @@ impl Bootstrap {
         paper.x = gutter as u16;
         paper.y = composer_y as u16;
         images.insert(0, paper);
-        let root = if light {
-            bg([250, 250, 250])
-        } else {
-            bg([0, 0, 0])
-        };
+        // This path runs only on graphics terminals. Keep the surface below the PNG clear.
+        let root = "\x1b[49m";
         let restore = format!("{RESET}{root}{foreground}");
         let rows = canvas
             .rows

@@ -7,7 +7,7 @@ import { siteLogo } from './site-art.ts';
 import { introFrame, introPng } from './intro.ts';
 import {lifeStates,scenePoints,scenes} from './scenes.ts';
 import {fixture} from './test-fixture.ts';
-import { crc32, inflateSync } from 'node:zlib';
+import { artworkPixels } from './test-artwork.ts';
 
 setCapabilities({images:null,trueColor:true,hyperlinks:false});
 
@@ -164,9 +164,17 @@ test('approved scenes morph from the same ring and return to the same quiet pose
 test('approved geometry is finite, Life follows real generations, and bright playback returns to a readable smaller mark',()=>{
   assert.equal(lifeStates()[0]!.length,36);assert.ok(lifeStates()[120]!.length>36);
   for(const scene of scenes){assert.ok(Array.from(scenePoints(scene,5,6144)).every(Number.isFinite));}
-  const pixels=(png:Buffer)=>{const data:Buffer[]=[];for(let at=8;at<png.length;){const n=png.readUInt32BE(at);if(png.toString('ascii',at+4,at+8)==='IDAT')data.push(png.subarray(at+8,at+8+n));at+=n+12;}return inflateSync(Buffer.concat(data));};
-  const quiet=pixels(introPng(5000,60,28)),bright=pixels(introPng(5000,60,28,false,'horizon',true));
-  assert.ok(quiet.reduce((a,b)=>Math.max(a,b),0)>140&&quiet.reduce((a,b)=>Math.max(a,b),0)<240);assert.ok(bright.reduce((a,b)=>Math.max(a,b),0)>100);
+  const quiet=artworkPixels(introPng(5000,60,28)).rgba;
+  const bright=artworkPixels(introPng(5000,60,28,false,'horizon',true)).rgba;
+  let changed=0;
+  for(let at=0;at<quiet.length;at+=4){
+    assert.equal(quiet.readUIntBE(at,3),bright.readUIntBE(at,3));
+    if(quiet[at+3]!==0){
+      assert.ok(bright[at+3]!>quiet[at+3]!);
+      changed++;
+    }
+  }
+  assert.ok(changed>0);
   assert.deepEqual(introPng(introDuration,60,28,false,'life',true),introPng(0,60,28));
   const v=fixture();v.preferences={status_fields:[],ambient_art:true,reduce_motion:true};assert.equal(render(v).animate,false);
   v.preferences.ambient_art=false;assert.equal(render(v).artwork,null);
@@ -185,37 +193,23 @@ test('pointer replay uses its own clock and dialogs, images and small terminals 
 });
 
 test('fine intro PNG uses six times the linear dot resolution and valid PNG checksums', () => {
-  const png=introPng(5000,60,28), data:Buffer[]=[];
-  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-  let width=0,height=0;
-  for(let at=8;at<png.length;) {
-    const length=png.readUInt32BE(at), type=png.toString('ascii',at+4,at+8);
-    const payload=png.subarray(at+8,at+8+length);
-    assert.equal(crc32(png.subarray(at+4,at+8+length)),png.readUInt32BE(at+8+length));
-    if(type==='IHDR'){width=payload.readUInt32BE();height=payload.readUInt32BE(4);}
-    if(type==='IDAT') data.push(payload);
-    at+=12+length;
-  }
+  const {width,height,rgba}=artworkPixels(introPng(5000,60,28));
   assert.equal(width,60*2*6);assert.equal(height,28*4*6);
-  const raw=inflateSync(Buffer.concat(data));
-  assert.equal(raw.length,(width*3+1)*height);
-  assert.ok(raw.some(value=>value>0));
+  assert.ok(rgba.some(value=>value>0));
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(x%2||y%2){
-    const at=y*(width*3+1)+1+x*3;
-    assert.equal(raw[at]!+raw[at+1]!+raw[at+2]!,0,'fine dots retain a transparent gap');
+    assert.equal(rgba.readUInt32BE((y*width+x)*4),0,'fine dots retain a transparent gap');
   }
   assert.deepEqual(introPng(0,60,28),introPng(introDuration,60,28));
 });
 test('orange highlight completes a clockwise orbit without moving ring pixels and reuses cached frames',()=>{
   const centers:number[][]=[],masks:Buffer[]=[];
   for(let quarter=0;quarter<4;quarter++){
-    const png=introPng(introDuration+quarter*3000,52,26),chunks:Buffer[]=[];
+    const png=introPng(introDuration+quarter*3000,52,26);
     assert.equal(introPng(introDuration+quarter*3000+12000,52,26),png,'one bounded cache holds a complete orbit');
-    for(let at=8;at<png.length;){const n=png.readUInt32BE(at);if(png.toString('ascii',at+4,at+8)==='IDAT')chunks.push(png.subarray(at+8,at+8+n));at+=n+12;}
-    const width=png.readUInt32BE(16),height=png.readUInt32BE(20),raw=inflateSync(Buffer.concat(chunks)),mask=Buffer.alloc(width*height);
+    const {width,height,rgba:raw}=artworkPixels(png),mask=Buffer.alloc(width*height);
     let xSum=0,ySum=0,count=0;
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-      const at=y*(width*3+1)+1+x*3;mask[y*width+x]=raw[at]!>0?1:0;
+      const at=(y*width+x)*4;mask[y*width+x]=raw[at+3]!>0?1:0;
       if(raw[at]!>raw[at+1]!*1.5){xSum+=x;ySum+=y;count++;}
     }
     assert.ok(count>0);centers.push([xSum/count-width/2,ySum/count-height/2]);masks.push(mask);
@@ -268,7 +262,8 @@ test('selected input is highlighted and secret entry has no placeholder', () => 
   v.input = ''; v.masked = true;
   assert.ok(!render(v).rows.join('').includes('Try'));
 });
-test('real thumbnail is emitted inside the composer on supported terminals', () => {
+test('real thumbnail is emitted inside the composer on supported terminals', t => {
+  t.after(()=>setCapabilities({images:null,trueColor:true,hyperlinks:false}));
   setCapabilities({ images: 'kitty', trueColor: true, hyperlinks: false });
   const v = fixture(); v.input = 'Look [Image #1]'; v.cursor = 15;
   v.attachments = [{id:1,label:'[Image #1]',thumbnail:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJ9sAAAAASUVORK5CYII=',width:1,height:1}];
@@ -296,7 +291,7 @@ test('file diffs preserve added and removed markers', () => {
   assert.match(text,/- old code/); assert.match(text,/\+ new code/);
 });
 
-test('light theme paints a light surface with readable dark text', () => {
+test('light theme paints a light surface with readable dark text on text terminals', () => {
   const v = fixture(); v.theme = 'light';
   const frame = render(v);
   assert.ok(frame.rows.every(row => row.startsWith('\x1b[48;2;250;250;250m')));

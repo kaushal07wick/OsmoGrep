@@ -5,14 +5,28 @@ import {render} from './renderer.ts';
 import {fixture} from './test-fixture.ts';
 import {introPng} from './intro.ts';
 import {orb} from './activity.ts';
+import {artworkPixels} from './test-artwork.ts';
 
-test('artwork keys out the empty pixels in dark and light themes',()=>{
+test('straight-alpha artwork clears skipped dots across frames and themes',()=>{
   for(const light of [false,true]){
-    const bg=light?250:0;
-    for(const png of [introPng(10000,40,20,light),orb(0,light).png]){
-      const key=png.indexOf('tRNS');
-      assert.ok(key>0 && key<png.indexOf('IDAT'));
-      assert.deepEqual(png.subarray(key+4,key+10),Buffer.from([0,bg,0,bg,0,bg]));
+    const ink=light?[65,63,59,168]:[205,198,185,168];
+    for(const png of [introPng(10000,40,20,light),orb(0,light).png,orb(125,light).png]){
+      const {width,height,rgba}=artworkPixels(png);
+      assert.equal(rgba.readUInt32BE(0),0);
+      assert.equal(rgba.readUInt32BE(rgba.length-4),0);
+      if(width>36){
+        assert.equal(rgba.readUInt32BE(((height/2)*width+width/2)*4),0);
+        assert.ok(rgba.includes(Buffer.from(ink)));
+      }
+      let dots=0;
+      for(let at=0;at<rgba.length;at+=4){
+        if(rgba[at+3]===0)assert.equal(rgba.readUIntBE(at,3),0);
+        else {
+          if(width===36)assert.equal(rgba[at+3],255);
+          dots++;
+        }
+      }
+      assert.ok(dots>0);
     }
   }
 });
@@ -27,6 +41,10 @@ test('native artwork requests preserve all layout, labels and hit areas',()=>{
    const art=after.nativeArt![0]!;
    assert.equal(art.kind,running?'orb':'intro');
    assert.equal(art.light,light);
+   for(const row of after.rows.slice(art.y,art.y+art.height)){
+     assert.ok(row.startsWith('\x1b[49m'));
+     assert.doesNotMatch(row,/\x1b\[(?:4[0-8]|10[0-7])(?:;|m)/,'art uses the terminal background');
+   }
    assert.deepEqual(after.rows,before.rows);
    assert.deepEqual(after.controls,before.controls);
    assert.deepEqual(after.input,before.input);

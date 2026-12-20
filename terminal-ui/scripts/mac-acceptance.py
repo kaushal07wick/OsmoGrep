@@ -185,7 +185,12 @@ def artwork_mask(png):
         if png[at+4:at+8]==b'IDAT': data.append(png[at+8:at+8+size])
         at+=size+12
     raw=zlib.decompress(b''.join(data))
-    return bytes(any(raw[y*(width*3+1)+1+x*3:y*(width*3+1)+4+x*3]) for y in range(height) for x in range(width))
+    assert png[24:26] == bytes((8, 6)), 'expected RGBA8 artwork'
+    stride=width*4+1
+    assert len(raw)==stride*height
+    mask=bytes(raw[y*stride+4+x*4]!=0 for y in range(height) for x in range(width))
+    assert any(mask) and not mask[0] and not mask[-1]
+    return mask
 
 def plain(data):
     return re.sub(rb'\x1b\[[0-?]*[ -/]*[@-~]',b'',data)
@@ -229,6 +234,8 @@ try:
     orbit=startup_graphics(transcript[settled:])
     assert len(set(orbit))>1, 'orange highlight must keep revolving after the morph settles'
     ring_mask=artwork_mask(orbit[-1])
+    width,height=struct.unpack('>II',orbit[-1][16:24])
+    assert not ring_mask[(height//2)*width+width//2], 'settled center must be transparent'
     assert all(artwork_mask(frame)==ring_mask for frame in orbit), 'ambient orbit must keep the ring geometry still'
     assert b'a=t,' in transcript and b'z=-1073741825' in transcript, 'native paper must be uploaded behind text'
     assert b'a=t,' not in transcript[settled:], 'stationary paper pixels must be retained rather than re-uploaded'

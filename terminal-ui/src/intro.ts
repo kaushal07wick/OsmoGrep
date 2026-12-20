@@ -75,11 +75,19 @@ function warmth(x:number,y:number,frame:ReturnType<typeof raster>,elapsed:number
 }
 const darkInk={neutral:[205,198,185],orange:[255,110,24]};
 const lightInk={neutral:[65,63,59],orange:[190,65,10]};
-function ink(warm:number,light:boolean,gain:number){
-  const {neutral,orange}=light?lightInk:darkInk,level=Math.min(1,gain+warm*.24);
+function opacity(gain:number,warm:number){return Math.min(1,gain+warm*.24);}
+
+function ink(warm:number,light:boolean,gain?:number){
+  const {neutral,orange}=light?lightInk:darkInk;
+  // Only the Braille fallback needs a solid foreground. PNGs carry their own alpha.
+  const level=gain===undefined?1:opacity(gain,warm);
   // Packed RGB avoids allocating an array and callback for every visible dot.
   let rgb=0;
-  for(let c=0;c<3;c++){const color=neutral[c]!*(1-warm)+orange[c]!*warm;rgb=(rgb<<8)|Math.round(light?250-(250-color)*level:color*level);}
+  for(let c=0;c<3;c++){
+    let color=neutral[c]!*(1-warm)+orange[c]!*warm;
+    if(gain!==undefined)color=light?250-(250-color)*level:color*level;
+    rgb=(rgb<<8)|Math.round(color);
+  }
   return rgb;
 }
 
@@ -108,21 +116,18 @@ export function introPng(elapsed: number, columns: number, rows: number, light =
   const frameIndex=Math.floor(Math.max(0,elapsed-introDuration)/125)%96;
   if(elapsed>=introDuration){const key=`${columns}:${rows}:${light}`;if(ringKey!==key){ringKey=key;ringFrames.clear();}const cached=ringFrames.get(frameIndex);if(cached){scratch.delete(6);return cached;}}
   const frame=pixels(elapsed,columns,rows,6,scene,bright),{width,height,shade,gain}=frame;
-  const length=(width*3+1)*height;
+  const stride=width*4+1,length=stride*height;
   if(scanlines.length!==length)scanlines=Buffer.alloc(length);
-  const raw=scanlines,bg=light?250:0;raw.fill(bg);
-  for(let y=0;y<height;y++) {
-    raw[y*(width*3+1)]=0;
-    for(let x=0;x<width;x++) {
-      const at=y*width+x;
-      // Leave a transparent pixel between fine dots.
-      if(x%2||y%2||shade[at]!<=(bayer[((y/2)%4)*4+(x/2)%4]!+.5)/16) continue;
-      const rgb=ink(warmth(x,y,frame,elapsed),light,gain);
-      const offset=y*(width*3+1)+1+x*3;
-      raw[offset]=rgb>>>16;raw[offset+1]=rgb>>>8&255;raw[offset+2]=rgb&255;
-    }
+  else scanlines.fill(0);
+  for(let y=0;y<height;y+=2)for(let x=0;x<width;x+=2){
+    const at=y*width+x;
+    if(shade[at]!<=(bayer[((y/2)%4)*4+(x/2)%4]!+.5)/16)continue;
+    const warm=warmth(x,y,frame,elapsed);
+    const offset=y*stride+1+x*4;
+    scanlines.writeUIntBE(ink(warm,light),offset,3);
+    scanlines[offset+3]=Math.round(opacity(gain,warm)*255);
   }
-  const png=rgbPng(width,height,raw,bg);
+  const png=rgbPng(width,height,scanlines,4);
   if(elapsed>=introDuration)ringFrames.set(frameIndex,png);
   return png;
 }

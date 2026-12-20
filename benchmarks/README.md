@@ -54,13 +54,16 @@ physical memory, and three launches on shared CI hardware cannot establish a
 stable ranking against another harness. Never compare these numbers directly
 with another machine's published measurements.
 
-`terminal-ui/scripts/renderer-profile.mjs SOURCE_ROOT NEW_OUTPUT_DIR` bundles
+`terminal-ui/scripts/renderer-profile.mjs SOURCE_ROOT NEW_OUTPUT_DIR [BASELINE_DIR]` bundles
 the renderer before measuring it, avoiding the memory overhead of Node's
 TypeScript loader. It accelerates a fixed intro/orbit/conversation sequence and
 uses forced GC between phases to diagnose retained resources. This is separate
 from normal full-app RSS. The same driver compares 96 decompressed PNG frames
 and 96 text fallbacks across scenes, themes, sizes and timestamps in CI; optimized
-rendering must preserve their pixels exactly. Run builds and these diagnostic
+rendering must preserve their pixels exactly. When comparing an older RGB build
+with an RGBA build, the driver checks every dot position and allows one step of
+8-bit rounding per channel after compositing over the original background.
+Text and comparisons between two RGBA builds remain exact. Run these diagnostic
 profiles before the normal, serial full-app timing samples.
 
 The [December 20 comparison](results/2026-12-20-native-footprint.json) measured

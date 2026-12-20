@@ -75,8 +75,9 @@ impl Bootstrap {
             }
         }
         let id = std::process::id().wrapping_mul(128).wrapping_add(126);
-        let sequence = crate::ui::art::png_graphic(&rgb, w, h, id, columns, rows, None)?
-            .replacen("a=T,", "a=t,", 1);
+        let sequence =
+            crate::ui::art::png_graphic(&rgb, w, h, id, columns, rows, png::ColorType::Rgb)?
+                .replacen("a=T,", "a=t,", 1);
         let value = Preview {
             id,
             x: 0,

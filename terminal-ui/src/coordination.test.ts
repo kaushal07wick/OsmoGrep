@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {inflateSync} from 'node:zlib';
+import {artworkPixels} from './test-artwork.ts';
 import {setCapabilities,visibleWidth,stripTerminalSequences} from '@earendil-works/pi-tui';
 import {orb,activityInfo,completionLine} from './activity.ts';
 import {drawCenter} from './center.ts';
@@ -12,8 +12,8 @@ test('working orb is small, dim, deterministic and still under reduced motion',(
  assert.equal(a.png.readUInt32BE(16),36);assert.equal(a.png.readUInt32BE(20),36);
  assert.deepEqual(a.rows.map(visibleWidth),[6,6,6]);assert.notDeepEqual(a.png,b.png);
  assert.deepEqual(orb(0,false,true),orb(30000,false,true));assert.deepEqual(a,orb(4000));
- const chunks:Buffer[]=[];for(let i=8;i<a.png.length;){const size=a.png.readUInt32BE(i);if(a.png.toString('ascii',i+4,i+8)==='IDAT')chunks.push(a.png.subarray(i+8,i+8+size));i+=size+12;}
- assert.ok(Math.max(...inflateSync(Buffer.concat(chunks)))<220);
+ const {rgba}=artworkPixels(a.png);
+ assert.ok(rgba.every((value,i)=>i%4===3||value<220));
  assert.equal(activityInfo(9000,'thinking',null).label,'Working through your request');
  assert.equal(activityInfo(9000,'thinking',null,true).label,'Thinking');
  assert.equal(activityInfo(9000,'tool','run_shell').label,'Running a command');

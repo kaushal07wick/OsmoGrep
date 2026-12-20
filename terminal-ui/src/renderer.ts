@@ -462,7 +462,7 @@ export function render(v: View): Rendered {
       paint(menuY + (chrome ? 3 : 0) + i, (active ? accent + '  › ' + bold(label) : dim + '    ' + label) + description);
     }
   }
-  const rootBackground = light ? '\x1b[48;2;250;250;250m' : '\x1b[48;2;0;0;0m';
+  const rootBackground = paperGraphics ? '\x1b[49m' : light ? '\x1b[48;2;250;250;250m' : '\x1b[48;2;0;0;0m';
   if(paperGraphics)images.unshift({...paperGraphic(width,composerHeight,light,(process.pid*128+126)>>>0),x:gutter,y:composerY});
 
 

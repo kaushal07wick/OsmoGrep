@@ -955,7 +955,7 @@ impl TypeScriptUi {
             self.pane_origin = super::terminal::pane_origin()?;
         }
         if resized {
-            queue!(output, Clear(ClearType::All)).map_err(|e| e.to_string())?;
+            queue!(output, Print("\x1b[49m"), Clear(ClearType::All)).map_err(|e| e.to_string())?;
         }
         for (y, row) in frame.rows.iter().enumerate() {
             if resized || self.previous.get(y) != Some(row) {
