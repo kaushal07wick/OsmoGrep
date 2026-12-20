@@ -451,7 +451,6 @@ impl Bootstrap {
             id: number(v, "id") as u64,
             rows,
             input,
-            execution,
             editor_width: text_width as u16,
             animate: artwork.is_some() && !reduced,
             animation_interval_ms: if artwork.is_some() && elapsed >= 10_000 {
@@ -484,6 +483,7 @@ impl Bootstrap {
             workspace_scroll: None,
             jumped_log: None,
             selection_text: String::new(),
+            execution,
         }))
     }
 }
