@@ -72,6 +72,26 @@ ranges overlap. RSS medians were 112.6 and 111.6 MiB for the full process tree.
 Neither a stable latency improvement nor a meaningful memory reduction is
 established. Node remains a runtime dependency; the installed app is unchanged.
 
+The [renderer memory follow-up](results/2026-12-20-renderer-memory.json) reuses
+animation scratch buffers, avoids per-dot temporary arrays and releases intro
+caches when conversation starts. All 105 UI tests, 192 pixel/text comparisons
+and 37 complete release UI checks passed. In the corrected three-launch
+comparison, full Rust/Node RSS medians were **106.4 → 98.8 MiB (7.2% lower)**;
+first-output medians were 223.8 → 205.5 ms. These are small shared-runner samples,
+not a stable performance ranking. Executable size stayed at 20,634,320 bytes.
+The initial full-app attempt accidentally reused one executable for both labels;
+its rejected measurements remain in the record. The workflow now invalidates
+the app artifact between builds and rejects identical hashes for changed UI code.
+
+The Unix npm launcher now replaces itself with Rust instead of remaining as a
+Node parent. A separate local cached-launch shell-fixture probe removed a
+45.1 MiB parent; this is not a full-agent result or an installation peak.
+Windows retains its existing launcher. **The requested 10 MiB additional
+presentation budget is not met:** the Node renderer remains. Neither PSS nor
+unique physical memory was measured. Removing that runtime requires native
+presentation parity; switching to the visually different fallback would not
+validate the same product. No installed app or package release was changed.
+
 For the independent checkpoint I/O microbenchmark on Unix:
 
 ```sh
