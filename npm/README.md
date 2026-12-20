@@ -18,7 +18,9 @@ on install scripts, so pnpm's blocked lifecycle scripts do not prevent setup.
 Supported releases: macOS Apple silicon, Linux x64 with glibc, Windows x64.
 On macOS and Linux, the launcher replaces itself with the Rust executable;
 no npm launcher process stays resident. Windows retains its signal-forwarding
-launcher. The current terminal renderer still starts its own Node process.
+launcher. In supported terminals such as Ghostty and Kitty, Rust draws the
+startup screen and handles ordinary draft editing. Chat, settings and other
+advanced views still use Node.js.
 macOS and iPhone companions are optional downloads inside Settings → Workspace;
 they are not included in the npm package or the Rust executable.
 
