@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import {setCapabilities} from '@earendil-works/pi-tui';
 import {render} from './renderer.ts';
 import {fixture} from './test-fixture.ts';
+import {introPng} from './intro.ts';
+import {orb} from './activity.ts';
+
+test('artwork keys out the empty pixels in dark and light themes',()=>{
+  for(const light of [false,true]){
+    const bg=light?250:0;
+    for(const png of [introPng(10000,40,20,light),orb(0,light).png]){
+      const key=png.indexOf('tRNS');
+      assert.ok(key>0 && key<png.indexOf('IDAT'));
+      assert.deepEqual(png.subarray(key+4,key+10),Buffer.from([0,bg,0,bg,0,bg]));
+    }
+  }
+});
 
 test('native artwork requests preserve all layout, labels and hit areas',()=>{
  try{

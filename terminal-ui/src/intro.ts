@@ -110,19 +110,19 @@ export function introPng(elapsed: number, columns: number, rows: number, light =
   const frame=pixels(elapsed,columns,rows,6,scene,bright),{width,height,shade,gain}=frame;
   const length=(width*3+1)*height;
   if(scanlines.length!==length)scanlines=Buffer.alloc(length);
-  const raw=scanlines;raw.fill(light?250:0);
+  const raw=scanlines,bg=light?250:0;raw.fill(bg);
   for(let y=0;y<height;y++) {
     raw[y*(width*3+1)]=0;
     for(let x=0;x<width;x++) {
       const at=y*width+x;
-      // Leave a pixel of black between fine dots instead of filling the surface with crosshatching.
+      // Leave a transparent pixel between fine dots.
       if(x%2||y%2||shade[at]!<=(bayer[((y/2)%4)*4+(x/2)%4]!+.5)/16) continue;
       const rgb=ink(warmth(x,y,frame,elapsed),light,gain);
       const offset=y*(width*3+1)+1+x*3;
       raw[offset]=rgb>>>16;raw[offset+1]=rgb>>>8&255;raw[offset+2]=rgb&255;
     }
   }
-  const png=rgbPng(width,height,raw);
+  const png=rgbPng(width,height,raw,bg);
   if(elapsed>=introDuration)ringFrames.set(frameIndex,png);
   return png;
 }

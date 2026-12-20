@@ -2,7 +2,6 @@
 use std::f64::consts::{PI, TAU};
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use image::{codecs::png::PngEncoder, ColorType, ImageEncoder};
 use serde::Deserialize;
 
 const LOGO: [&[u8]; 10] = [
@@ -67,6 +66,14 @@ impl Request {
         dimensions
             && u32::from(self.x) + u32::from(self.width) <= u32::from(width)
             && u32::from(self.y) + u32::from(self.height) <= u32::from(height)
+    }
+
+    fn background(&self) -> u8 {
+        if self.light {
+            250
+        } else {
+            0
+        }
     }
 
     fn key(&self) -> Self {
@@ -479,7 +486,7 @@ impl Artwork {
                 self.geometry = Geometry::None;
             }
         }
-        self.rgb.fill(if request.light { 250 } else { 0 });
+        self.rgb.fill(request.background());
         let gain = 0.66
             + if request.bright {
                 0.30 * (1.0 - smooth(0.82, 1.0, t))
@@ -529,7 +536,7 @@ impl Artwork {
             self.clear();
         }
         self.rgb.resize(36 * 36 * 3, 0);
-        self.rgb.fill(if request.light { 250 } else { 0 });
+        self.rgb.fill(request.background());
         let frame = if request.reduced {
             0
         } else {
@@ -599,7 +606,15 @@ impl Artwork {
             ),
             Kind::Orb => (36, 36),
         };
-        let sequence = png_graphic(&self.rgb, w, h, request.id, request.width, request.height)?;
+        let sequence = png_graphic(
+            &self.rgb,
+            w,
+            h,
+            request.id,
+            request.width,
+            request.height,
+            Some(request.background()),
+        )?;
         self.last = Some((key, sequence.clone()));
         Ok(sequence)
     }
@@ -612,15 +627,21 @@ pub(super) fn png_graphic(
     id: u32,
     columns: u16,
     rows: u16,
+    transparent_gray: Option<u8>,
 ) -> Result<String, String> {
     let mut png = Vec::new();
-    PngEncoder::new_with_quality(
-        &mut png,
-        image::codecs::png::CompressionType::Fast,
-        image::codecs::png::FilterType::NoFilter,
-    )
-    .write_image(rgb, width, height, ColorType::Rgb8)
-    .map_err(|e| e.to_string())?;
+    let mut encoder = png::Encoder::new(&mut png, width, height);
+    encoder.set_color(png::ColorType::Rgb);
+    encoder.set_compression(png::Compression::Fast);
+    encoder.set_filter(png::FilterType::NoFilter);
+    if let Some(gray) = transparent_gray {
+        // PNG tRNS marks only the empty pixels, without an extra alpha plane per frame.
+        encoder.set_trns(vec![0, gray, 0, gray, 0, gray]);
+    }
+    encoder
+        .write_header()
+        .and_then(|mut writer| writer.write_image_data(rgb))
+        .map_err(|e| e.to_string())?;
     Ok(kitty_graphic(&png, id, columns, rows))
 }
 
@@ -727,6 +748,47 @@ mod tests {
         assert_eq!(retained(&art), 0);
     }
 
+    fn decode_kitty_png(sequence: &str) -> Vec<u8> {
+        let encoded = sequence
+            .split("\x1b_G")
+            .skip(1)
+            .map(|chunk| chunk.split_once(';').unwrap().1.trim_end_matches("\x1b\\"))
+            .collect::<String>();
+        STANDARD.decode(encoded).unwrap()
+    }
+
+    #[test]
+    fn only_empty_art_pixels_are_transparent_on_both_themes() {
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../terminal-ui/fixtures/native-art.json"))
+                .unwrap();
+        let mut art = Artwork::default();
+        for case in cases.iter().filter(|c| match c.request.kind {
+            Kind::Orb => c.request.elapsed == 0,
+            Kind::Intro => {
+                c.request.scene == Scene::Horizon
+                    && c.request.width == 40
+                    && c.request.elapsed == 10_000
+            }
+        }) {
+            let sequence = art.image(&case.request).unwrap();
+            let png = decode_kitty_png(&sequence);
+            let rgba = image::load_from_memory(&png).unwrap().to_rgba8();
+            assert_eq!(rgba.get_pixel(0, 0)[3], 0);
+            if case.request.kind == Kind::Intro {
+                assert_eq!(rgba.get_pixel(rgba.width() / 2, rgba.height() / 2)[3], 0);
+            }
+            let bg = [case.request.background(); 3];
+            assert!(rgba.pixels().any(|p| p[3] == 255));
+            for (pixel, rgb) in rgba.pixels().zip(art.rgb.chunks_exact(3)) {
+                assert_eq!(pixel[3], if rgb == bg { 0 } else { 255 });
+                if pixel[3] != 0 {
+                    assert_eq!(&pixel.0[..3], rgb);
+                }
+            }
+        }
+    }
+
     #[test]
     fn native_art_rejects_unbounded_requests_and_preserves_png_pixels() {
         let cases: Vec<Case> =
@@ -741,12 +803,7 @@ mod tests {
         assert_eq!(retained(&art), 0);
         request = cases[0].request.clone();
         let sequence = art.image(&request).unwrap();
-        let encoded = sequence
-            .split("\x1b_G")
-            .skip(1)
-            .map(|chunk| chunk.split_once(';').unwrap().1.trim_end_matches("\x1b\\"))
-            .collect::<String>();
-        let png = STANDARD.decode(encoded).unwrap();
+        let png = decode_kitty_png(&sequence);
         let pixels = image::load_from_memory(&png).unwrap().to_rgb8();
         assert_eq!(pixels.dimensions(), (36, 36));
         assert_eq!(

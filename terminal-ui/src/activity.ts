@@ -20,7 +20,7 @@ export function orb(elapsed:number,light=false,reduced=false){
   dots[Math.min(11,Math.floor(y/3))*12+Math.min(11,Math.floor(x/3))]=1;
  }}
  const rows=Array.from({length:3},(_,row)=>Array.from({length:6},(_,col)=>{let mask=0;for(let y=0;y<4;y++)for(let x=0;x<2;x++)if(dots[(row*4+y)*12+col*2+x])mask|=bits[y]![x]!;return String.fromCodePoint(0x2800+mask);}).join(''));
- const value={png:rgbPng(36,36,raw),rows};cache.set(key,value);return value;
+ const value={png:rgbPng(36,36,raw,bg),rows};cache.set(key,value);return value;
 }
 export function activityInfo(elapsed:number,phase:string,tool:string|null,reduced=false){
  const time=elapsedText(elapsed);
