@@ -119,6 +119,12 @@ startup memory peaks were not measured. The profiling script's accelerated
 TypeScript diagnostics now describe the retained legacy fallback; native pixel
 parity is checked independently in Rust. No release or model calls were made.
 
+A subsequent Windows merge check exposed an existing editor-selection delivery
+race; native pixel checks still passed. The recorded follow-up atomically claims
+the selection before publication so acknowledging an older item cannot delete a
+newer one. Its regression and cross-platform CI passed. This repair changes no
+artwork code and is outside the direct-launch footprint workload.
+
 For the independent checkpoint I/O microbenchmark on Unix:
 
 ```sh

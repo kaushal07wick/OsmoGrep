@@ -32,6 +32,29 @@ pub struct Follower {
     error: Arc<Mutex<Option<String>>>,
 }
 
+fn claim_selection(selected: &std::path::Path) -> Option<PathBuf> {
+    let pending = selected.with_extension("pending");
+    (pending.exists() || std::fs::rename(selected, &pending).is_ok()).then_some(pending)
+}
+
+fn read_selection(path: &std::path::Path, root: &std::path::Path) -> Result<Selection, String> {
+    let meta = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+    if !meta.file_type().is_file() || meta.len() > 2 * 1024 * 1024 {
+        return Err("Invalid editor selection file".into());
+    }
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    let selection: Selection = serde_json::from_slice(&data).map_err(|e| e.to_string())?;
+    crate::file_guard::workspace_path(root, std::path::Path::new(&selection.path), false)?;
+    if selection.start == 0
+        || selection.end < selection.start
+        || selection.text.is_empty()
+        || selection.text.len() > 256 * 1024
+    {
+        return Err("Select between 1 byte and 256 KiB from a workspace file".into());
+    }
+    Ok(selection)
+}
+
 impl Follower {
     pub fn start(path: PathBuf, root: PathBuf) -> Result<Self, String> {
         let parent = path
@@ -56,32 +79,10 @@ impl Follower {
                 _ => {}
             }
             let selected = path.with_extension("selection.json");
-            if let Ok(meta) = std::fs::symlink_metadata(&selected) {
-                let result = (|| {
-                    if !meta.file_type().is_file() || meta.len() > 2 * 1024 * 1024 {
-                        return Err("Invalid editor selection file".into());
-                    }
-                    let data = std::fs::read(&selected).map_err(|e| e.to_string())?;
-                    let selection: Selection =
-                        serde_json::from_slice(&data).map_err(|e| e.to_string())?;
-                    crate::file_guard::workspace_path(
-                        &root,
-                        std::path::Path::new(&selection.path),
-                        false,
-                    )?;
-                    if selection.start == 0
-                        || selection.end < selection.start
-                        || selection.text.is_empty()
-                        || selection.text.len() > 256 * 1024
-                    {
-                        return Err(
-                            "Select between 1 byte and 256 KiB from a workspace file".into()
-                        );
-                    }
-                    Ok(selection)
-                })();
+            if let Some(pending_selection) = claim_selection(&selected) {
+                let result = read_selection(&pending_selection, &root);
                 if selection_tx.try_send(result).is_ok() {
-                    let _ = std::fs::remove_file(&selected);
+                    let _ = std::fs::remove_file(&pending_selection);
                 }
             }
             let Some(mut event) = pending.lock().ok().and_then(|mut value| value.take()) else {
@@ -167,6 +168,28 @@ mod tests {
 #[cfg(test)]
 mod selection_tests {
     use super::*;
+    #[test]
+    fn claimed_selection_cannot_delete_a_newer_editor_delivery() {
+        let root = std::env::temp_dir().join(format!("selection-race-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("a.rs"), "saved").unwrap();
+        let selected = root.join("focus.selection.json");
+        let data = |text| {
+            serde_json::to_vec(&serde_json::json!({"path":"a.rs","start":1,"end":1,"text":text}))
+                .unwrap()
+        };
+        std::fs::write(&selected, data("first")).unwrap();
+        let pending = claim_selection(&selected).unwrap();
+        std::fs::write(&selected, data("second")).unwrap();
+        assert_eq!(claim_selection(&selected), Some(pending.clone()));
+        assert_eq!(read_selection(&pending, &root).unwrap().text, "first");
+        std::fs::remove_file(&pending).unwrap();
+        assert_eq!(read_selection(&selected, &root).unwrap().text, "second");
+        assert_eq!(claim_selection(&selected), Some(pending.clone()));
+        assert_eq!(read_selection(&pending, &root).unwrap().text, "second");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn explicit_selections_are_delivered_once_and_outside_paths_are_rejected() {
         let root = std::env::temp_dir().join(format!("selection-{}", uuid::Uuid::new_v4()));
