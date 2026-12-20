@@ -2719,5 +2719,17 @@
     "Direct-binary measurements exclude npm parents. The separate Unix launcher handoff results are documented in 2026-12-20-renderer-memory.json; do not add across hosts or claim installation peaks fit 10 MiB.",
     "No coding-quality/cost benchmark, local-model inference or VM regression run was performed for this artwork-only change. No competitor advantage is established.",
     "The installed binary, package version and releases are unchanged."
-  ]
+  ],
+  "post_merge_followup": {
+    "original_merge_commit": "43118b09b625ecc0b3f78090aeb04494e91d98b9",
+    "failed_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50662240507",
+    "failure": "Windows editor selection test observed its producer-facing file after receiving the selection. The worker published before unlinking, allowing a consumer acknowledgement to delete a newer delivery. All native pixel tests passed in that run.",
+    "benchmark_infrastructure_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50662240506",
+    "benchmark_infrastructure_conclusion": "success",
+    "repair_source_commit": "5cd7ba1acf6b33d2261964fc2ca8a117695a776b",
+    "repair_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50662837336",
+    "repair_ci_conclusion": "success",
+    "repair": "Atomically claim the selection under a pending name before read/publication; preserve existing pending delivery under backpressure and acknowledge only that path. Regression proves a newer producer delivery cannot be overwritten or deleted.",
+    "scope": "Only editor follow/selection code changes; native artwork and layout source remain identical. Normal direct-launch metrics do not initialize the editor follower, so native footprint measurements were not repeated."
+  }
 }
