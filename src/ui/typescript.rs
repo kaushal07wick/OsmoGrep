@@ -163,6 +163,8 @@ struct Frame {
     #[serde(default, rename = "animationIntervalMs")]
     animation_interval_ms: Option<u64>,
     artwork: Option<Region>,
+    #[serde(default, rename = "nativeArt")]
+    native_art: Vec<super::art::Request>,
     cursor: Point,
     #[serde(default, rename = "cursorVisible")]
     cursor_visible: Option<bool>,
@@ -247,6 +249,7 @@ pub struct TypeScriptUi {
     last_tail_activity: Option<(usize, usize, usize, usize)>,
     requested_size: (u16, u16),
     requested_scroll: (bool, usize),
+    artwork: super::art::Artwork,
 }
 
 impl TypeScriptUi {
@@ -361,6 +364,7 @@ impl TypeScriptUi {
             requested_size: (0, 0),
             requested_scroll: (true, usize::MAX),
             animation_interval_ms: None,
+            artwork: super::art::Artwork::default(),
         })
     }
 
@@ -687,6 +691,7 @@ impl TypeScriptUi {
             snapshot["introScene"] =
                 json!(["horizon", "interference", "life", "lorenz"][self.intro.variant]);
             snapshot["introBright"] = json!(self.intro.bright);
+            snapshot["nativeArtwork"] = json!(true);
             snapshot["copiedCode"] = json!(self.copied_code);
             self.input.try_send(snapshot).map_err(|e| e.to_string())?;
             self.pending_since = Some(Instant::now());
@@ -702,7 +707,8 @@ impl TypeScriptUi {
         if self.requested_size != (width, height) {
             return Ok(None);
         }
-        let frame: Frame = serde_json::from_str(&raw).map_err(|_| "Invalid TypeScript UI frame")?;
+        let mut frame: Frame =
+            serde_json::from_str(&raw).map_err(|_| "Invalid TypeScript UI frame")?;
         if frame.id != self.sequence
             || frame
                 .panel_scroll
@@ -777,8 +783,29 @@ impl TypeScriptUi {
                     || area.height == 0
                     || area.rect().intersection(frame.execution.rect()) != area.rect()
             })
+            || frame.native_art.len() > 1
+            || frame.native_art.iter().any(|art| {
+                let area = Rect::new(art.x, art.y, art.width, art.height);
+                !art.valid(width, height)
+                    || area.intersection(frame.execution.rect()) != area
+                        && art.kind == super::art::Kind::Intro
+                    || frame.images.iter().any(|image| image.id == art.id)
+            })
         {
             return Err("TypeScript UI frame outside terminal bounds".into());
+        }
+        if frame.native_art.is_empty() {
+            self.artwork.clear();
+        } else {
+            for art in &frame.native_art {
+                frame.images.push(Preview {
+                    id: art.id,
+                    x: art.x,
+                    y: art.y,
+                    sequence: self.artwork.image(art)?,
+                    placement: None,
+                });
+            }
         }
         if let Some(scroll) = &frame.workspace_scroll {
             super::experience::scrolled(state, scroll.requested, scroll.offset);
@@ -1144,7 +1171,12 @@ mod tests {
     fn pending_frames_preserve_new_scroll_input_and_acknowledge_matching_requests() {
         let mut state = crate::init_state();
         let view = Transcript {
-            area: Region { x: 0, y: 0, width: 80, height: 20 },
+            area: Region {
+                x: 0,
+                y: 0,
+                width: 80,
+                height: 20,
+            },
             start: 80,
             max_scroll: 100,
             line_widths: vec![],
@@ -1153,17 +1185,30 @@ mod tests {
         state.ui.follow_tail = false;
         state.ui.exec_scroll = 3;
         view.sync_scroll(&mut state.ui, (true, 0));
-        assert_eq!(state.ui.exec_scroll, 3, "A pending tail frame must not erase a new wheel event");
+        assert_eq!(
+            state.ui.exec_scroll, 3,
+            "A pending tail frame must not erase a new wheel event"
+        );
         state.ui.exec_scroll = 9;
         view.sync_scroll(&mut state.ui, (false, 3));
-        assert_eq!(state.ui.exec_scroll, 9, "Repeated wheel input must survive a pending frame");
+        assert_eq!(
+            state.ui.exec_scroll, 9,
+            "Repeated wheel input must survive a pending frame"
+        );
         view.sync_scroll(&mut state.ui, (false, 9));
-        assert_eq!(state.ui.exec_scroll, 20, "The matching request may acknowledge clamping");
+        assert_eq!(
+            state.ui.exec_scroll, 20,
+            "The matching request may acknowledge clamping"
+        );
         state.ui.follow_tail = true;
         state.ui.exec_scroll = usize::MAX;
         view.sync_scroll(&mut state.ui, (false, 20));
         assert!(state.ui.follow_tail);
-        assert_eq!(state.ui.exec_scroll, usize::MAX, "An old history frame must not undo Latest");
+        assert_eq!(
+            state.ui.exec_scroll,
+            usize::MAX,
+            "An old history frame must not undo Latest"
+        );
     }
 
     #[test]

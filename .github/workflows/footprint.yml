@@ -7,7 +7,7 @@ on:
     inputs:
       baseline:
         description: 'Baseline Git revision to compare on the same runner'
-        default: 'c6c9f1bf986c10bc239ba73bef8cb8ceb7c35703'
+        default: '67b26e22be20885d040a4a5260e02ede7a062a9e'
         required: true
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
           path: candidate
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.baseline || 'c6c9f1bf986c10bc239ba73bef8cb8ceb7c35703' }}
+          ref: ${{ inputs.baseline || '67b26e22be20885d040a4a5260e02ede7a062a9e' }}
           path: baseline
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
