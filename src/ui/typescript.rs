@@ -699,11 +699,7 @@ impl TypeScriptUi {
         let Some(raw) = poll_frame(&self.frames, self.pending_since.unwrap())? else {
             return Ok(None);
         };
-        state
-            .ui
-            .timing
-            .render(self.pending_since.unwrap().elapsed());
-        self.pending_since = None;
+        let render_started = self.pending_since.take().unwrap();
         if self.requested_size != (width, height) {
             return Ok(None);
         }
@@ -807,6 +803,7 @@ impl TypeScriptUi {
                 });
             }
         }
+        state.ui.timing.render(render_started.elapsed());
         if let Some(scroll) = &frame.workspace_scroll {
             super::experience::scrolled(state, scroll.requested, scroll.offset);
         }
