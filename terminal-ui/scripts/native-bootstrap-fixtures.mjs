@@ -44,8 +44,9 @@ for(const theme of ['dark','light']){
  add(`${theme}-path-crop`,{theme,width:80,cwd:'~/Desktop/workspace/personal/project',statusEntries:[{id:'model',value:'test-model'},{id:'tokens',value:'12,345 tokens'},{id:'directory',value:'~/Desktop/workspace/personal/project'}],provider:'openai',shortcuts:{agents:'super+left','sessions-fallback':'ctrl+s'}});
  add(`${theme}-reduced`,{theme,preferences:{status_fields:[],ambient_art:true,reduce_motion:true}});
  add(`${theme}-no-art`,{theme,preferences:{status_fields:[],ambient_art:false,reduce_motion:false}});
+ for(const width of [32,160])for(const count of [1,3,80])add(`${theme}-editor-notices-${width}-${count}`,{theme,width,logs:Array.from({length:count},(_,i)=>({level:'Info',kind:'Output',text:i%2?'· Selected input.':'· Cleared input.'}))});
 }
-assert.equal(cases.length,50);
+assert.equal(cases.length,62);
 writeFileSync(new URL('../fixtures/native-bootstrap.json',import.meta.url),JSON.stringify(cases,null,2)+'\n');
 console.log(`Recorded ${cases.length} approved startup frames.`);
 

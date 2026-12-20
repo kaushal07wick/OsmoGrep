@@ -5190,6 +5190,1766 @@
     ]
   },
   {
+    "name": "dark-editor-notices-32-1",
+    "view": {
+      "id": 1,
+      "width": 32,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                        \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;145;145;145m~/project\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                       \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m                                \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m  \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m                                \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m"
+      ],
+      "input": {
+        "x": 0,
+        "y": 39,
+        "width": 32,
+        "height": 3
+      },
+      "execution": {
+        "x": 0,
+        "y": 5,
+        "width": 32,
+        "height": 33
+      },
+      "editorWidth": 28,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 3,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 1,
+        "y": 5,
+        "width": 30,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 0,
+        "y": 39,
+        "width": 512,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=32,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "cfa30da0deaea0dae76f1acb494f6b2a9f4803d227c759d5fda1c08c1b26f3d6"
+      }
+    ]
+  },
+  {
+    "name": "dark-editor-notices-32-3",
+    "view": {
+      "id": 1,
+      "width": 32,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                        \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;145;145;145m~/project\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                       \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m                                \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m  \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m                                \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m"
+      ],
+      "input": {
+        "x": 0,
+        "y": 39,
+        "width": 32,
+        "height": 3
+      },
+      "execution": {
+        "x": 0,
+        "y": 5,
+        "width": 32,
+        "height": 33
+      },
+      "editorWidth": 28,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 3,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 1,
+        "y": 5,
+        "width": 30,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          17,
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 0,
+        "y": 39,
+        "width": 512,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=32,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "cfa30da0deaea0dae76f1acb494f6b2a9f4803d227c759d5fda1c08c1b26f3d6"
+      }
+    ]
+  },
+  {
+    "name": "dark-editor-notices-32-80",
+    "view": {
+      "id": 1,
+      "width": 32,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                        \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;145;145;145m~/project\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                       \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m               \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m                                \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m  \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;223;218;205m\u001b[49m                                \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m"
+      ],
+      "input": {
+        "x": 0,
+        "y": 39,
+        "width": 32,
+        "height": 3
+      },
+      "execution": {
+        "x": 0,
+        "y": 5,
+        "width": 32,
+        "height": 33
+      },
+      "editorWidth": 28,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 3,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 1,
+        "y": 5,
+        "width": 30,
+        "height": 33,
+        "start": 47,
+        "maxScroll": 47,
+        "scrollbar": null,
+        "lineWidths": [
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 0,
+        "y": 39,
+        "width": 512,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=32,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "cfa30da0deaea0dae76f1acb494f6b2a9f4803d227c759d5fda1c08c1b26f3d6"
+      }
+    ]
+  },
+  {
+    "name": "dark-editor-notices-160-1",
+    "view": {
+      "id": 1,
+      "width": 160,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                    \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                                                                                               \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                        \u001b[38;2;145;145;145m⌘← / ctrl+s sessions\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 39,
+        "width": 158,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 158,
+        "height": 33
+      },
+      "editorWidth": 152,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 154,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 39,
+        "width": 2528,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=158,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "1c6498d7161aff54e47fc09509f2e652e1c199295c7dbf13cf167663be2f0ea7"
+      }
+    ]
+  },
+  {
+    "name": "dark-editor-notices-160-3",
+    "view": {
+      "id": 1,
+      "width": 160,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                    \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                                                                                               \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                        \u001b[38;2;145;145;145m⌘← / ctrl+s sessions\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 39,
+        "width": 158,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 158,
+        "height": 33
+      },
+      "editorWidth": 152,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 154,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          17,
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 39,
+        "width": 2528,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=158,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "1c6498d7161aff54e47fc09509f2e652e1c199295c7dbf13cf167663be2f0ea7"
+      }
+    ]
+  },
+  {
+    "name": "dark-editor-notices-160-80",
+    "view": {
+      "id": 1,
+      "width": 160,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                              \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                    \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Selected input.\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                                                                                               \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m                                                                                                        \u001b[38;2;145;145;145m⌘← / ctrl+s sessions\u001b[0m\u001b[48;2;0;0;0m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 39,
+        "width": 158,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 158,
+        "height": 33
+      },
+      "editorWidth": 152,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 154,
+        "height": 33,
+        "start": 47,
+        "maxScroll": 47,
+        "scrollbar": null,
+        "lineWidths": [
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 39,
+        "width": 2528,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=158,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "1c6498d7161aff54e47fc09509f2e652e1c199295c7dbf13cf167663be2f0ea7"
+      }
+    ]
+  },
+  {
     "name": "light-input-hello",
     "view": {
       "id": 1,
@@ -6718,6 +8478,1766 @@
         "maxScroll": 0,
         "scrollbar": null,
         "lineWidths": []
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 39,
+        "width": 2528,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=158,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "9bfd789ec014d590cfb7a960e77db1b3b946b847aa7bad27331f34545da9f8af"
+      }
+    ]
+  },
+  {
+    "name": "light-editor-notices-32-1",
+    "view": {
+      "id": 1,
+      "width": 32,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                        \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;95;95;95m~/project\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                       \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m                                \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m  \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m                                \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m"
+      ],
+      "input": {
+        "x": 0,
+        "y": 39,
+        "width": 32,
+        "height": 3
+      },
+      "execution": {
+        "x": 0,
+        "y": 5,
+        "width": 32,
+        "height": 33
+      },
+      "editorWidth": 28,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 3,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 1,
+        "y": 5,
+        "width": 30,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 0,
+        "y": 39,
+        "width": 512,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=32,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "9867746e632b6add5ca9dee8a8a596d865f7f735ca74761530b20349e8cc50e5"
+      }
+    ]
+  },
+  {
+    "name": "light-editor-notices-32-3",
+    "view": {
+      "id": 1,
+      "width": 32,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                        \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;95;95;95m~/project\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                       \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m                                \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m  \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m                                \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m"
+      ],
+      "input": {
+        "x": 0,
+        "y": 39,
+        "width": 32,
+        "height": 3
+      },
+      "execution": {
+        "x": 0,
+        "y": 5,
+        "width": 32,
+        "height": 33
+      },
+      "editorWidth": 28,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 3,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 1,
+        "y": 5,
+        "width": 30,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          17,
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 0,
+        "y": 39,
+        "width": 512,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=32,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "9867746e632b6add5ca9dee8a8a596d865f7f735ca74761530b20349e8cc50e5"
+      }
+    ]
+  },
+  {
+    "name": "light-editor-notices-32-80",
+    "view": {
+      "id": 1,
+      "width": 32,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                        \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;95;95;95m~/project\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                       \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m               \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m                                \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m  \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;48;46;40m\u001b[49m                                \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m"
+      ],
+      "input": {
+        "x": 0,
+        "y": 39,
+        "width": 32,
+        "height": 3
+      },
+      "execution": {
+        "x": 0,
+        "y": 5,
+        "width": 32,
+        "height": 33
+      },
+      "editorWidth": 28,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 3,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 1,
+        "y": 5,
+        "width": 30,
+        "height": 33,
+        "start": 47,
+        "maxScroll": 47,
+        "scrollbar": null,
+        "lineWidths": [
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 0,
+        "y": 39,
+        "width": 512,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=32,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "9867746e632b6add5ca9dee8a8a596d865f7f735ca74761530b20349e8cc50e5"
+      }
+    ]
+  },
+  {
+    "name": "light-editor-notices-160-1",
+    "view": {
+      "id": 1,
+      "width": 160,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                    \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                                                                                               \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                        \u001b[38;2;95;95;95m⌘← / ctrl+s sessions\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 39,
+        "width": 158,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 158,
+        "height": 33
+      },
+      "editorWidth": 152,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 154,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 39,
+        "width": 2528,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=158,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "9bfd789ec014d590cfb7a960e77db1b3b946b847aa7bad27331f34545da9f8af"
+      }
+    ]
+  },
+  {
+    "name": "light-editor-notices-160-3",
+    "view": {
+      "id": 1,
+      "width": 160,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                    \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                                                                                               \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                        \u001b[38;2;95;95;95m⌘← / ctrl+s sessions\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 39,
+        "width": 158,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 158,
+        "height": 33
+      },
+      "editorWidth": 152,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 154,
+        "height": 33,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          17,
+          16
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 39,
+        "width": 2528,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=158,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "9bfd789ec014d590cfb7a960e77db1b3b946b847aa7bad27331f34545da9f8af"
+      }
+    ]
+  },
+  {
+    "name": "light-editor-notices-160-80",
+    "view": {
+      "id": 1,
+      "width": 160,
+      "height": 44,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Selected input."
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                              \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                    \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                             \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Selected input.\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                            \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                                                                                               \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                                                                                              \u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                                                                                \u001b[0m",
+        "\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m                                                                                                        \u001b[38;2;95;95;95m⌘← / ctrl+s sessions\u001b[0m\u001b[48;2;250;250;250m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 39,
+        "width": 158,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 158,
+        "height": 33
+      },
+      "editorWidth": 152,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 40
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 154,
+        "height": 33,
+        "start": 47,
+        "maxScroll": 47,
+        "scrollbar": null,
+        "lineWidths": [
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17,
+          16,
+          17
+        ]
       },
       "selectionText": ""
     },

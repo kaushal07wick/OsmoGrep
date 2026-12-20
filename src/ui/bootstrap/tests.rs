@@ -16,7 +16,7 @@ fn native_startup_matches_approved_frames_and_texture_pixels() {
         "../../../terminal-ui/fixtures/native-bootstrap.json"
     ))
     .unwrap();
-    assert_eq!(cases.len(), 50);
+    assert_eq!(cases.len(), 62);
     let mut renderer = Bootstrap::default();
     for case in cases {
         let mut frame = renderer.render(&case.view).unwrap().unwrap();
@@ -73,6 +73,11 @@ fn native_startup_falls_back_without_dropping_user_content() {
         .push(crate::state::LogLevel::Info, "a real response");
     assert!(!eligible(&state));
     state.logs.clear();
+    crate::logger::log_status(&mut state, "Cleared input.");
+    assert!(eligible(&state));
+    state.ui.follow_tail = false;
+    assert!(!eligible(&state));
+    state.ui.follow_tail = true;
     state.ui.input = "x".repeat(33 * 1024);
     assert!(!eligible(&state));
     assert_eq!(state.ui.input.len(), 33 * 1024);

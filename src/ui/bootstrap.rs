@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use super::{Control, Frame, IntroInteraction, Point, Preview, Region, Transcript};
 use crate::{
     agent::ModelConfig,
-    state::{AgentState, InputMode},
+    state::{AgentState, InputMode, LogKind, LogLevel},
 };
 
 #[path = "bootstrap/chrome.rs"]
@@ -19,6 +19,17 @@ use graphics::marks;
 
 const RESET: &str = "\x1b[0m";
 
+fn editor_notice(text: &str) -> bool {
+    matches!(
+        text,
+        "· Selected input."
+            | "· Cleared input."
+            | "· Killed input."
+            | "· Yanked input."
+            | "· Deleted previous word."
+    )
+}
+
 #[derive(Default)]
 pub(super) struct Bootstrap {
     paper: Option<((u16, u16, bool), Preview)>,
@@ -28,8 +39,9 @@ pub(super) struct Bootstrap {
 pub(super) fn eligible(state: &AgentState) -> bool {
     let ui = &state.ui;
     // shortcut: other surfaces retain the compatibility renderer until their native port is complete.
-    state.logs.iter().next().is_none()
-        && state.plan_items.is_empty()
+    state.logs.iter().all(|log| {
+        log.kind == LogKind::Output && log.level == LogLevel::Info && editor_notice(&log.text)
+    }) && state.plan_items.is_empty()
         && ui.user_turns == 0
         && !state
             .conversation
@@ -37,6 +49,9 @@ pub(super) fn eligible(state: &AgentState) -> bool {
             .iter()
             .any(|m| m["role"] == "user")
         && ui.input_mode == InputMode::AgentText
+        && ui.follow_tail
+        && ui.transcript_selection.is_none()
+        && ui.jump_log.is_none()
         && !ui.agent_running
         && !ui.streaming_active
         && ui.panel.is_none()
@@ -91,6 +106,7 @@ impl Bootstrap {
         let value = json!({"id":id,"width":width,"height":height,"cwd":cwd,"model":model.model,"provider":model.provider,
             "theme":state.theme.as_str(),"accent":state.accent.as_str(),"density":state.density.as_str(),
             "input":ui.input,"cursor":ui.input.char_indices().take_while(|(at,_)|*at<ui.input_cursor.min(ui.input.len())).count(),
+            "logs":state.logs.iter().map(|log|json!({"text":log.text,"level":"Info","kind":"Output"})).collect::<Vec<_>>(),
             "selection":state.input_selection().map(|r|[ui.input[..r.start].chars().count(),ui.input[..r.end].chars().count()]),
             "account":ui.account.as_ref().map(|a|json!({"name":a.name})),
             "statusEntries":super::super::workbench::status_entries(state).into_iter().map(|(id,value)|json!({"id":id,"value":value})).collect::<Vec<_>>(),
@@ -236,6 +252,35 @@ impl Bootstrap {
         };
         let mut images = Vec::new();
         let mut native_art = Vec::new();
+        let notices: Vec<_> = v["logs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|log| text(log, "text"))
+            .collect();
+        let transcript_width = n.saturating_sub(pad * 2).max(1);
+        if notices
+            .iter()
+            .any(|line| !editor_notice(line) || width(line) > transcript_width)
+        {
+            return Ok(None);
+        }
+        let max_scroll = notices.len().saturating_sub(execution.height as usize);
+        let mut line_widths = Vec::new();
+        for (i, line) in notices
+            .iter()
+            .skip(max_scroll)
+            .take(execution.height as usize)
+            .enumerate()
+        {
+            canvas.put(
+                execution.y as usize + i,
+                &format!("{dim}{line}{RESET}"),
+                gutter + pad,
+                transcript_width,
+            );
+            line_widths.push(width(line));
+        }
         let reduced = v["preferences"]["reduce_motion"] == true;
         let elapsed = if reduced {
             10_000
@@ -244,6 +289,7 @@ impl Bootstrap {
         };
         let mut artwork = None;
         if v["preferences"]["ambient_art"] != false
+            && notices.is_empty()
             && value.is_empty()
             && n >= 36
             && execution.height >= 16
@@ -473,12 +519,12 @@ impl Bootstrap {
                 area: Region {
                     x: (gutter + pad) as u16,
                     y: execution.y,
-                    width: n.saturating_sub(pad * 2).max(1) as u16,
+                    width: transcript_width as u16,
                     height: execution.height,
                 },
-                start: 0,
-                max_scroll: 0,
-                line_widths: Vec::new(),
+                start: max_scroll,
+                max_scroll,
+                line_widths,
                 scrollbar: None,
             }),
             panel_scroll: None,

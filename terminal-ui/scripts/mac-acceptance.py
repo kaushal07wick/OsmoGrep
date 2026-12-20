@@ -249,6 +249,10 @@ try:
     send(b'\x1b\x1b')
     assert process.poll() is None and b'OSMOGREP_UI_EXIT' not in transcript
     result['escape_does_not_exit_idle_app']=True
+    send(b'ordinary edit probe');send(b'\x15')
+    wait_for(lambda:b'Cleared input.' in plain(transcript))
+    assert save_lifecycle('after_edit_and_clear')['compatibility_renderers']==0, 'ordinary draft editing must retain the native renderer'
+    result['native_draft_editing_without_node']=True
     at=len(transcript);paste('hello');send(b'\r')
     wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]))
     drain(.3)
