@@ -96,7 +96,7 @@ impl Bootstrap {
             "statusEntries":super::super::workbench::status_entries(state).into_iter().map(|(id,value)|json!({"id":id,"value":value})).collect::<Vec<_>>(),
             "shortcuts":super::super::keymap::BINDINGS.iter().map(|b|(b.id,super::super::keymap::effective(&state.preferences,b))).collect::<BTreeMap<_,_>>(),
             "introElapsed":intro.started.get_or_insert_with(std::time::Instant::now).elapsed().as_millis() as u64,
-            "introScene":["horizon","interference","life","lorenz"][intro.variant],"introBright":intro.bright,
+            "introScene":(["horizon","interference","life","lorenz"][intro.variant]),"introBright":intro.bright,
             "preferences":{"reduce_motion":state.preferences.reduce_motion,"ambient_art":state.preferences.ambient_art}});
         self.render(&value)
     }
