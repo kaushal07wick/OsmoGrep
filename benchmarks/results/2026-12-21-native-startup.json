@@ -1,0 +1,2759 @@
+{
+  "date": "2026-12-21",
+  "scope": "Native pre-conversation startup and draft editor; Node retained for conversations, settings and other unported surfaces; not a 10 MiB whole-UI compliance or coding-quality claim",
+  "source_commit": "23e1504dc061b586a345006332cda6c5b0c69e7d",
+  "source_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50669830411",
+  "measurement_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50669826522",
+  "status": "Completed; source-specific measurements and limitations retained",
+  "pss": null,
+  "real_model_calls": 0,
+  "paid_model_calls": 0,
+  "tests": {
+    "typescript": 107,
+    "rust": {
+      "macos": {
+        "passed": 393,
+        "ignored": 7
+      },
+      "linux": {
+        "passed": 391,
+        "ignored": 3
+      },
+      "windows": {
+        "passed": 379,
+        "ignored": 2
+      }
+    },
+    "approved_startup_editor_frame_cases_per_platform": 62,
+    "approved_artwork_rgb_cases_per_platform": 160,
+    "release_ui_checks": {
+      "native_startup_without_node": true,
+      "native_paper_pixels_cached": true,
+      "central_morph_settles_into_fine_orbit": true,
+      "central_morph_ignores_hover_and_click_replays": true,
+      "escape_does_not_exit_idle_app": true,
+      "native_draft_editing_without_node": true,
+      "compatibility_renderer_starts_for_conversation": true,
+      "greeting_has_no_tools_or_stale_background_jobs": true,
+      "inactive_voice_has_no_composer_badge": true,
+      "session_center_live_preview_preserves_draft_and_ownership": true,
+      "settings_categories_without_hidden_tab_navigation": true,
+      "command_picker_navigation_and_execution": true,
+      "footer_provider_model_selectors": true,
+      "light_cursor_has_explicit_contrast": true,
+      "settings_and_real_key_remapping": true,
+      "statusline_and_skill_picker": true,
+      "large_multiline_draft_editing": true,
+      "real_thumbnail_sequence": true,
+      "original_image_bytes_reached_provider": true,
+      "selected_skill_reached_provider": true,
+      "image_backspace_and_delete_remove_whole_attachment": true,
+      "weekly_chart_entry_animation": true,
+      "reported_usage_and_pixel_history": true,
+      "real_permission_dock_and_numbered_diff": true,
+      "clear_hides_diff_without_losing_session_changes": true,
+      "highlighted_command_card_click_copies_only_code": true,
+      "submitted_followups_are_distinct_fifo_turns": true,
+      "assistant_preface_does_not_skip_requested_tools": true,
+      "wheel_scrolling_and_drag_copy_plain_output": true,
+      "page_navigation_returns_to_live_without_scrollbar_coaching": true,
+      "streaming_preserves_user_scroll_position": true,
+      "terminal_resize": true,
+      "existing_shell_command": true,
+      "renderer_crash_recovers_to_native_ui": true,
+      "terminal_state_restored": true,
+      "startup_is_fresh_until_saved_session_selected": true,
+      "forwarded_command_left_opens_sessions": true,
+      "control_n_creates_fresh_session_from_center": true,
+      "preferences_survive_real_restart": true
+    }
+  },
+  "intermediate_attempt": {
+    "source_commit": "cbf4c3b36ab8261013340aa995554d7d0c033040",
+    "measurement_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50668176522",
+    "finding": "Ctrl+U produces a visible editor notice, which started Node in this first implementation. Its steady RSS result is valid and was not replaced with the lower memory from a different fixture. Final source ports those same notices without dropping them.",
+    "comparison": {
+      "scope": "Same-runner full UI release comparison; first output is not readiness to type; no coding-quality or cost score",
+      "baseline": "1b8dd1c2fa5d4655080ff7b01b8349e5e0112567",
+      "candidate": "cbf4c3b36ab8261013340aa995554d7d0c033040",
+      "hardware": "Apple M1 (Virtual)",
+      "node": "v22.19.0",
+      "paid_model_calls": 0,
+      "trials": [
+        {
+          "trial": "1-baseline",
+          "schema_version": 1,
+          "binary_version": "osmogrep 0.4.9",
+          "binary_sha256": "27c557afdf93aa1054c9cbf37190878a1e7f2b44d8e24104d36f3932be2e9256",
+          "host": {
+            "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+            "architecture": "arm64",
+            "python": "3.15.3"
+          },
+          "paid_model_calls": 0,
+          "real_model_coding_score": null,
+          "checks": [],
+          "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+          "metrics": {
+            "version_ms": {
+              "samples": 30,
+              "p50": 5.110896,
+              "p95": 8.057792,
+              "min": 4.3925,
+              "max": 10.978917,
+              "values": [
+                4.3925,
+                4.685416,
+                5.1265,
+                6.816417,
+                5.268125,
+                5.264083,
+                5.622292,
+                5.479542,
+                5.017792,
+                4.588584,
+                4.791,
+                8.057792,
+                5.0375,
+                4.763042,
+                4.983917,
+                10.978917,
+                5.926334,
+                6.220125,
+                4.69925,
+                4.9,
+                4.955209,
+                4.921083,
+                5.566917,
+                5.095292,
+                4.808959,
+                4.744833,
+                5.315166,
+                5.484917,
+                6.601625,
+                6.952583
+              ]
+            },
+            "binary_bytes": 20684176,
+            "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+            "warmup_runs": 3,
+            "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+            "first_200_bytes_ms": 285.7897920000596,
+            "initial_input_echo_ms": 44.91920800001026,
+            "ready_to_accept_test_input_ms": 2061.175750000075,
+            "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+            "idle_tree_rss_mib": {
+              "samples": 5,
+              "p50": 84.125,
+              "p95": 84.125,
+              "min": 84.125,
+              "max": 84.125,
+              "values": [
+                84.125,
+                84.125,
+                84.125,
+                84.125,
+                84.125
+              ]
+            },
+            "idle_root_rss_mib": 18.515625,
+            "idle_processes": 2,
+            "idle_observation_seconds": 1.5554490830000987,
+            "idle_cpu_percent": 3.214505736411616,
+            "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+            "idle_input_echo_ms": {
+              "samples": 30,
+              "p50": 50.62160400001403,
+              "p95": 111.37308299998949,
+              "min": 30.77124999992975,
+              "max": 120.78404100009266,
+              "values": [
+                42.00087499998517,
+                37.57612499998686,
+                45.148416999950314,
+                51.39987500001553,
+                81.05133399999431,
+                49.51587499999732,
+                87.21670900001754,
+                103.76354199991056,
+                50.19858299999669,
+                55.96487499997238,
+                80.19212500005324,
+                54.62266600000021,
+                87.1641249999584,
+                62.40962499998659,
+                111.37308299998949,
+                60.07337500000176,
+                92.12591700008943,
+                36.45479199997226,
+                47.40300000003117,
+                51.044625000031374,
+                33.1200829999716,
+                120.78404100009266,
+                31.207874999950036,
+                100.30270899994775,
+                30.77124999992975,
+                40.77408299997387,
+                31.462207999993552,
+                49.31150000004436,
+                49.979582999981176,
+                36.034250000057
+              ]
+            },
+            "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+          }
+        },
+        {
+          "trial": "2-candidate",
+          "schema_version": 1,
+          "binary_version": "osmogrep 0.4.9",
+          "binary_sha256": "8e1f59759e1e66070a912e73af333a188621095ddc3f87700161c151ef998856",
+          "host": {
+            "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+            "architecture": "arm64",
+            "python": "3.15.3"
+          },
+          "paid_model_calls": 0,
+          "real_model_coding_score": null,
+          "checks": [],
+          "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+          "metrics": {
+            "version_ms": {
+              "samples": 30,
+              "p50": 5.521729,
+              "p95": 8.024375,
+              "min": 4.805958,
+              "max": 9.229167,
+              "values": [
+                5.371458,
+                5.225458,
+                5.345584,
+                5.326833,
+                5.144125,
+                4.951166,
+                5.146291,
+                5.305709,
+                4.805958,
+                5.129167,
+                5.666875,
+                5.123625,
+                5.188167,
+                5.204875,
+                8.024375,
+                9.229167,
+                5.541166,
+                5.754833,
+                6.061459,
+                5.644166,
+                5.63525,
+                5.642875,
+                5.732917,
+                5.598583,
+                5.845167,
+                5.675208,
+                5.502292,
+                5.807208,
+                6.237333,
+                5.465334
+              ]
+            },
+            "binary_bytes": 20783312,
+            "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+            "warmup_runs": 3,
+            "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+            "first_200_bytes_ms": 57.550874999947155,
+            "initial_input_echo_ms": 17.052499999977044,
+            "ready_to_accept_test_input_ms": 2025.5126660000542,
+            "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+            "idle_tree_rss_mib": {
+              "samples": 5,
+              "p50": 84.09375,
+              "p95": 84.09375,
+              "min": 84.09375,
+              "max": 84.09375,
+              "values": [
+                84.09375,
+                84.09375,
+                84.09375,
+                84.09375,
+                84.09375
+              ]
+            },
+            "idle_root_rss_mib": 21.671875,
+            "idle_processes": 2,
+            "idle_observation_seconds": 1.5699351660000502,
+            "idle_cpu_percent": 2.5478759165522606,
+            "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+            "idle_input_echo_ms": {
+              "samples": 30,
+              "p50": 42.08197949992609,
+              "p95": 61.22133299993493,
+              "min": 30.66891699995722,
+              "max": 72.37533299996812,
+              "values": [
+                52.67424999999548,
+                55.278749999956744,
+                41.91408399992724,
+                34.02808299995286,
+                38.06150000002617,
+                47.26608300006774,
+                59.67891699992833,
+                43.74216700000488,
+                40.18875000008393,
+                34.28374999998596,
+                30.66891699995722,
+                38.42837500008045,
+                58.856791999915,
+                54.65208400005395,
+                31.496457999992344,
+                40.22187500004293,
+                31.612250000080167,
+                39.65591700000459,
+                37.09724999998798,
+                42.24987499992494,
+                46.56483299993397,
+                47.84441699996478,
+                46.64175000004889,
+                58.8162920000741,
+                32.26820800000496,
+                38.68545800003176,
+                31.6967090000162,
+                46.58687500000269,
+                72.37533299996812,
+                61.22133299993493
+              ]
+            },
+            "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+          }
+        },
+        {
+          "trial": "3-candidate",
+          "schema_version": 1,
+          "binary_version": "osmogrep 0.4.9",
+          "binary_sha256": "8e1f59759e1e66070a912e73af333a188621095ddc3f87700161c151ef998856",
+          "host": {
+            "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+            "architecture": "arm64",
+            "python": "3.15.3"
+          },
+          "paid_model_calls": 0,
+          "real_model_coding_score": null,
+          "checks": [],
+          "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+          "metrics": {
+            "version_ms": {
+              "samples": 30,
+              "p50": 4.201021,
+              "p95": 5.523875,
+              "min": 3.983708,
+              "max": 5.54725,
+              "values": [
+                4.456792,
+                4.535542,
+                4.086833,
+                4.203917,
+                4.112625,
+                3.983708,
+                4.053042,
+                4.047125,
+                4.104375,
+                4.121875,
+                4.09075,
+                4.149125,
+                4.088666,
+                5.133583,
+                5.54725,
+                5.523875,
+                4.599166,
+                4.198125,
+                4.268667,
+                4.213417,
+                4.330166,
+                4.543125,
+                4.426709,
+                4.362625,
+                4.233791,
+                4.190042,
+                4.267958,
+                4.085375,
+                4.102875,
+                4.027875
+              ]
+            },
+            "binary_bytes": 20783312,
+            "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+            "warmup_runs": 3,
+            "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+            "first_200_bytes_ms": 33.02924999991319,
+            "initial_input_echo_ms": 15.25754199997209,
+            "ready_to_accept_test_input_ms": 2021.655958999986,
+            "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+            "idle_tree_rss_mib": {
+              "samples": 5,
+              "p50": 83.59375,
+              "p95": 83.59375,
+              "min": 83.59375,
+              "max": 83.59375,
+              "values": [
+                83.59375,
+                83.59375,
+                83.59375,
+                83.59375,
+                83.59375
+              ]
+            },
+            "idle_root_rss_mib": 21.5,
+            "idle_processes": 2,
+            "idle_observation_seconds": 1.6539183339999681,
+            "idle_cpu_percent": 3.023123873297665,
+            "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+            "idle_input_echo_ms": {
+              "samples": 30,
+              "p50": 47.606770499953655,
+              "p95": 97.34820899996066,
+              "min": 30.702874999974483,
+              "max": 99.48133400007464,
+              "values": [
+                36.08654199990724,
+                30.702874999974483,
+                32.53679099998408,
+                31.640917000004265,
+                35.00866700005645,
+                38.06412500000533,
+                48.3294160000014,
+                42.424167000035595,
+                48.2392079999272,
+                45.63245800000004,
+                45.19304200005081,
+                97.34820899996066,
+                49.25308299993958,
+                35.448958000074526,
+                37.444834000098126,
+                82.39191699999537,
+                44.74858300000051,
+                89.91741700003786,
+                54.75991699995575,
+                49.16475000004539,
+                62.358124999946085,
+                59.691833000101724,
+                99.48133400007464,
+                46.080875000029664,
+                75.72529200001554,
+                46.974332999980106,
+                53.7323749999814,
+                45.534542000041256,
+                53.238666999959605,
+                61.66537499996139
+              ]
+            },
+            "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+          }
+        },
+        {
+          "trial": "4-baseline",
+          "schema_version": 1,
+          "binary_version": "osmogrep 0.4.9",
+          "binary_sha256": "27c557afdf93aa1054c9cbf37190878a1e7f2b44d8e24104d36f3932be2e9256",
+          "host": {
+            "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+            "architecture": "arm64",
+            "python": "3.15.3"
+          },
+          "paid_model_calls": 0,
+          "real_model_coding_score": null,
+          "checks": [],
+          "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+          "metrics": {
+            "version_ms": {
+              "samples": 30,
+              "p50": 5.4026455,
+              "p95": 5.702208,
+              "min": 5.091375,
+              "max": 5.706875,
+              "values": [
+                5.383541,
+                5.46525,
+                5.302458,
+                5.405333,
+                5.091375,
+                5.261375,
+                5.452459,
+                5.33275,
+                5.293834,
+                5.400791,
+                5.706875,
+                5.449959,
+                5.289292,
+                5.336083,
+                5.318625,
+                5.527959,
+                5.623042,
+                5.488,
+                5.415,
+                5.317708,
+                5.420834,
+                5.320209,
+                5.332417,
+                5.479083,
+                5.503208,
+                5.326083,
+                5.4045,
+                5.702208,
+                5.596959,
+                5.309875
+              ]
+            },
+            "binary_bytes": 20684176,
+            "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+            "warmup_runs": 3,
+            "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+            "first_200_bytes_ms": 145.73633300005895,
+            "initial_input_echo_ms": 37.75912500009326,
+            "ready_to_accept_test_input_ms": 2042.0886660000406,
+            "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+            "idle_tree_rss_mib": {
+              "samples": 5,
+              "p50": 85.515625,
+              "p95": 85.515625,
+              "min": 85.515625,
+              "max": 85.515625,
+              "values": [
+                85.515625,
+                85.515625,
+                85.515625,
+                85.515625,
+                85.515625
+              ]
+            },
+            "idle_root_rss_mib": 17.84375,
+            "idle_processes": 2,
+            "idle_observation_seconds": 1.5061005000000023,
+            "idle_cpu_percent": 3.983797893965234,
+            "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+            "idle_input_echo_ms": {
+              "samples": 30,
+              "p50": 47.76137499999322,
+              "p95": 112.28912499996113,
+              "min": 29.88029200002984,
+              "max": 114.91341599992211,
+              "values": [
+                36.261457999898994,
+                80.13920799999141,
+                52.93937500005086,
+                47.83016700002918,
+                48.76658299997416,
+                39.91741600009391,
+                114.91341599992211,
+                39.88458300000275,
+                68.36750000002212,
+                108.71774999998252,
+                52.547374999903695,
+                33.878582999932405,
+                100.71308299995962,
+                36.75187500004995,
+                82.652625000037,
+                45.462916000019504,
+                59.61004200003117,
+                37.026792000006026,
+                112.28912499996113,
+                41.87833400010277,
+                46.42683400004444,
+                30.990833999908318,
+                31.45583399998486,
+                29.88029200002984,
+                41.55612499994277,
+                58.549458000015875,
+                43.736709000086194,
+                47.69258299995727,
+                67.73212500002046,
+                63.17429099999572
+              ]
+            },
+            "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+          }
+        },
+        {
+          "trial": "5-baseline",
+          "schema_version": 1,
+          "binary_version": "osmogrep 0.4.9",
+          "binary_sha256": "27c557afdf93aa1054c9cbf37190878a1e7f2b44d8e24104d36f3932be2e9256",
+          "host": {
+            "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+            "architecture": "arm64",
+            "python": "3.15.3"
+          },
+          "paid_model_calls": 0,
+          "real_model_coding_score": null,
+          "checks": [],
+          "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+          "metrics": {
+            "version_ms": {
+              "samples": 30,
+              "p50": 4.258792,
+              "p95": 5.687542,
+              "min": 3.85875,
+              "max": 5.747584,
+              "values": [
+                5.687542,
+                5.747584,
+                4.963916,
+                4.303667,
+                4.261125,
+                4.226542,
+                4.158375,
+                4.2395,
+                4.46175,
+                4.497833,
+                4.425,
+                4.034375,
+                4.526791,
+                4.524708,
+                3.905875,
+                4.037167,
+                3.899125,
+                4.256459,
+                4.020459,
+                3.878,
+                3.969292,
+                3.888917,
+                4.389208,
+                5.094958,
+                5.349,
+                4.896833,
+                4.289458,
+                4.03475,
+                3.951958,
+                3.85875
+              ]
+            },
+            "binary_bytes": 20684176,
+            "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+            "warmup_runs": 3,
+            "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+            "first_200_bytes_ms": 130.1554170000827,
+            "initial_input_echo_ms": 41.11016699994252,
+            "ready_to_accept_test_input_ms": 2074.0665000000718,
+            "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+            "idle_tree_rss_mib": {
+              "samples": 5,
+              "p50": 84.9375,
+              "p95": 84.9375,
+              "min": 84.9375,
+              "max": 84.9375,
+              "values": [
+                84.9375,
+                84.9375,
+                84.9375,
+                84.9375,
+                84.9375
+              ]
+            },
+            "idle_root_rss_mib": 18.46875,
+            "idle_processes": 2,
+            "idle_observation_seconds": 1.6771848329999557,
+            "idle_cpu_percent": 2.9811860336565097,
+            "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+            "idle_input_echo_ms": {
+              "samples": 30,
+              "p50": 49.70181250001815,
+              "p95": 107.78970800004117,
+              "min": 23.97983400010162,
+              "max": 121.46441699997013,
+              "values": [
+                37.103000000001884,
+                46.19166700001642,
+                47.573208000017075,
+                62.18429099999412,
+                63.519499999983964,
+                39.74045899997236,
+                52.0600419999937,
+                43.05587499993635,
+                107.78970800004117,
+                35.776250000026266,
+                34.36645900001167,
+                76.38145800001439,
+                72.89695800000118,
+                51.47124999996322,
+                50.025666999999885,
+                49.44404200000463,
+                35.44645900001342,
+                33.198792000007415,
+                42.1739590000243,
+                51.30741600009969,
+                49.95958300003167,
+                47.05508400002145,
+                23.97983400010162,
+                99.94270900006086,
+                36.07641600001443,
+                63.47733299992342,
+                58.33004200007963,
+                121.46441699997013,
+                44.67095799998333,
+                52.60404099999505
+              ]
+            },
+            "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+          }
+        },
+        {
+          "trial": "6-candidate",
+          "schema_version": 1,
+          "binary_version": "osmogrep 0.4.9",
+          "binary_sha256": "8e1f59759e1e66070a912e73af333a188621095ddc3f87700161c151ef998856",
+          "host": {
+            "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+            "architecture": "arm64",
+            "python": "3.15.3"
+          },
+          "paid_model_calls": 0,
+          "real_model_coding_score": null,
+          "checks": [],
+          "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+          "metrics": {
+            "version_ms": {
+              "samples": 30,
+              "p50": 5.577229,
+              "p95": 6.788875,
+              "min": 5.160792,
+              "max": 10.134834,
+              "values": [
+                5.6105,
+                5.614959,
+                5.529667,
+                5.495833,
+                5.403625,
+                10.134834,
+                6.788875,
+                6.657042,
+                5.767125,
+                5.869083,
+                5.575458,
+                5.7095,
+                5.586458,
+                5.645917,
+                5.529083,
+                5.710167,
+                5.579,
+                5.549666,
+                5.628708,
+                5.546667,
+                5.496666,
+                5.636458,
+                5.682584,
+                5.514458,
+                5.501375,
+                5.160792,
+                5.287708,
+                5.444417,
+                5.411875,
+                5.534
+              ]
+            },
+            "binary_bytes": 20783312,
+            "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+            "warmup_runs": 3,
+            "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+            "first_200_bytes_ms": 57.553542000050584,
+            "initial_input_echo_ms": 15.98970800000643,
+            "ready_to_accept_test_input_ms": 2032.6697090000607,
+            "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+            "idle_tree_rss_mib": {
+              "samples": 5,
+              "p50": 83.265625,
+              "p95": 83.28125,
+              "min": 83.265625,
+              "max": 83.28125,
+              "values": [
+                83.265625,
+                83.265625,
+                83.265625,
+                83.265625,
+                83.28125
+              ]
+            },
+            "idle_root_rss_mib": 21.625,
+            "idle_processes": 2,
+            "idle_observation_seconds": 1.5482957919999762,
+            "idle_cpu_percent": 2.5834856754555164,
+            "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+            "idle_input_echo_ms": {
+              "samples": 30,
+              "p50": 56.5189370000212,
+              "p95": 94.03320799992798,
+              "min": 35.72945799999161,
+              "max": 114.94704100005038,
+              "values": [
+                41.92941600001632,
+                56.99191600001541,
+                59.64075000008506,
+                40.24545799995849,
+                44.38291700000718,
+                36.52758400005496,
+                43.269750000035856,
+                35.72945799999161,
+                85.34695799994552,
+                50.51441600005546,
+                42.18858400008685,
+                36.60583300006692,
+                45.73524999989331,
+                84.73899999989953,
+                114.94704100005038,
+                75.43345800002044,
+                53.62645800005339,
+                78.74308299994937,
+                57.7699579999944,
+                48.46608399998331,
+                59.39679200002956,
+                50.69795899999008,
+                48.618166999972345,
+                69.3173749999687,
+                61.47883300002377,
+                73.80520799995338,
+                62.2633750000432,
+                94.03320799992798,
+                56.045958000026985,
+                66.07704100008505
+              ]
+            },
+            "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "binary_bytes": 20684176,
+          "first_200_bytes_ms_median": 145.73633300005895,
+          "idle_tree_rss_mib_median": 84.9375,
+          "input_echo_ms_median": 49.7377290000145,
+          "processes": [
+            2,
+            2,
+            2
+          ]
+        },
+        "candidate": {
+          "binary_bytes": 20783312,
+          "first_200_bytes_ms_median": 57.550874999947155,
+          "idle_tree_rss_mib_median": 83.59375,
+          "input_echo_ms_median": 47.55525000001626,
+          "processes": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "scope": "Acceptance-fixture process snapshots, including the shell wrapper; summed RSS counts shared pages; not quiet timing or a total UI memory guarantee",
+      "pss": null,
+      "samples": {
+        "initial_header": {
+          "processes": 2,
+          "summed_rss_mib": 22.84375,
+          "compatibility_renderers": 0
+        },
+        "settled_empty_session": {
+          "processes": 2,
+          "summed_rss_mib": 27.234375,
+          "compatibility_renderers": 0
+        },
+        "after_first_response": {
+          "processes": 3,
+          "summed_rss_mib": 100.5625,
+          "compatibility_renderers": 1
+        }
+      }
+    },
+    "release_ui_checks": {
+      "native_startup_without_node": true,
+      "native_paper_pixels_cached": true,
+      "central_morph_settles_into_fine_orbit": true,
+      "central_morph_ignores_hover_and_click_replays": true,
+      "escape_does_not_exit_idle_app": true,
+      "compatibility_renderer_starts_for_conversation": true,
+      "greeting_has_no_tools_or_stale_background_jobs": true,
+      "inactive_voice_has_no_composer_badge": true,
+      "session_center_live_preview_preserves_draft_and_ownership": true,
+      "settings_categories_without_hidden_tab_navigation": true,
+      "command_picker_navigation_and_execution": true,
+      "footer_provider_model_selectors": true,
+      "light_cursor_has_explicit_contrast": true,
+      "settings_and_real_key_remapping": true,
+      "statusline_and_skill_picker": true,
+      "large_multiline_draft_editing": true,
+      "real_thumbnail_sequence": true,
+      "original_image_bytes_reached_provider": true,
+      "selected_skill_reached_provider": true,
+      "image_backspace_and_delete_remove_whole_attachment": true,
+      "weekly_chart_entry_animation": true,
+      "reported_usage_and_pixel_history": true,
+      "real_permission_dock_and_numbered_diff": true,
+      "clear_hides_diff_without_losing_session_changes": true,
+      "highlighted_command_card_click_copies_only_code": true,
+      "submitted_followups_are_distinct_fifo_turns": true,
+      "assistant_preface_does_not_skip_requested_tools": true,
+      "wheel_scrolling_and_drag_copy_plain_output": true,
+      "page_navigation_returns_to_live_without_scrollbar_coaching": true,
+      "streaming_preserves_user_scroll_position": true,
+      "terminal_resize": true,
+      "existing_shell_command": true,
+      "renderer_crash_recovers_to_native_ui": true,
+      "terminal_state_restored": true,
+      "startup_is_fresh_until_saved_session_selected": true,
+      "forwarded_command_left_opens_sessions": true,
+      "control_n_creates_fresh_session_from_center": true,
+      "preferences_survive_real_restart": true
+    }
+  },
+  "development_failures": [
+    {
+      "ci": 50667252092,
+      "reason": "Scene array indexing needed parentheses inside json macro; repaired."
+    },
+    {
+      "ci": 50667624130,
+      "reason": "Frame construction moved execution before transcript metadata used it; repaired."
+    },
+    {
+      "ci": 50667761446,
+      "reason": "Strict frame comparison exposed clipping style-reset mismatch; native clipping repaired, approved reference unchanged."
+    }
+  ],
+  "limitations": [
+    "Virtual Apple M1 shared-runner samples; not predictions for every Mac.",
+    "Summed RSS includes shared pages; not PSS or incremental UI-only memory.",
+    "First 200 output bytes are not readiness to type or display presentation.",
+    "After-first-response snapshots include an acceptance shell wrapper and differ from quiet serial samples.",
+    "Conversations, settings, complex graphemes, scroll/selection interactions and other unported surfaces may load Node for that session.",
+    "No package release or installed binary replacement; unrelated local paused work excluded."
+  ],
+  "source_sha256": {
+    "src/ui/art.rs": "2831ab12fecd2b1fe7b8e61c9cfce283601de77e90597f6d6ac6d731cffa051d",
+    "src/ui/bootstrap.rs": "a225aaca5c2870f2f956e9177013e845ef8977e8b49345cedb50b5a606aaa2a2",
+    "src/ui/bootstrap/chrome.rs": "ca883d6fdeff69918d05bac480e848012f854d03bde33eada15112cc4b099667",
+    "src/ui/bootstrap/graphics.rs": "1bdacdd9123b01727097c0972647c0f06fe1b6abe339d2a553b1f3f7a0118b32",
+    "src/ui/bootstrap/tests.rs": "9563311264297ae5b7edb6bbd7b1652bbe325c7991e7a90e78ab73093aefdcc6",
+    "src/ui/typescript.rs": "97c0dc27e2e86d27256295861675c0ab286407cd1cf7a234cab2631dd96f6ec5",
+    "terminal-ui/fixtures/native-art.json": "f12b056a57c02667222d56c4d6d3aca01a6245ed4fed1d8d098cae0e755d2de3",
+    "terminal-ui/fixtures/native-bootstrap.json": "1b6f932b4046635a2691b126576eaaa7762d17cf0f515268bcf3a8e081c85e44",
+    "terminal-ui/bundle/renderer.mjs": "c832b81d365859fb296b808e86056cb9febc911078133f734029c7b824fb3883"
+  },
+  "merge_commit": "eddd9c0f5fce9eb4d6c3d4a215382b603600653f",
+  "merge_ci": "https://github.com/kaushal07wick/OsmoGrep/actions/runs/50671141130",
+  "comparison": {
+    "scope": "Same-runner full UI release comparison; first output is not readiness to type; no coding-quality or cost score",
+    "baseline": "1b8dd1c2fa5d4655080ff7b01b8349e5e0112567",
+    "candidate": "23e1504dc061b586a345006332cda6c5b0c69e7d",
+    "hardware": "Apple M1 (Virtual)",
+    "node": "v22.19.0",
+    "paid_model_calls": 0,
+    "trials": [
+      {
+        "trial": "1-baseline",
+        "schema_version": 1,
+        "binary_version": "osmogrep 0.4.9",
+        "binary_sha256": "27c557afdf93aa1054c9cbf37190878a1e7f2b44d8e24104d36f3932be2e9256",
+        "host": {
+          "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "architecture": "arm64",
+          "python": "3.15.3"
+        },
+        "paid_model_calls": 0,
+        "real_model_coding_score": null,
+        "checks": [],
+        "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+        "metrics": {
+          "version_ms": {
+            "samples": 30,
+            "p50": 5.7957705,
+            "p95": 36.87975,
+            "min": 4.928834,
+            "max": 37.739416,
+            "values": [
+              5.627209,
+              5.73775,
+              5.383292,
+              5.579708,
+              5.454708,
+              8.9865,
+              6.6515,
+              5.237209,
+              5.728958,
+              13.92525,
+              37.739416,
+              36.87975,
+              26.687958,
+              7.23975,
+              11.535959,
+              7.738,
+              5.691834,
+              5.564458,
+              5.591959,
+              5.852833,
+              5.595292,
+              6.275042,
+              5.02325,
+              4.928834,
+              5.897791,
+              5.871417,
+              5.647666,
+              5.738708,
+              6.931375,
+              7.705417
+            ]
+          },
+          "binary_bytes": 20684176,
+          "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+          "warmup_runs": 3,
+          "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+          "first_200_bytes_ms": 182.53858299999592,
+          "initial_input_echo_ms": 26.88279199992394,
+          "ready_to_accept_test_input_ms": 2045.3477920000296,
+          "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+          "idle_tree_rss_mib": {
+            "samples": 5,
+            "p50": 86.4375,
+            "p95": 86.4375,
+            "min": 86.4375,
+            "max": 86.4375,
+            "values": [
+              86.4375,
+              86.4375,
+              86.4375,
+              86.4375,
+              86.4375
+            ]
+          },
+          "idle_root_rss_mib": 18.296875,
+          "idle_processes": 2,
+          "idle_observation_seconds": 1.6592090419999295,
+          "idle_cpu_percent": 4.218877683768254,
+          "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+          "idle_input_echo_ms": {
+            "samples": 30,
+            "p50": 61.347604000047795,
+            "p95": 104.50716699995155,
+            "min": 36.61658399994394,
+            "max": 110.5724999999893,
+            "values": [
+              39.50958299992635,
+              43.788457999994534,
+              51.90149999998539,
+              63.37033399995562,
+              53.434124999967025,
+              62.55141700000877,
+              36.61658399994394,
+              110.5724999999893,
+              62.101125000026514,
+              62.65762500004257,
+              51.4739999999847,
+              50.05829200001699,
+              47.122292000040034,
+              52.15820800003712,
+              62.18795900008445,
+              60.59408300006908,
+              67.59066600000097,
+              60.08358300005057,
+              96.62487499997496,
+              76.41304200001287,
+              62.143874999947,
+              104.50716699995155,
+              38.82408399999804,
+              69.860833000007,
+              57.70683299999746,
+              48.47045799999705,
+              63.09750000002623,
+              69.87495800001398,
+              63.67195799998626,
+              48.76429199998711
+            ]
+          },
+          "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+        }
+      },
+      {
+        "trial": "2-candidate",
+        "schema_version": 1,
+        "binary_version": "osmogrep 0.4.9",
+        "binary_sha256": "2c7ca1e7af0126064c696dd351b5decef6983cf71fcb4ae7f31a13cb5ebae269",
+        "host": {
+          "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "architecture": "arm64",
+          "python": "3.15.3"
+        },
+        "paid_model_calls": 0,
+        "real_model_coding_score": null,
+        "checks": [],
+        "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+        "metrics": {
+          "version_ms": {
+            "samples": 30,
+            "p50": 6.012021,
+            "p95": 9.6255,
+            "min": 5.73375,
+            "max": 9.682625,
+            "values": [
+              6.304625,
+              5.768959,
+              5.8535,
+              6.040083,
+              6.807166,
+              5.78325,
+              6.932458,
+              5.921959,
+              8.950291,
+              5.73375,
+              5.845417,
+              7.728125,
+              6.012833,
+              8.160708,
+              5.8485,
+              9.6255,
+              6.01975,
+              6.006625,
+              9.484458,
+              6.243458,
+              5.931958,
+              5.840209,
+              6.011209,
+              6.875167,
+              5.988792,
+              6.000916,
+              9.682625,
+              6.000584,
+              5.868416,
+              6.04425
+            ]
+          },
+          "binary_bytes": 20783328,
+          "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+          "warmup_runs": 3,
+          "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+          "first_200_bytes_ms": 67.44149999997262,
+          "initial_input_echo_ms": 13.27116599998135,
+          "ready_to_accept_test_input_ms": 2026.6437499999483,
+          "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+          "idle_tree_rss_mib": {
+            "samples": 5,
+            "p50": 20.78125,
+            "p95": 20.796875,
+            "min": 20.78125,
+            "max": 20.796875,
+            "values": [
+              20.78125,
+              20.796875,
+              20.78125,
+              20.78125,
+              20.78125
+            ]
+          },
+          "idle_root_rss_mib": 20.78125,
+          "idle_processes": 1,
+          "idle_observation_seconds": 1.7056576659999791,
+          "idle_cpu_percent": 3.517704706871741,
+          "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+          "idle_input_echo_ms": {
+            "samples": 30,
+            "p50": 14.650354000025345,
+            "p95": 67.83233299995572,
+            "min": 10.571916000003512,
+            "max": 69.94095900006414,
+            "values": [
+              10.709582999993472,
+              62.512166000033176,
+              15.110916000026009,
+              14.11766700005046,
+              14.49645800005328,
+              11.6132910000033,
+              69.94095900006414,
+              13.468499999930827,
+              54.42137499994715,
+              14.426166000021112,
+              14.80424999999741,
+              27.29925000005551,
+              14.29379199998948,
+              26.934958999959235,
+              14.394707999940692,
+              15.081916999974965,
+              28.158875000031003,
+              13.37333399999352,
+              27.49491700001272,
+              14.463750000004438,
+              23.2135000001108,
+              14.44549999996525,
+              12.449374999960128,
+              37.392957999941245,
+              11.382333000028666,
+              17.92345799992745,
+              67.83233299995572,
+              12.331207999977778,
+              24.719541999957073,
+              10.571916000003512
+            ]
+          },
+          "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+        }
+      },
+      {
+        "trial": "3-candidate",
+        "schema_version": 1,
+        "binary_version": "osmogrep 0.4.9",
+        "binary_sha256": "2c7ca1e7af0126064c696dd351b5decef6983cf71fcb4ae7f31a13cb5ebae269",
+        "host": {
+          "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "architecture": "arm64",
+          "python": "3.15.3"
+        },
+        "paid_model_calls": 0,
+        "real_model_coding_score": null,
+        "checks": [],
+        "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+        "metrics": {
+          "version_ms": {
+            "samples": 30,
+            "p50": 8.358646,
+            "p95": 14.217792,
+            "min": 5.980708,
+            "max": 17.164333,
+            "values": [
+              6.750334,
+              14.217792,
+              7.112708,
+              6.803875,
+              11.968167,
+              7.0185,
+              13.453916,
+              6.483958,
+              13.282167,
+              10.563,
+              7.632,
+              17.164333,
+              7.30525,
+              6.097208,
+              11.56875,
+              6.31775,
+              10.977792,
+              5.980708,
+              11.45125,
+              6.242584,
+              10.264459,
+              6.198041,
+              6.025541,
+              12.111583,
+              6.788667,
+              10.067917,
+              6.086375,
+              11.395584,
+              10.65075,
+              9.085292
+            ]
+          },
+          "binary_bytes": 20783328,
+          "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+          "warmup_runs": 3,
+          "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+          "first_200_bytes_ms": 88.96008399995026,
+          "initial_input_echo_ms": 17.923624999980348,
+          "ready_to_accept_test_input_ms": 2025.8143339999606,
+          "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+          "idle_tree_rss_mib": {
+            "samples": 5,
+            "p50": 21.484375,
+            "p95": 21.484375,
+            "min": 21.484375,
+            "max": 21.484375,
+            "values": [
+              21.484375,
+              21.484375,
+              21.484375,
+              21.484375,
+              21.484375
+            ]
+          },
+          "idle_root_rss_mib": 21.484375,
+          "idle_processes": 1,
+          "idle_observation_seconds": 1.5034965830000147,
+          "idle_cpu_percent": 1.9953487316970997,
+          "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+          "idle_input_echo_ms": {
+            "samples": 30,
+            "p50": 14.567499999941447,
+            "p95": 57.04504099992391,
+            "min": 10.729582999942977,
+            "max": 66.92175000000589,
+            "values": [
+              21.268040999984805,
+              14.565291999929286,
+              10.99387499994009,
+              15.09741600000325,
+              15.168791999940368,
+              66.92175000000589,
+              57.04504099992391,
+              28.89629200001309,
+              14.523166000003584,
+              14.5794580000711,
+              14.569707999953607,
+              14.438832999985607,
+              27.98649999999725,
+              52.638249999972686,
+              13.836083000001054,
+              13.191167000059068,
+              10.729582999942977,
+              22.793540999941797,
+              10.755875000086235,
+              12.652292000097987,
+              16.03558299996166,
+              11.99345899999571,
+              12.286958999993658,
+              22.52545800001826,
+              14.402166999957444,
+              14.498499999945125,
+              14.530416000070545,
+              56.91204100003233,
+              10.764832999939244,
+              29.34433400002945
+            ]
+          },
+          "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+        }
+      },
+      {
+        "trial": "4-baseline",
+        "schema_version": 1,
+        "binary_version": "osmogrep 0.4.9",
+        "binary_sha256": "27c557afdf93aa1054c9cbf37190878a1e7f2b44d8e24104d36f3932be2e9256",
+        "host": {
+          "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "architecture": "arm64",
+          "python": "3.15.3"
+        },
+        "paid_model_calls": 0,
+        "real_model_coding_score": null,
+        "checks": [],
+        "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+        "metrics": {
+          "version_ms": {
+            "samples": 30,
+            "p50": 7.500104,
+            "p95": 12.027667,
+            "min": 6.712916,
+            "max": 13.198542,
+            "values": [
+              9.8895,
+              8.245875,
+              8.886042,
+              8.134583,
+              8.415,
+              8.355542,
+              7.0445,
+              12.027667,
+              8.650541,
+              7.539042,
+              7.310459,
+              13.198542,
+              8.279125,
+              7.9325,
+              6.848958,
+              6.712916,
+              7.225917,
+              7.097583,
+              7.098666,
+              6.981833,
+              7.002583,
+              7.429834,
+              7.053291,
+              7.062708,
+              7.293958,
+              7.493083,
+              9.526625,
+              7.507125,
+              9.267083,
+              7.323167
+            ]
+          },
+          "binary_bytes": 20684176,
+          "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+          "warmup_runs": 3,
+          "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+          "first_200_bytes_ms": 189.3120419999832,
+          "initial_input_echo_ms": 44.47670799993375,
+          "ready_to_accept_test_input_ms": 2051.337834000037,
+          "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+          "idle_tree_rss_mib": {
+            "samples": 5,
+            "p50": 84.125,
+            "p95": 84.125,
+            "min": 84.125,
+            "max": 84.125,
+            "values": [
+              84.125,
+              84.125,
+              84.125,
+              84.125,
+              84.125
+            ]
+          },
+          "idle_root_rss_mib": 18.546875,
+          "idle_processes": 2,
+          "idle_observation_seconds": 1.599353290999943,
+          "idle_cpu_percent": 2.5010108914079487,
+          "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+          "idle_input_echo_ms": {
+            "samples": 30,
+            "p50": 61.64029149999806,
+            "p95": 107.53391700006887,
+            "min": 29.949542000053953,
+            "max": 118.53225000004386,
+            "values": [
+              39.274416000012025,
+              59.14679200009232,
+              59.59450000000288,
+              46.488875000022745,
+              104.49149999999463,
+              43.16466699992816,
+              35.322958000051585,
+              50.97033399999873,
+              58.41745800000808,
+              47.17999999991207,
+              96.93683299997247,
+              105.03229199991893,
+              29.949542000053953,
+              44.04766700008622,
+              107.53391700006887,
+              106.23012499991091,
+              46.74566700009564,
+              64.10987499998555,
+              65.14212500007943,
+              61.607374999994136,
+              76.86512499992659,
+              57.630499999959284,
+              48.64787500002876,
+              63.74912499995844,
+              118.53225000004386,
+              74.02254199996605,
+              61.67320800000198,
+              63.80762499998127,
+              95.81891699997414,
+              69.71262499996556
+            ]
+          },
+          "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+        }
+      },
+      {
+        "trial": "5-baseline",
+        "schema_version": 1,
+        "binary_version": "osmogrep 0.4.9",
+        "binary_sha256": "27c557afdf93aa1054c9cbf37190878a1e7f2b44d8e24104d36f3932be2e9256",
+        "host": {
+          "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "architecture": "arm64",
+          "python": "3.15.3"
+        },
+        "paid_model_calls": 0,
+        "real_model_coding_score": null,
+        "checks": [],
+        "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+        "metrics": {
+          "version_ms": {
+            "samples": 30,
+            "p50": 9.770291499999999,
+            "p95": 13.398583,
+            "min": 7.572,
+            "max": 13.416834,
+            "values": [
+              8.11925,
+              8.044584,
+              11.556875,
+              10.761042,
+              9.617083,
+              9.439292,
+              11.000708,
+              9.439166,
+              10.292334,
+              7.742875,
+              9.70075,
+              7.572,
+              11.380917,
+              7.792708,
+              12.319708,
+              10.657166,
+              9.654459,
+              9.1245,
+              9.464459,
+              9.839833,
+              10.579541,
+              8.145667,
+              11.303666,
+              10.261916,
+              10.182459,
+              10.643292,
+              13.398583,
+              8.004833,
+              13.416834,
+              8.0685
+            ]
+          },
+          "binary_bytes": 20684176,
+          "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+          "warmup_runs": 3,
+          "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+          "first_200_bytes_ms": 218.95979200007787,
+          "initial_input_echo_ms": 40.47349999996186,
+          "ready_to_accept_test_input_ms": 2060.189874999992,
+          "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+          "idle_tree_rss_mib": {
+            "samples": 5,
+            "p50": 86.109375,
+            "p95": 86.109375,
+            "min": 86.109375,
+            "max": 86.109375,
+            "values": [
+              86.109375,
+              86.109375,
+              86.109375,
+              86.109375,
+              86.109375
+            ]
+          },
+          "idle_root_rss_mib": 18.015625,
+          "idle_processes": 2,
+          "idle_observation_seconds": 1.6691528750000089,
+          "idle_cpu_percent": 4.193744087101643,
+          "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+          "idle_input_echo_ms": {
+            "samples": 30,
+            "p50": 45.31585399996629,
+            "p95": 85.8344580000221,
+            "min": 30.055541000024277,
+            "max": 112.63354199991227,
+            "values": [
+              85.8344580000221,
+              57.78054199993221,
+              46.62608299997828,
+              66.51287500005765,
+              42.64708300001985,
+              36.83104100002765,
+              61.3736660000086,
+              33.88258400002542,
+              32.57462500005204,
+              34.29204199994729,
+              31.03075000001354,
+              32.1152079999365,
+              31.905041000072742,
+              44.32295900005556,
+              32.313999999928456,
+              40.755499999932,
+              34.04612500003168,
+              30.055541000024277,
+              46.2964999999258,
+              40.588374999970256,
+              52.154583000060484,
+              59.75079099994218,
+              47.4207080000042,
+              112.63354199991227,
+              69.4162500000175,
+              63.86712500000158,
+              44.33520800000679,
+              84.97424999995928,
+              80.13083299999835,
+              70.52258300006997
+            ]
+          },
+          "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+        }
+      },
+      {
+        "trial": "6-candidate",
+        "schema_version": 1,
+        "binary_version": "osmogrep 0.4.9",
+        "binary_sha256": "2c7ca1e7af0126064c696dd351b5decef6983cf71fcb4ae7f31a13cb5ebae269",
+        "host": {
+          "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "architecture": "arm64",
+          "python": "3.15.3"
+        },
+        "paid_model_calls": 0,
+        "real_model_coding_score": null,
+        "checks": [],
+        "note": "Fixture checks are reliability evidence, not a coding benchmark score.",
+        "metrics": {
+          "version_ms": {
+            "samples": 30,
+            "p50": 7.483354,
+            "p95": 8.543917,
+            "min": 6.47275,
+            "max": 8.5975,
+            "values": [
+              8.080375,
+              7.7325,
+              8.0185,
+              7.79475,
+              8.543917,
+              8.5975,
+              8.079792,
+              7.756125,
+              7.360417,
+              7.46875,
+              7.343459,
+              6.915167,
+              6.605208,
+              6.47275,
+              7.031375,
+              7.258875,
+              7.363417,
+              7.796834,
+              7.537583,
+              7.715875,
+              7.34375,
+              7.35575,
+              7.51375,
+              7.497958,
+              7.586,
+              7.50125,
+              7.465125,
+              7.268833,
+              7.251833,
+              7.140291
+            ]
+          },
+          "binary_bytes": 20783328,
+          "scope": "Native host measurements; startup and complete Rust/Node process tree; no model calls",
+          "warmup_runs": 3,
+          "cache_note": "Repeated launches, not a dropped OS filesystem cache",
+          "first_200_bytes_ms": 67.26254199998039,
+          "initial_input_echo_ms": 16.450250000048072,
+          "ready_to_accept_test_input_ms": 2023.1335839999929,
+          "readiness_note": "Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time",
+          "idle_tree_rss_mib": {
+            "samples": 5,
+            "p50": 21.5625,
+            "p95": 21.5625,
+            "min": 21.5625,
+            "max": 21.5625,
+            "values": [
+              21.5625,
+              21.5625,
+              21.5625,
+              21.5625,
+              21.5625
+            ]
+          },
+          "idle_root_rss_mib": 21.5625,
+          "idle_processes": 1,
+          "idle_observation_seconds": 1.6341617499999757,
+          "idle_cpu_percent": 3.671607171077217,
+          "memory_note": "Summed resident sets, including shared pages; not unique physical memory or proportional set size",
+          "idle_input_echo_ms": {
+            "samples": 30,
+            "p50": 18.529042000011486,
+            "p95": 30.337374999930944,
+            "min": 11.235041999952955,
+            "max": 65.60108300004686,
+            "values": [
+              30.337374999930944,
+              14.404791999936606,
+              28.100291999976434,
+              14.656541000022116,
+              11.767792000000554,
+              23.623290999921664,
+              14.449291999994784,
+              11.235041999952955,
+              28.088415999945937,
+              25.154124999971827,
+              27.721291999910136,
+              15.26766699998916,
+              21.790417000033813,
+              12.395500000025095,
+              11.823083999956907,
+              28.173084000059134,
+              14.368167000043286,
+              28.008250000084445,
+              29.637291999961235,
+              14.546332999998413,
+              65.60108300004686,
+              25.597250000032545,
+              14.496875000077125,
+              14.560833000018647,
+              24.679332999994585,
+              14.550750000012158,
+              25.359208000054423,
+              13.815416999932495,
+              14.974041999948895,
+              25.787458000081642
+            ]
+          },
+          "echo_note": "Key write to matching PTY output bytes; excludes display scan-out and physical keyboard latency"
+        }
+      }
+    ],
+    "summary": {
+      "baseline": {
+        "binary_bytes": 20684176,
+        "first_200_bytes_ms_median": 189.3120419999832,
+        "idle_tree_rss_mib_median": 86.109375,
+        "input_echo_ms_median": 58.7821250000502,
+        "processes": [
+          2,
+          2,
+          2
+        ]
+      },
+      "candidate": {
+        "binary_bytes": 20783328,
+        "first_200_bytes_ms_median": 67.44149999997262,
+        "idle_tree_rss_mib_median": 21.484375,
+        "input_echo_ms_median": 14.730395500009763,
+        "processes": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "lifecycle": {
+    "scope": "Acceptance-fixture process snapshots, including the shell wrapper; summed RSS counts shared pages; not quiet timing or a total UI memory guarantee",
+    "pss": null,
+    "samples": {
+      "initial_header": {
+        "processes": 2,
+        "summed_rss_mib": 22.8125,
+        "compatibility_renderers": 0
+      },
+      "settled_empty_session": {
+        "processes": 2,
+        "summed_rss_mib": 28.0,
+        "compatibility_renderers": 0
+      },
+      "after_edit_and_clear": {
+        "processes": 2,
+        "summed_rss_mib": 28.078125,
+        "compatibility_renderers": 0
+      },
+      "after_first_response": {
+        "processes": 3,
+        "summed_rss_mib": 100.296875,
+        "compatibility_renderers": 1
+      }
+    }
+  },
+  "legacy_renderer_diagnostic": {
+    "scope": "Accelerated TypeScript renderer only; not Rust startup RSS or CPU evidence",
+    "baseline": {
+      "scope": "Accelerated renderer workload with forced GC between phases; not default app RSS or a coding score",
+      "node": "v22.19.0",
+      "bundle_sha256": "65bc91404c1c764e40a76fd314b27608fc05b23334b97cb14613489b74ee1f56",
+      "phases": [
+        {
+          "name": "node",
+          "before_gc": {
+            "rss": 43630592,
+            "heapTotal": 6946816,
+            "heapUsed": 4956184,
+            "external": 2189578,
+            "arrayBuffers": 18675
+          },
+          "after_gc": {
+            "rss": 44187648,
+            "heapTotal": 7471104,
+            "heapUsed": 4604696,
+            "external": 2184497,
+            "arrayBuffers": 18635
+          }
+        },
+        {
+          "name": "imports",
+          "before_gc": {
+            "rss": 53755904,
+            "heapTotal": 8323072,
+            "heapUsed": 6080896,
+            "external": 2485550,
+            "arrayBuffers": 309190
+          },
+          "after_gc": {
+            "rss": 54149120,
+            "heapTotal": 10944512,
+            "heapUsed": 5770320,
+            "external": 2194995,
+            "arrayBuffers": 18635
+          }
+        },
+        {
+          "name": "first_frame",
+          "milliseconds": 82.56687500000001,
+          "before_gc": {
+            "rss": 78249984,
+            "heapTotal": 12599296,
+            "heapUsed": 9208376,
+            "external": 9624434,
+            "arrayBuffers": 7448074
+          },
+          "after_gc": {
+            "rss": 78577664,
+            "heapTotal": 12337152,
+            "heapUsed": 7108600,
+            "external": 8195235,
+            "arrayBuffers": 6018875
+          }
+        },
+        {
+          "name": "intro_animation",
+          "milliseconds": 5261.419,
+          "frames": 312,
+          "before_gc": {
+            "rss": 107151360,
+            "heapTotal": 29294592,
+            "heapUsed": 16055832,
+            "external": 10231719,
+            "arrayBuffers": 8055359
+          },
+          "after_gc": {
+            "rss": 100483072,
+            "heapTotal": 25608192,
+            "heapUsed": 7519224,
+            "external": 9743523,
+            "arrayBuffers": 7567163
+          }
+        },
+        {
+          "name": "settled_orbit",
+          "milliseconds": 391.5584169999993,
+          "frames": 96,
+          "before_gc": {
+            "rss": 108396544,
+            "heapTotal": 28327936,
+            "heapUsed": 11324984,
+            "external": 10890351,
+            "arrayBuffers": 8713991
+          },
+          "after_gc": {
+            "rss": 100777984,
+            "heapTotal": 25346048,
+            "heapUsed": 7571016,
+            "external": 9251820,
+            "arrayBuffers": 7075460
+          }
+        },
+        {
+          "name": "conversation",
+          "milliseconds": 165.21258399999988,
+          "frames": 120,
+          "before_gc": {
+            "rss": 125272064,
+            "heapTotal": 53460992,
+            "heapUsed": 32799240,
+            "external": 9251820,
+            "arrayBuffers": 7075460
+          },
+          "after_gc": {
+            "rss": 109494272,
+            "heapTotal": 42909696,
+            "heapUsed": 7963736,
+            "external": 2194995,
+            "arrayBuffers": 18635
+          }
+        }
+      ],
+      "visuals": {
+        "false:horizon:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:horizon:40:20:2500": {
+          "pixels": "d828c352be9555aea81d21fd23af4f2e1681694458a6870ab6201e8659bb37df",
+          "text": "be57f033148a58c3a61561919d76d6ffe6a96cd471850379ed9ae56624ac1083"
+        },
+        "false:horizon:40:20:5000": {
+          "pixels": "888f94234629c9bc677a2f105f0eecc5c20d070425a341c321d5339218889601",
+          "text": "c483be8bbafc9d12da4342155381d9ed33d85d7e742ce6a74667f4e32489258f"
+        },
+        "false:horizon:40:20:7500": {
+          "pixels": "91d3ebb84efe89c4e02450fed5fe11ddd8c9cdfbe61d5a2aa1ab1e98d3e703dc",
+          "text": "f50dc7a135cb9e6f63bb5ffd5adf037735749953e3c8ba80c845f48f4d4d91fa"
+        },
+        "false:horizon:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:horizon:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:horizon:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:horizon:56:26:2500": {
+          "pixels": "ca0f23ed4804fa4325d3c9693da1bdef81e28a8d717dfaae10070b720868c4b8",
+          "text": "140f59b45f2dbf25980063eb7d7cc295ec96fcc8170c9aabbd7e6bbf4ddff6b6"
+        },
+        "false:horizon:56:26:5000": {
+          "pixels": "90a5943a697f1ceab131eaddf9bd414075a214f24771d536b71220b4a3c00c1b",
+          "text": "bb34c1c19714fade0378f5ad64d7c6d88d83ec719298d14578204cad942c54a4"
+        },
+        "false:horizon:56:26:7500": {
+          "pixels": "9df64bbd78aa033d6a3a066ca137fd50bab458eea77afbe8e276883980cfdd6c",
+          "text": "cd2b848f964478dc797c06a43d2385318c6129fd10c5747b0fe642b397227e80"
+        },
+        "false:horizon:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:horizon:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "false:interference:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:interference:40:20:2500": {
+          "pixels": "a3ad9c31c690a5430a3113ef3f1d184502f1c9ba3e40f7ee248f961e8c257703",
+          "text": "75c14ed5d228e46452713e4bdc1ae60c3581522d7f67015757026725c34e87c4"
+        },
+        "false:interference:40:20:5000": {
+          "pixels": "823ef92b314909086f6f2e665d45c2369b14c3e053b5e901d7751fddb090aa36",
+          "text": "584d7fb1bfb817b4a04c0bad51d717bfb52a54945a931f8b64163b7cfdd39b24"
+        },
+        "false:interference:40:20:7500": {
+          "pixels": "74fef0b181e7d1ec2776d6505f7bae01dde32de396c0f076b8a216d768209322",
+          "text": "111978f9f97934b7a0d8350a507c657384ce4e1fc31ca903d1b84ae1dea65fe4"
+        },
+        "false:interference:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:interference:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:interference:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:interference:56:26:2500": {
+          "pixels": "21d971e8926b1c795697d424e1d58c1fa04881ca39f5b8dc565357b9e25fa618",
+          "text": "56deeaa9835bf5a88a6bd96f2590239324336de606362b8c8671c0b0b70a62ce"
+        },
+        "false:interference:56:26:5000": {
+          "pixels": "0e3fd6ce85a50ebbc1ac70f619d031cff9f16ea15974688119dec5096fb95e9d",
+          "text": "95deca33b7a9c9fe656310d583da2606b7f52a2461bad39eac60923aac4d49d9"
+        },
+        "false:interference:56:26:7500": {
+          "pixels": "8fc8fe92150c29000d7a8233d56f6ef030488b625e74f8306dbf0d729e77a166",
+          "text": "9ff19e7903bf1d7eb6b77510faae30384325dba3b95581c130d4b5c868eb344c"
+        },
+        "false:interference:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:interference:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "false:life:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:life:40:20:2500": {
+          "pixels": "6d8f260b858d28131440e183a27d6ead46a1fd3eb261a4cdd54fc3cd5fd4b8d8",
+          "text": "2170fbc22c0d0bea9e86213a3c9189bf28ff5e2e532d651b7ecc24c747a63d23"
+        },
+        "false:life:40:20:5000": {
+          "pixels": "12f4276ada006b54b63b778da0e82fadeb66fcd13a96e1489e9372078213606b",
+          "text": "66352c5a0bec0ca8c07b7866ae6b5f7e2986c8ebfb9b3a463406a6a633367b4b"
+        },
+        "false:life:40:20:7500": {
+          "pixels": "e398a66571625928cc432e60c2746eae292e4d1521ed243bad681d82f9f2ea48",
+          "text": "b813f42501f900b50122cdd3567fcf06cb54a8f09ca83187faac851ab83bb88f"
+        },
+        "false:life:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:life:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:life:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:life:56:26:2500": {
+          "pixels": "c4d706630355a6a8870b01d822ebcacc0b612bec7a795c47ea7d742e275afc21",
+          "text": "1c85766369da80e7437148d51836f5da7530b39cfd7b3fcb76ca403ef1c12de4"
+        },
+        "false:life:56:26:5000": {
+          "pixels": "52a92701ddf3d79b93216df681e6ea798ae6fbe6ba0a6bb84822572176f8db35",
+          "text": "2f0c69ab4afeaeee07b6d87cd66bcdeece9d6caa3fce6de5311c8349bdbe6837"
+        },
+        "false:life:56:26:7500": {
+          "pixels": "2a8f029484643ef92f54ef65bdbff1c3dad1ffb14371fb0edcaddec4e7372446",
+          "text": "21732fd1bdfb13e75f434f3e38b4ec8008aa1ad93cbc8e89362c7f1591f24f96"
+        },
+        "false:life:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:life:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "false:lorenz:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:lorenz:40:20:2500": {
+          "pixels": "95fbccfbeb8bfa743eeb312da1fca277ecd5ce6b5f7fbb0512c1abbf06a29dc9",
+          "text": "62385bdea2cc41aa58a08c3fae0ceb03b2390fcee71d2435bbf73ecd34d77591"
+        },
+        "false:lorenz:40:20:5000": {
+          "pixels": "63415cc002eea8394ee67ea23f3277b5070976be22453c3e513e1f18ad810908",
+          "text": "264d5df3f29827bdf3acb21c4fb236333005c9b0e4d8bb9c0caf4679b896243f"
+        },
+        "false:lorenz:40:20:7500": {
+          "pixels": "f29d38e7e074d04dcca0370064985b2168a47068a928fb3b4e14d6e013a30e06",
+          "text": "681253885f3e6f2bc6b3fb0b9fb864edccdb2bd211c277b9e3c05ec6b3a02fcf"
+        },
+        "false:lorenz:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:lorenz:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:lorenz:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:lorenz:56:26:2500": {
+          "pixels": "cb142edd53ef704856bf4682238e821cd62f60e03db9cedde42b89dff9fabbec",
+          "text": "ef4758bdf32329ef559a45422ac4ed62d297f2dd2fb25b2b8fc2a87ed8e1ce9f"
+        },
+        "false:lorenz:56:26:5000": {
+          "pixels": "1f0c0aff2b4590598639fe4775f4335bab556c3cc3e0de5cf26800ac82e739a4",
+          "text": "0e70e8b4ee0818fbef0f270da628d7af91f7eeec7eda58929c99a1b11a0a2a50"
+        },
+        "false:lorenz:56:26:7500": {
+          "pixels": "8e400e6f469d3aa76b99372431ff36913fbe50e1f851197e0963ce711d088ed6",
+          "text": "dd0d0fe39d036119424ce8da9710381dba1a37256153a7daa2aad09743fd3567"
+        },
+        "false:lorenz:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:lorenz:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "true:horizon:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:horizon:40:20:2500": {
+          "pixels": "7e4cb3a2bf34e1e974cd8b153e5cc90f25ec55c70ebda3daba3280074727e909",
+          "text": "697e14f409d94927c9da1d9005747ec86de73078f8230194574be33157f058e4"
+        },
+        "true:horizon:40:20:5000": {
+          "pixels": "35a45fe9eed54d1bfd39fa07197f3c93d71383128d02e406a06942c9cf2ff69d",
+          "text": "b0136d638c7475a101743679cc78069c8b48a58a6ba01721f4afffba6916acfe"
+        },
+        "true:horizon:40:20:7500": {
+          "pixels": "5297d82b5cc140fdee25ac24ab2fb4a64d98d116ede5efbf9baa6008a758245d",
+          "text": "5dd0ff4b62f3484d4def6eb27bb6b9ff3ebac3e2f26d9ac4f0d5399da59f07f4"
+        },
+        "true:horizon:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:horizon:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:horizon:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:horizon:56:26:2500": {
+          "pixels": "3a79fee372e567d99f889543318090242aa6041d5146526a276a62b9471ee2cd",
+          "text": "916d34c762a094782deaa1e74862567ce1da941c86e5ccf4f44b932c08c5170f"
+        },
+        "true:horizon:56:26:5000": {
+          "pixels": "e580a4c489db1c4b3bd7f0c12bd5ef7a76b963dde84d15a45ce2da4393232b50",
+          "text": "fbd3baecd5d1d876ea92e3e8c15ddf29da1ffc52ab5630cddd31bfa5257e18e5"
+        },
+        "true:horizon:56:26:7500": {
+          "pixels": "332897483873e0dcf522aef046136918fbe93dc66adf8d81941341b12b89841e",
+          "text": "3bf2cd2046ca5a8635b7937cb9b6ab8c03abdf5597bb9c62657d4ba3129c4136"
+        },
+        "true:horizon:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:horizon:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        },
+        "true:interference:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:interference:40:20:2500": {
+          "pixels": "b410975499da24a85be2d029715dd804fdc85ab5ec0e0d6c74387f1d5e696f42",
+          "text": "bc9e3d169bff95e919ae8def74277274f867e2fb416459ecc8089f0a6086f1e2"
+        },
+        "true:interference:40:20:5000": {
+          "pixels": "7c8ebf1e58587d937e58f081265a2d223724aac905bcfbf26a54c6f3e74815a3",
+          "text": "52c582bec6477027110d015bdae05efef79bcc316f2767b08c385eb27c0eb6e2"
+        },
+        "true:interference:40:20:7500": {
+          "pixels": "404fe467e6da246bf8ed07520158e6a74fb9992103c779d68900d2494f2fa196",
+          "text": "b6a0bb07ac76ec192d9fc4d7258f3c54a1c5d7fd6ac4ea20e3b631670b93f9db"
+        },
+        "true:interference:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:interference:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:interference:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:interference:56:26:2500": {
+          "pixels": "91433f3509db34b729a9dfa07bc89bea3833d51218bbc3f2e26d7f4ac8cc7e81",
+          "text": "882da4878620d92e5549369832b260a45bd78693a9a41ca1a3fa94b8d8aa25ce"
+        },
+        "true:interference:56:26:5000": {
+          "pixels": "6b20a713274f602afa9fb30fcf1120494557c6ad9ec22315b294f99149f84285",
+          "text": "e2c3cb30321732c25b8909634c654f67a7c38270476f1299ff99ddb0ef7b837f"
+        },
+        "true:interference:56:26:7500": {
+          "pixels": "eebe552bccb3423bb7af5bc1cce7077ef7164f2325b85f6de1fcaa6862e6ac54",
+          "text": "5290e8f3bddecc10d9d4b23af0e17f6bc6645b760da783a273f0db856a30ed76"
+        },
+        "true:interference:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:interference:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        },
+        "true:life:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:life:40:20:2500": {
+          "pixels": "942b84b6941a58a98fe110515dbf104b4dc86139c24319fc5e92c95378f40930",
+          "text": "a4a20e118f02bdd87e1003913bc836ed7c9721d961eca4fdc04de2d1f0eabd9a"
+        },
+        "true:life:40:20:5000": {
+          "pixels": "409fdd8dadd95e13c19bf12d766cc31b6f1221ba3cfd417ad6d7846a152382c5",
+          "text": "1365834f6ac7034903da9015cfa0b694f29823dcb039b36aee246dad5575d2ae"
+        },
+        "true:life:40:20:7500": {
+          "pixels": "632989a95b2d9a9e2028185456967e1ab9170f4581220561cb0f4e93d02853cd",
+          "text": "5aa8add7204d6e7e48b85ed3612aa71f9f215a438bc4a60a73b71cd2e03ca910"
+        },
+        "true:life:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:life:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:life:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:life:56:26:2500": {
+          "pixels": "5109970a9b72f6fc6de287119f15488c7ba1b3b4825ff31869833f9a1d3125f2",
+          "text": "98657f22ceb38ade6b1eed95f8ce35eea68ba3d4685fabb1350a1d1008ddf664"
+        },
+        "true:life:56:26:5000": {
+          "pixels": "be45cec6ebc2143fe531e249e43979ab4cddf923619951f01aa1ba4e582515c8",
+          "text": "7f8fd96d3a3eb00064f4b9c53840bd7fa6d3650f9109cadff2f1b6202b9da95a"
+        },
+        "true:life:56:26:7500": {
+          "pixels": "dd10c8ba56eab5ea1126292d7ce9ac5e262b030088d9d390a40fa335e1599c80",
+          "text": "a379c34fb889b96bcdf88d8ec33bd426f3c5687aeee73dfbaee0724e3884d9da"
+        },
+        "true:life:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:life:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        },
+        "true:lorenz:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:lorenz:40:20:2500": {
+          "pixels": "9e57876471383c3ba7f1a8d31779af2703f503387aab8a1418451ac093c512fb",
+          "text": "cd66e72437bb023d9f015e5d729e27bf4a54906962eccc0cf6b3355aa7adf826"
+        },
+        "true:lorenz:40:20:5000": {
+          "pixels": "0432877c8bf6ae21acf290452f7166ec4ec346faa1be60a3d79594ec3e7431f6",
+          "text": "5208e849e46de5664ea9e5b444a5f51e8bdbbb430f7b1a03bf19d7f01a4a6797"
+        },
+        "true:lorenz:40:20:7500": {
+          "pixels": "9438231ab668c489d4eff0fa6a9313b8670da97a70c4cd405660b2cf64f9b22a",
+          "text": "bf6dd89222bd4d5c0b2b7e6b4ef3ec53282f115ba9c46cf19ef799ce320a7711"
+        },
+        "true:lorenz:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:lorenz:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:lorenz:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:lorenz:56:26:2500": {
+          "pixels": "ef0be884aa47b4b12882fce7dc79941dc7ad579a3e5de8345328125467ba8450",
+          "text": "69a6a420c6f97441eb5ab7ec15ece70649c44f1253ced1d0dac6bd05856d1873"
+        },
+        "true:lorenz:56:26:5000": {
+          "pixels": "29699adb7ee73376cc87e1159ea4df2c4aa9212aebc02d83492c1e724290defa",
+          "text": "e9bc68f96d69471acd6c92f051fd0b5b33c349aec3c15762d8611e1dbb098d20"
+        },
+        "true:lorenz:56:26:7500": {
+          "pixels": "d92b7653586fb71a4c4bffdd17c9f2ee9b113d4f6fc601d1cc79ec4668f7c0c6",
+          "text": "7165f644f46819d8a5f4f78b72e3d47c6a56c97448f105bd6f100ac8ca21dfc9"
+        },
+        "true:lorenz:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:lorenz:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        }
+      },
+      "source_files": {
+        "intro.ts": "700aea61a2385d3ee16f719d85375c29191c6d6b77bed47323fe5a5abb94193d",
+        "scenes.ts": "4db43b04bcd7279351d5629f5afeb2360dd53e80afbbdbd485bdd33e6a3a4a36",
+        "renderer.ts": "476677ae41d856d3cb43f0bf282184247621cd3f703aa0d23c18022fd23a5a97"
+      }
+    },
+    "candidate": {
+      "scope": "Accelerated renderer workload with forced GC between phases; not default app RSS or a coding score",
+      "node": "v22.19.0",
+      "bundle_sha256": "2f068c83f6745630f294977fada0de52cf8a808049b43b0edbd7c59a6d86b108",
+      "phases": [
+        {
+          "name": "node",
+          "before_gc": {
+            "rss": 44253184,
+            "heapTotal": 6946816,
+            "heapUsed": 4957632,
+            "external": 2189578,
+            "arrayBuffers": 18675
+          },
+          "after_gc": {
+            "rss": 44892160,
+            "heapTotal": 7471104,
+            "heapUsed": 4604696,
+            "external": 2184497,
+            "arrayBuffers": 18635
+          }
+        },
+        {
+          "name": "imports",
+          "before_gc": {
+            "rss": 54509568,
+            "heapTotal": 8323072,
+            "heapUsed": 6081000,
+            "external": 2485560,
+            "arrayBuffers": 309200
+          },
+          "after_gc": {
+            "rss": 54820864,
+            "heapTotal": 10944512,
+            "heapUsed": 5770384,
+            "external": 2194995,
+            "arrayBuffers": 18635
+          }
+        },
+        {
+          "name": "first_frame",
+          "milliseconds": 105.15699999999998,
+          "before_gc": {
+            "rss": 76791808,
+            "heapTotal": 12599296,
+            "heapUsed": 8377600,
+            "external": 9624434,
+            "arrayBuffers": 7448074
+          },
+          "after_gc": {
+            "rss": 77152256,
+            "heapTotal": 12337152,
+            "heapUsed": 7108712,
+            "external": 8195235,
+            "arrayBuffers": 6018875
+          }
+        },
+        {
+          "name": "intro_animation",
+          "milliseconds": 4892.331584,
+          "frames": 312,
+          "before_gc": {
+            "rss": 103743488,
+            "heapTotal": 25853952,
+            "heapUsed": 8002856,
+            "external": 9781291,
+            "arrayBuffers": 7604931
+          },
+          "after_gc": {
+            "rss": 101531648,
+            "heapTotal": 25346048,
+            "heapUsed": 7497088,
+            "external": 9743523,
+            "arrayBuffers": 7567163
+          }
+        },
+        {
+          "name": "settled_orbit",
+          "milliseconds": 326.8279590000002,
+          "frames": 96,
+          "before_gc": {
+            "rss": 109969408,
+            "heapTotal": 29294592,
+            "heapUsed": 14546968,
+            "external": 11026890,
+            "arrayBuffers": 8850530
+          },
+          "after_gc": {
+            "rss": 102088704,
+            "heapTotal": 25346048,
+            "heapUsed": 7549040,
+            "external": 9251820,
+            "arrayBuffers": 7075460
+          }
+        },
+        {
+          "name": "conversation",
+          "milliseconds": 156.14233299999978,
+          "frames": 120,
+          "before_gc": {
+            "rss": 114573312,
+            "heapTotal": 48545792,
+            "heapUsed": 19909448,
+            "external": 9251820,
+            "arrayBuffers": 7075460
+          },
+          "after_gc": {
+            "rss": 105250816,
+            "heapTotal": 42909696,
+            "heapUsed": 7941208,
+            "external": 2194995,
+            "arrayBuffers": 18635
+          }
+        }
+      ],
+      "visuals": {
+        "false:horizon:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:horizon:40:20:2500": {
+          "pixels": "d828c352be9555aea81d21fd23af4f2e1681694458a6870ab6201e8659bb37df",
+          "text": "be57f033148a58c3a61561919d76d6ffe6a96cd471850379ed9ae56624ac1083"
+        },
+        "false:horizon:40:20:5000": {
+          "pixels": "888f94234629c9bc677a2f105f0eecc5c20d070425a341c321d5339218889601",
+          "text": "c483be8bbafc9d12da4342155381d9ed33d85d7e742ce6a74667f4e32489258f"
+        },
+        "false:horizon:40:20:7500": {
+          "pixels": "91d3ebb84efe89c4e02450fed5fe11ddd8c9cdfbe61d5a2aa1ab1e98d3e703dc",
+          "text": "f50dc7a135cb9e6f63bb5ffd5adf037735749953e3c8ba80c845f48f4d4d91fa"
+        },
+        "false:horizon:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:horizon:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:horizon:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:horizon:56:26:2500": {
+          "pixels": "ca0f23ed4804fa4325d3c9693da1bdef81e28a8d717dfaae10070b720868c4b8",
+          "text": "140f59b45f2dbf25980063eb7d7cc295ec96fcc8170c9aabbd7e6bbf4ddff6b6"
+        },
+        "false:horizon:56:26:5000": {
+          "pixels": "90a5943a697f1ceab131eaddf9bd414075a214f24771d536b71220b4a3c00c1b",
+          "text": "bb34c1c19714fade0378f5ad64d7c6d88d83ec719298d14578204cad942c54a4"
+        },
+        "false:horizon:56:26:7500": {
+          "pixels": "9df64bbd78aa033d6a3a066ca137fd50bab458eea77afbe8e276883980cfdd6c",
+          "text": "cd2b848f964478dc797c06a43d2385318c6129fd10c5747b0fe642b397227e80"
+        },
+        "false:horizon:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:horizon:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "false:interference:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:interference:40:20:2500": {
+          "pixels": "a3ad9c31c690a5430a3113ef3f1d184502f1c9ba3e40f7ee248f961e8c257703",
+          "text": "75c14ed5d228e46452713e4bdc1ae60c3581522d7f67015757026725c34e87c4"
+        },
+        "false:interference:40:20:5000": {
+          "pixels": "823ef92b314909086f6f2e665d45c2369b14c3e053b5e901d7751fddb090aa36",
+          "text": "584d7fb1bfb817b4a04c0bad51d717bfb52a54945a931f8b64163b7cfdd39b24"
+        },
+        "false:interference:40:20:7500": {
+          "pixels": "74fef0b181e7d1ec2776d6505f7bae01dde32de396c0f076b8a216d768209322",
+          "text": "111978f9f97934b7a0d8350a507c657384ce4e1fc31ca903d1b84ae1dea65fe4"
+        },
+        "false:interference:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:interference:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:interference:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:interference:56:26:2500": {
+          "pixels": "21d971e8926b1c795697d424e1d58c1fa04881ca39f5b8dc565357b9e25fa618",
+          "text": "56deeaa9835bf5a88a6bd96f2590239324336de606362b8c8671c0b0b70a62ce"
+        },
+        "false:interference:56:26:5000": {
+          "pixels": "0e3fd6ce85a50ebbc1ac70f619d031cff9f16ea15974688119dec5096fb95e9d",
+          "text": "95deca33b7a9c9fe656310d583da2606b7f52a2461bad39eac60923aac4d49d9"
+        },
+        "false:interference:56:26:7500": {
+          "pixels": "8fc8fe92150c29000d7a8233d56f6ef030488b625e74f8306dbf0d729e77a166",
+          "text": "9ff19e7903bf1d7eb6b77510faae30384325dba3b95581c130d4b5c868eb344c"
+        },
+        "false:interference:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:interference:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "false:life:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:life:40:20:2500": {
+          "pixels": "6d8f260b858d28131440e183a27d6ead46a1fd3eb261a4cdd54fc3cd5fd4b8d8",
+          "text": "2170fbc22c0d0bea9e86213a3c9189bf28ff5e2e532d651b7ecc24c747a63d23"
+        },
+        "false:life:40:20:5000": {
+          "pixels": "12f4276ada006b54b63b778da0e82fadeb66fcd13a96e1489e9372078213606b",
+          "text": "66352c5a0bec0ca8c07b7866ae6b5f7e2986c8ebfb9b3a463406a6a633367b4b"
+        },
+        "false:life:40:20:7500": {
+          "pixels": "e398a66571625928cc432e60c2746eae292e4d1521ed243bad681d82f9f2ea48",
+          "text": "b813f42501f900b50122cdd3567fcf06cb54a8f09ca83187faac851ab83bb88f"
+        },
+        "false:life:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:life:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:life:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:life:56:26:2500": {
+          "pixels": "c4d706630355a6a8870b01d822ebcacc0b612bec7a795c47ea7d742e275afc21",
+          "text": "1c85766369da80e7437148d51836f5da7530b39cfd7b3fcb76ca403ef1c12de4"
+        },
+        "false:life:56:26:5000": {
+          "pixels": "52a92701ddf3d79b93216df681e6ea798ae6fbe6ba0a6bb84822572176f8db35",
+          "text": "2f0c69ab4afeaeee07b6d87cd66bcdeece9d6caa3fce6de5311c8349bdbe6837"
+        },
+        "false:life:56:26:7500": {
+          "pixels": "2a8f029484643ef92f54ef65bdbff1c3dad1ffb14371fb0edcaddec4e7372446",
+          "text": "21732fd1bdfb13e75f434f3e38b4ec8008aa1ad93cbc8e89362c7f1591f24f96"
+        },
+        "false:life:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:life:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "false:lorenz:40:20:0": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:lorenz:40:20:2500": {
+          "pixels": "95fbccfbeb8bfa743eeb312da1fca277ecd5ce6b5f7fbb0512c1abbf06a29dc9",
+          "text": "62385bdea2cc41aa58a08c3fae0ceb03b2390fcee71d2435bbf73ecd34d77591"
+        },
+        "false:lorenz:40:20:5000": {
+          "pixels": "63415cc002eea8394ee67ea23f3277b5070976be22453c3e513e1f18ad810908",
+          "text": "264d5df3f29827bdf3acb21c4fb236333005c9b0e4d8bb9c0caf4679b896243f"
+        },
+        "false:lorenz:40:20:7500": {
+          "pixels": "f29d38e7e074d04dcca0370064985b2168a47068a928fb3b4e14d6e013a30e06",
+          "text": "681253885f3e6f2bc6b3fb0b9fb864edccdb2bd211c277b9e3c05ec6b3a02fcf"
+        },
+        "false:lorenz:40:20:10000": {
+          "pixels": "214ef9e1fffa8d5a8c1aa19e19bb0a7b36ccbed054327f70c3bf8f2703e83e10",
+          "text": "906e360456ca65a492ea01d767609543e468f3ff121f22ba745f83252cbde653"
+        },
+        "false:lorenz:40:20:10125": {
+          "pixels": "90fd777e3ab7caa6fc77bcd4e570c2c0a0d7ab36adcca8128221e2c46ff9d943",
+          "text": "2bcc7725860cf271a48f9546a40dd0e60cbe309cf3e49b8633a8fde12efad312"
+        },
+        "false:lorenz:56:26:0": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:lorenz:56:26:2500": {
+          "pixels": "cb142edd53ef704856bf4682238e821cd62f60e03db9cedde42b89dff9fabbec",
+          "text": "ef4758bdf32329ef559a45422ac4ed62d297f2dd2fb25b2b8fc2a87ed8e1ce9f"
+        },
+        "false:lorenz:56:26:5000": {
+          "pixels": "1f0c0aff2b4590598639fe4775f4335bab556c3cc3e0de5cf26800ac82e739a4",
+          "text": "0e70e8b4ee0818fbef0f270da628d7af91f7eeec7eda58929c99a1b11a0a2a50"
+        },
+        "false:lorenz:56:26:7500": {
+          "pixels": "8e400e6f469d3aa76b99372431ff36913fbe50e1f851197e0963ce711d088ed6",
+          "text": "dd0d0fe39d036119424ce8da9710381dba1a37256153a7daa2aad09743fd3567"
+        },
+        "false:lorenz:56:26:10000": {
+          "pixels": "33b2c387f24af852792c7d7e491f7cb6b68f20e38341ea1e03d2b866a8323727",
+          "text": "2f19b6f5d5b6c8b1d37a01918f3acc39155e329341c1ff7c588c965de28946b1"
+        },
+        "false:lorenz:56:26:10125": {
+          "pixels": "254acfbf67803bcab054a3f8687b7f8840c408c146393492cc1eefe8fc145af4",
+          "text": "7b7184eed91a549105aaadac08d3c1d37f9dc868e1c6ae877a143bff0e7310d3"
+        },
+        "true:horizon:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:horizon:40:20:2500": {
+          "pixels": "7e4cb3a2bf34e1e974cd8b153e5cc90f25ec55c70ebda3daba3280074727e909",
+          "text": "697e14f409d94927c9da1d9005747ec86de73078f8230194574be33157f058e4"
+        },
+        "true:horizon:40:20:5000": {
+          "pixels": "35a45fe9eed54d1bfd39fa07197f3c93d71383128d02e406a06942c9cf2ff69d",
+          "text": "b0136d638c7475a101743679cc78069c8b48a58a6ba01721f4afffba6916acfe"
+        },
+        "true:horizon:40:20:7500": {
+          "pixels": "5297d82b5cc140fdee25ac24ab2fb4a64d98d116ede5efbf9baa6008a758245d",
+          "text": "5dd0ff4b62f3484d4def6eb27bb6b9ff3ebac3e2f26d9ac4f0d5399da59f07f4"
+        },
+        "true:horizon:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:horizon:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:horizon:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:horizon:56:26:2500": {
+          "pixels": "3a79fee372e567d99f889543318090242aa6041d5146526a276a62b9471ee2cd",
+          "text": "916d34c762a094782deaa1e74862567ce1da941c86e5ccf4f44b932c08c5170f"
+        },
+        "true:horizon:56:26:5000": {
+          "pixels": "e580a4c489db1c4b3bd7f0c12bd5ef7a76b963dde84d15a45ce2da4393232b50",
+          "text": "fbd3baecd5d1d876ea92e3e8c15ddf29da1ffc52ab5630cddd31bfa5257e18e5"
+        },
+        "true:horizon:56:26:7500": {
+          "pixels": "332897483873e0dcf522aef046136918fbe93dc66adf8d81941341b12b89841e",
+          "text": "3bf2cd2046ca5a8635b7937cb9b6ab8c03abdf5597bb9c62657d4ba3129c4136"
+        },
+        "true:horizon:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:horizon:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        },
+        "true:interference:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:interference:40:20:2500": {
+          "pixels": "b410975499da24a85be2d029715dd804fdc85ab5ec0e0d6c74387f1d5e696f42",
+          "text": "bc9e3d169bff95e919ae8def74277274f867e2fb416459ecc8089f0a6086f1e2"
+        },
+        "true:interference:40:20:5000": {
+          "pixels": "7c8ebf1e58587d937e58f081265a2d223724aac905bcfbf26a54c6f3e74815a3",
+          "text": "52c582bec6477027110d015bdae05efef79bcc316f2767b08c385eb27c0eb6e2"
+        },
+        "true:interference:40:20:7500": {
+          "pixels": "404fe467e6da246bf8ed07520158e6a74fb9992103c779d68900d2494f2fa196",
+          "text": "b6a0bb07ac76ec192d9fc4d7258f3c54a1c5d7fd6ac4ea20e3b631670b93f9db"
+        },
+        "true:interference:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:interference:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:interference:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:interference:56:26:2500": {
+          "pixels": "91433f3509db34b729a9dfa07bc89bea3833d51218bbc3f2e26d7f4ac8cc7e81",
+          "text": "882da4878620d92e5549369832b260a45bd78693a9a41ca1a3fa94b8d8aa25ce"
+        },
+        "true:interference:56:26:5000": {
+          "pixels": "6b20a713274f602afa9fb30fcf1120494557c6ad9ec22315b294f99149f84285",
+          "text": "e2c3cb30321732c25b8909634c654f67a7c38270476f1299ff99ddb0ef7b837f"
+        },
+        "true:interference:56:26:7500": {
+          "pixels": "eebe552bccb3423bb7af5bc1cce7077ef7164f2325b85f6de1fcaa6862e6ac54",
+          "text": "5290e8f3bddecc10d9d4b23af0e17f6bc6645b760da783a273f0db856a30ed76"
+        },
+        "true:interference:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:interference:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        },
+        "true:life:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:life:40:20:2500": {
+          "pixels": "942b84b6941a58a98fe110515dbf104b4dc86139c24319fc5e92c95378f40930",
+          "text": "a4a20e118f02bdd87e1003913bc836ed7c9721d961eca4fdc04de2d1f0eabd9a"
+        },
+        "true:life:40:20:5000": {
+          "pixels": "409fdd8dadd95e13c19bf12d766cc31b6f1221ba3cfd417ad6d7846a152382c5",
+          "text": "1365834f6ac7034903da9015cfa0b694f29823dcb039b36aee246dad5575d2ae"
+        },
+        "true:life:40:20:7500": {
+          "pixels": "632989a95b2d9a9e2028185456967e1ab9170f4581220561cb0f4e93d02853cd",
+          "text": "5aa8add7204d6e7e48b85ed3612aa71f9f215a438bc4a60a73b71cd2e03ca910"
+        },
+        "true:life:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:life:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:life:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:life:56:26:2500": {
+          "pixels": "5109970a9b72f6fc6de287119f15488c7ba1b3b4825ff31869833f9a1d3125f2",
+          "text": "98657f22ceb38ade6b1eed95f8ce35eea68ba3d4685fabb1350a1d1008ddf664"
+        },
+        "true:life:56:26:5000": {
+          "pixels": "be45cec6ebc2143fe531e249e43979ab4cddf923619951f01aa1ba4e582515c8",
+          "text": "7f8fd96d3a3eb00064f4b9c53840bd7fa6d3650f9109cadff2f1b6202b9da95a"
+        },
+        "true:life:56:26:7500": {
+          "pixels": "dd10c8ba56eab5ea1126292d7ce9ac5e262b030088d9d390a40fa335e1599c80",
+          "text": "a379c34fb889b96bcdf88d8ec33bd426f3c5687aeee73dfbaee0724e3884d9da"
+        },
+        "true:life:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:life:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        },
+        "true:lorenz:40:20:0": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:lorenz:40:20:2500": {
+          "pixels": "9e57876471383c3ba7f1a8d31779af2703f503387aab8a1418451ac093c512fb",
+          "text": "cd66e72437bb023d9f015e5d729e27bf4a54906962eccc0cf6b3355aa7adf826"
+        },
+        "true:lorenz:40:20:5000": {
+          "pixels": "0432877c8bf6ae21acf290452f7166ec4ec346faa1be60a3d79594ec3e7431f6",
+          "text": "5208e849e46de5664ea9e5b444a5f51e8bdbbb430f7b1a03bf19d7f01a4a6797"
+        },
+        "true:lorenz:40:20:7500": {
+          "pixels": "9438231ab668c489d4eff0fa6a9313b8670da97a70c4cd405660b2cf64f9b22a",
+          "text": "bf6dd89222bd4d5c0b2b7e6b4ef3ec53282f115ba9c46cf19ef799ce320a7711"
+        },
+        "true:lorenz:40:20:10000": {
+          "pixels": "8e2aeeea7f4c3176fd2aa39fa31cc2a216640ea8a540159e962d571dfc08a9e0",
+          "text": "36c2ca3e6132f3524d5f044dffbfe6c3dbf4e4b2a4bc65c4f38a47902d7849a1"
+        },
+        "true:lorenz:40:20:10125": {
+          "pixels": "76d4db916c6a7604f382694c43078ee54dbe495bd0b9c0a6c353cf2330223b32",
+          "text": "72166f2f06d1293a534620adc466d132406e62fe71daa1f34e4488630ad3b763"
+        },
+        "true:lorenz:56:26:0": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:lorenz:56:26:2500": {
+          "pixels": "ef0be884aa47b4b12882fce7dc79941dc7ad579a3e5de8345328125467ba8450",
+          "text": "69a6a420c6f97441eb5ab7ec15ece70649c44f1253ced1d0dac6bd05856d1873"
+        },
+        "true:lorenz:56:26:5000": {
+          "pixels": "29699adb7ee73376cc87e1159ea4df2c4aa9212aebc02d83492c1e724290defa",
+          "text": "e9bc68f96d69471acd6c92f051fd0b5b33c349aec3c15762d8611e1dbb098d20"
+        },
+        "true:lorenz:56:26:7500": {
+          "pixels": "d92b7653586fb71a4c4bffdd17c9f2ee9b113d4f6fc601d1cc79ec4668f7c0c6",
+          "text": "7165f644f46819d8a5f4f78b72e3d47c6a56c97448f105bd6f100ac8ca21dfc9"
+        },
+        "true:lorenz:56:26:10000": {
+          "pixels": "9a206046afc8b784eb8e3872da5205d9c33d871110606185bc6d5055065f9a28",
+          "text": "092f01e2f3a0497475e26bc13adc14fb59c4e700c4445ce0e52ebc380f379c2e"
+        },
+        "true:lorenz:56:26:10125": {
+          "pixels": "d353207813966821ccfc99d8e0e70d92123c7ece884deab9687fd09f1bcf074e",
+          "text": "2803b2587c6050f20f2729fd97629093d2c4229af3d267f681f150543f351d97"
+        }
+      },
+      "source_files": {
+        "intro.ts": "700aea61a2385d3ee16f719d85375c29191c6d6b77bed47323fe5a5abb94193d",
+        "scenes.ts": "4db43b04bcd7279351d5629f5afeb2360dd53e80afbbdbd485bdd33e6a3a4a36",
+        "renderer.ts": "476677ae41d856d3cb43f0bf282184247621cd3f703aa0d23c18022fd23a5a97"
+      }
+    }
+  }
+}

@@ -125,6 +125,46 @@ the selection before publication so acknowledging an older item cannot delete a
 newer one. Its regression and cross-platform CI passed. This repair changes no
 artwork code and is outside the direct-launch footprint workload.
 
+### Native startup and draft editor
+
+The [native startup record](results/2026-12-21-native-startup.json) draws the
+approved header, paper input, footer, provider marks and five small editor
+notices in Rust. It defers Node until a conversation, settings or another
+unported surface needs it, then retains that process for the session. A fresh
+eligible session can reclaim it. Unsupported input uses the existing renderer;
+no log or edit is discarded to obtain the reduction.
+
+On one virtual Apple M1 runner, three alternating launches per version measured
+quiet process-tree RSS medians of **86.1 → 21.5 MiB** after ordinary draft editing
+(about 75% lower), with **two processes → one**. The three baseline RSS samples
+were 86.44, 84.13 and 86.11 MiB; candidate samples were 20.78, 21.48 and 21.56 MiB.
+PTY input-echo medians were **58.8 → 14.7 ms**. First-200-output-byte medians were
+189.3 → 67.4 ms; that is not earliest readiness to type or physical presentation.
+The binary grew by 99,152 bytes to 20,783,328 bytes. These small shared-runner
+samples are not universal predictions; short CPU observations do not establish
+a reliable CPU or battery improvement. RSS sums shared pages and is not PSS.
+
+All 62 startup/editor frame references and 160 artwork RGB references matched
+exactly on macOS, Linux and Windows. The source passed 393/391/379 Rust tests,
+107 TypeScript tests and all 39 complete release terminal checks. Those checks
+include morph settlement, orange rotation, hover/replay, draft editing, chat
+handoff, copy, scrolling, settings and resize.
+
+The record also retains the initial prototype, which measured only
+84.94 → 83.59 MiB after clearing input: its visible editor notice caused Node to
+start. Porting the same notice and transcript metadata fixed that boundary.
+This was a valid result, not a rejected measurement.
+
+**The whole-session 10 MiB additional UI ceiling is still not established.**
+Chat and settings still use Node. A separate acceptance-fixture snapshot after
+the first response measured 100.30 MiB including its shell wrapper; its settled
+empty snapshot was 28.00 MiB. Those snapshots are not the quiet serial workload
+and must not be substituted into the before/after comparison. No models, app
+release or installed-binary replacement were involved. The related
+[Ghostty research notes](../docs/rendering-performance.md) explain the applicable
+render-state and copy-avoidance ideas without attributing Ghostty's performance
+figures to this TUI.
+
 For the independent checkpoint I/O microbenchmark on Unix:
 
 ```sh
