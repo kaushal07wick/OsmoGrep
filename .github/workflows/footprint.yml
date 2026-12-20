@@ -57,6 +57,7 @@ jobs:
           key: native-footprint
       - name: Build both complete release binaries
         run: |
+          cargo clean --release --package osmogrep --manifest-path baseline/Cargo.toml
           cargo build --locked --release --manifest-path baseline/Cargo.toml
           cp "$CARGO_TARGET_DIR/release/osmogrep" "$RUNNER_TEMP/osmogrep-baseline"
           # The checkouts can predate shared dependency metadata; force the app to rebuild.

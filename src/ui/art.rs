@@ -235,10 +235,9 @@ impl Artwork {
         *self = Self::default();
     }
 
-    fn prepare(&mut self, scene: Scene) {
+    fn prepare(&mut self, scene: Scene, morphing: bool) {
         if self.mesh.is_empty() {
             self.mesh = Vec::with_capacity(384 * 144);
-            self.noise = Vec::with_capacity(384 * 144);
             for u in 0..384 {
                 let a = u as f64 / 384.0 * TAU;
                 let (ca, sa) = (a.cos(), a.sin());
@@ -261,11 +260,18 @@ impl Artwork {
                         f32::from(u8::from(pixel(ca * r, sa * r) == b'a')),
                         1.0,
                     ]);
-                    let i = self.noise.len() as f64;
-                    self.noise
-                        .push(fract((i * 127.1 + 311.7).sin() * 43758.5453) as f32);
                 }
             }
+        }
+        if !morphing {
+            self.noise = Vec::new();
+            self.geometry = Geometry::None;
+            return;
+        }
+        if self.noise.is_empty() {
+            self.noise = (0..self.mesh.len())
+                .map(|i| fract((i as f64 * 127.1 + 311.7).sin() * 43758.5453) as f32)
+                .collect();
         }
         if self.scene != scene || matches!(self.geometry, Geometry::None) {
             self.geometry = Geometry::None;
@@ -372,7 +378,6 @@ impl Artwork {
     }
 
     fn intro(&mut self, request: &Request) {
-        self.prepare(request.scene);
         let (width, height) = (
             usize::from(request.width) * 12,
             usize::from(request.height) * 24,
@@ -393,6 +398,13 @@ impl Artwork {
         let t = (request.elapsed as f64 / 10_000.0).clamp(0.0, 1.0);
         let morph = smooth(0.12, 0.38, t) * (1.0 - smooth(0.64, 0.94, t));
         if request.elapsed < 10_000 || !self.settled {
+            self.prepare(request.scene, morph > 0.0);
+            if self.depth.len() != size {
+                self.depth = vec![f32::NEG_INFINITY; size];
+            }
+            if self.orange.len() != size {
+                self.orange = vec![0; size];
+            }
             self.depth.fill(f32::NEG_INFINITY);
             self.shade.fill(0.0);
             self.orange.fill(0);
@@ -456,6 +468,13 @@ impl Artwork {
                 }
             }
             self.settled = request.elapsed >= 10_000;
+            if self.settled {
+                self.mesh = Vec::new();
+                self.noise = Vec::new();
+                self.depth = Vec::new();
+                self.orange = Vec::new();
+                self.geometry = Geometry::None;
+            }
         }
         self.rgb.fill(if request.light { 250 } else { 0 });
         let gain = 0.66
@@ -503,7 +522,7 @@ impl Artwork {
     }
 
     fn orb(&mut self, request: &Request) {
-        if !self.mesh.is_empty() {
+        if self.size != (0, 0) {
             self.clear();
         }
         self.rgb.resize(36 * 36 * 3, 0);
@@ -644,7 +663,7 @@ mod tests {
                 .unwrap();
         assert_eq!(cases.len(), 160);
         let mut art = Artwork::default();
-        for case in cases {
+        for case in &cases {
             match case.request.kind {
                 Kind::Intro => art.intro(&case.request),
                 Kind::Orb => art.orb(&case.request),
@@ -660,7 +679,31 @@ mod tests {
                 "Native artwork buffers exceeded their budget: {}",
                 retained(&art)
             );
+            if case.request.kind == Kind::Intro && case.request.elapsed >= 10_000 {
+                assert!(
+                    retained(&art) < 4 * 1024 * 1024,
+                    "Settled artwork retained discarded scene geometry"
+                );
+            }
+            if case.request.kind == Kind::Orb {
+                assert!(
+                    retained(&art) < 64 * 1024,
+                    "Small orb retained intro buffers"
+                );
+            }
         }
+        let replay = cases
+            .iter()
+            .find(|case| {
+                case.request.kind == Kind::Intro
+                    && case.request.scene == Scene::Lorenz
+                    && case.request.width == 56
+                    && case.request.light
+                    && case.request.elapsed == 5000
+            })
+            .unwrap();
+        art.intro(&replay.request);
+        assert_eq!(hex::encode(Sha256::digest(&art.rgb)), replay.rgb_sha256);
         art.clear();
         assert_eq!(retained(&art), 0);
     }
