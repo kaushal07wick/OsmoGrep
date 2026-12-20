@@ -20,15 +20,34 @@ fn native_startup_matches_approved_frames_and_texture_pixels() {
     let mut renderer = Bootstrap::default();
     for case in cases {
         let mut frame = renderer.render(&case.view).unwrap().unwrap();
-        let pictures:Vec<_>=std::mem::take(&mut frame.images).into_iter().map(|image|{
-            let encoded=image.sequence.split("\x1b_G").skip(1).map(|chunk|chunk.split_once(';').unwrap().1.trim_end_matches("\x1b\\")).collect::<String>();
-            let png=STANDARD.decode(encoded).unwrap();
-            let pixels=image::load_from_memory(&png).unwrap();
-            let mut picture=json!({"id":image.id%128,"x":image.x,"y":image.y,"width":pixels.width(),"height":pixels.height(),"placement":image.placement.map(|s|s.replace(&format!("i={}",image.id),&format!("i={}",image.id%128)))});
-            if image.id%128==126{picture["rgb_sha256"]=json!(hex::encode(Sha256::digest(pixels.to_rgb8().as_raw())));}
-            else{picture["png_sha256"]=json!(hex::encode(Sha256::digest(&png)));}
-            picture
-        }).collect();
+        let pictures: Vec<_> = std::mem::take(&mut frame.images)
+            .into_iter()
+            .map(|image| {
+                let encoded = image
+                    .sequence
+                    .split("\x1b_G")
+                    .skip(1)
+                    .map(|chunk| chunk.split_once(';').unwrap().1.trim_end_matches("\x1b\\"))
+                    .collect::<String>();
+                let png = STANDARD.decode(encoded).unwrap();
+                let pixels = image::load_from_memory(&png).unwrap();
+                let id = image.id % 128;
+                let placement = image
+                    .placement
+                    .map(|s| s.replace(&format!("i={}", image.id), &format!("i={id}")));
+                let mut picture = json!({
+                    "id": id, "x": image.x, "y": image.y,
+                    "width": pixels.width(), "height": pixels.height(), "placement": placement
+                });
+                if id == 126 {
+                    picture["rgb_sha256"] =
+                        json!(hex::encode(Sha256::digest(pixels.to_rgb8().as_raw())));
+                } else {
+                    picture["png_sha256"] = json!(hex::encode(Sha256::digest(&png)));
+                }
+                picture
+            })
+            .collect();
         assert_eq!(pictures, case.pictures, "{} images", case.name);
         for art in &mut frame.native_art {
             art.id %= 128;

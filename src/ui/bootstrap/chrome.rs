@@ -50,16 +50,17 @@ pub(super) fn clip(s: &str, n: usize, ellipsis: &str) -> String {
     }
     let limit = n.saturating_sub(width(ellipsis));
     let mut result = String::new();
+    let mut pending = String::new();
     let mut cells = 0;
     let mut chars = s.chars();
     while let Some(c) = chars.next() {
         if c == '\x1b' {
-            result.push(c);
+            pending.push(c);
             if let Some(next) = chars.next() {
-                result.push(next);
+                pending.push(next);
                 if next == '[' {
                     for c in chars.by_ref() {
-                        result.push(c);
+                        pending.push(c);
                         if ('@'..='~').contains(&c) {
                             break;
                         }
@@ -71,11 +72,17 @@ pub(super) fn clip(s: &str, n: usize, ellipsis: &str) -> String {
             if cells + w > limit {
                 break;
             }
+            result.push_str(&pending);
+            pending.clear();
             result.push(c);
             cells += w;
         }
     }
-    result.push_str(ellipsis);
+    result.push_str(RESET);
+    if !ellipsis.is_empty() {
+        result.push_str(ellipsis);
+        result.push_str(RESET);
+    }
     result
 }
 
