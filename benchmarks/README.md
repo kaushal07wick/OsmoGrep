@@ -37,6 +37,32 @@ excludes the physical display. RSS includes the Rust/Node process tree and
 double-counts shared pages; the short idle CPU sample is descriptive, not an
 energy benchmark. Repeat whole runs before comparing builds.
 
+### Release footprint comparisons
+
+The `Native footprint (no models)` workflow builds a pinned baseline and the
+candidate on the same macOS runner, checks renderer compatibility and terminal
+behavior, then alternates three full-UI measurements per build. Builds and
+functional checks finish before timing starts. It runs on `perf/**` branches or
+manually with an explicit baseline revision. No models or device images are used.
+
+The uploaded `comparison.json` retains every report, both source revisions,
+binary hashes, hardware and Node version. It summarizes executable bytes,
+first-output time, Rust/Node process-tree RSS and input echo. Executable size
+excludes the installed Node runtime; this is not a standalone-package-size
+measurement. First output is not readiness to type, summed RSS is not unique
+physical memory, and three launches on shared CI hardware cannot establish a
+stable ranking against another harness. Never compare these numbers directly
+with another machine's published measurements.
+
+The [December 20 comparison](results/2026-12-20-native-footprint.json) measured
+29,449,920 executable bytes before and 20,634,320 after thin LTO, one codegen
+unit, stripped symbols and a single Node startup process: **29.9% smaller**.
+All 37 Mac release UI checks passed, alongside the standard Mac/Linux/Windows
+CI tests. First-output medians were 208.8 and 196.5 ms, but the three-launch
+ranges overlap. RSS medians were 112.6 and 111.6 MiB for the full process tree.
+Neither a stable latency improvement nor a meaningful memory reduction is
+established. Node remains a runtime dependency; the installed app is unchanged.
+
 For the independent checkpoint I/O microbenchmark on Unix:
 
 ```sh
@@ -175,6 +201,14 @@ at pinned historical revisions. The [task manifest](repositories.json) covers
 two Click bugs (environment-variable help and parameters named `help`) and
 Humanize's far-future duration overflow. These are selected public bugs, not a
 held-out dataset or a Terminal-Bench/SWE-bench score.
+
+The [December 20 local Qwen 4B record](results/2026-12-20-repositories-macos.json)
+contains all six completed trials: **OsmoGrep 0/3, Pikachu 0/3** under the same
+180-second/20-request limits. There were three timeouts; OsmoGrep's Humanize
+attempt hit its output-token limit without executing partial tool calls. All
+original files were preserved and negative/reference controls passed. This
+establishes no coding-quality winner. The coding baseline uses the last
+verified read-paging binary, separately from the UI/linking comparison above.
 
 ```sh
 python3 -m venv /tmp/osmogrep-repository-tests

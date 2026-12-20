@@ -1,0 +1,96 @@
+name: Native footprint (no models)
+
+on:
+  push:
+    branches: ['perf/**']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Baseline Git revision to compare on the same runner'
+        default: 'fd66a272a20f412eba7fa9fbec45f4be83d55734'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_TERM_COLOR: always
+
+jobs:
+  compare:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline || 'fd66a272a20f412eba7fa9fbec45f4be83d55734' }}
+          path: baseline
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            baseline -> target
+            candidate -> target
+          key: native-footprint
+      - name: Build both complete release binaries
+        run: |
+          cargo build --locked --release --manifest-path baseline/Cargo.toml
+          cp baseline/target/release/osmogrep "$RUNNER_TEMP/osmogrep-baseline"
+          cargo build --locked --release --manifest-path candidate/Cargo.toml
+          cp candidate/target/release/osmogrep "$RUNNER_TEMP/osmogrep-candidate"
+      - name: Check renderer compatibility and fallback contracts
+        run: |
+          cargo test --locked --manifest-path candidate/Cargo.toml ui::typescript::tests::
+          python3 candidate/terminal-ui/scripts/mac-acceptance.py --binary "$RUNNER_TEMP/osmogrep-candidate" --output "$RUNNER_TEMP/footprint-checks"
+      - name: Measure serially with builds and checks finished
+        run: |
+          mkdir -p "$RUNNER_TEMP/footprint"
+          for trial in 1-baseline 2-candidate 3-candidate 4-baseline 5-baseline 6-candidate; do
+            variant="${trial#*-}"
+            python3 candidate/benchmarks/native.py --binary "$RUNNER_TEMP/osmogrep-$variant" --output "$RUNNER_TEMP/footprint/$trial" --metrics-only
+          done
+      - name: Summarize all measurements
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os, platform, statistics, subprocess
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'footprint'
+          root.mkdir(exist_ok=True)
+          reports = []
+          for path in sorted(root.glob('*/report.json')):
+              reports.append({'trial': path.parent.name, **json.loads(path.read_text())})
+          summary = {'scope': 'Same-runner full UI release comparison; first output is not readiness to type; no coding-quality or cost score',
+                     'baseline': subprocess.check_output(['git', '-C', 'baseline', 'rev-parse', 'HEAD'], text=True).strip(),
+                     'candidate': subprocess.check_output(['git', '-C', 'candidate', 'rev-parse', 'HEAD'], text=True).strip(),
+                     'hardware': subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip(),
+                     'node': subprocess.check_output(['node', '--version'], text=True).strip(),
+                     'paid_model_calls': 0, 'trials': reports, 'summary': {}}
+          for variant in ['baseline', 'candidate']:
+              rows = [r['metrics'] for r in reports if r['trial'].endswith(variant) and 'metrics' in r and r['metrics'].get('status') != 'error']
+              if len(rows) == 3:
+                  summary['summary'][variant] = {
+                      'binary_bytes': rows[0]['binary_bytes'],
+                      'first_200_bytes_ms_median': statistics.median(r['first_200_bytes_ms'] for r in rows),
+                      'idle_tree_rss_mib_median': statistics.median(r['idle_tree_rss_mib']['p50'] for r in rows),
+                      'input_echo_ms_median': statistics.median(v for r in rows for v in r['idle_input_echo_ms']['values']),
+                      'processes': [r['idle_processes'] for r in rows]}
+          (root / 'comparison.json').write_text(json.dumps(summary, indent=2) + '\n')
+          print(json.dumps({k:v for k,v in summary.items() if k != 'trials'}, indent=2))
+          assert len(reports) == 6 and len(summary['summary']) == 2, 'Incomplete comparison; inspect retained artifacts'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-footprint-evidence
+          path: |
+            ${{ runner.temp }}/footprint
+            ${{ runner.temp }}/footprint-checks
+          if-no-files-found: warn

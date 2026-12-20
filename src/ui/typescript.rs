@@ -25,7 +25,27 @@ use crate::{
 };
 
 const BUNDLE: &str = include_str!("../../terminal-ui/bundle/renderer.mjs");
+const BOOTSTRAP: &str = r#"
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 19)) {
+    console.log(JSON.stringify({error: 'TypeScript UI requires Node.js 22.19+'}));
+    process.exitCode = 1;
+} else {
+    await import((await import('node:url')).pathToFileURL(process.argv[1]).href);
+}
+"#;
 const FRAME_TIMEOUT: Duration = Duration::from_millis(1500);
+
+fn renderer_response(line: String) -> Result<String, String> {
+    if !line.starts_with("{\"error\":") {
+        return Ok(line);
+    }
+    Err(serde_json::from_str::<Value>(&line)
+        .ok()
+        .and_then(|value| value["error"].as_str().map(str::to_owned))
+        .unwrap_or_else(|| "Invalid TypeScript UI error".into()))
+}
+
 fn poll_frame(
     frames: &Receiver<Result<String, String>>,
     sent: Instant,
@@ -231,17 +251,6 @@ pub struct TypeScriptUi {
 
 impl TypeScriptUi {
     pub fn start() -> Result<Self, String> {
-        let node = Command::new("node")
-            .arg("--version")
-            .output()
-            .map_err(|_| "Node.js 22.19+ unavailable")?;
-        let version = String::from_utf8_lossy(&node.stdout);
-        let mut parts = version.trim().trim_start_matches('v').split('.');
-        let major: u32 = parts.next().unwrap_or("").parse().unwrap_or(0);
-        let minor: u32 = parts.next().unwrap_or("").parse().unwrap_or(0);
-        if !node.status.success() || major < 22 || major == 22 && minor < 19 {
-            return Err("TypeScript UI requires Node.js 22.19+".into());
-        }
         let directory = std::env::temp_dir().join(format!("osmogrep-ui-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&directory).map_err(|e| e.to_string())?;
         #[cfg(unix)]
@@ -263,6 +272,7 @@ impl TypeScriptUi {
         fs::write(&script, BUNDLE).map_err(|e| e.to_string())?;
         let mut command = Command::new("node");
         command
+            .args(["--input-type=module", "--eval", BOOTSTRAP])
             .arg(script)
             .env_clear()
             .stdin(Stdio::piped())
@@ -315,7 +325,9 @@ impl TypeScriptUi {
                 match result {
                     Ok(0) => break,
                     Ok(_) if line.ends_with('\n') => {
-                        if tx.send(Ok(line)).is_err() {
+                        let response = renderer_response(line);
+                        let failed = response.is_err();
+                        if tx.send(response).is_err() || failed {
                             break;
                         }
                     }
@@ -1074,6 +1086,58 @@ mod tests {
         assert!(super::poll_frame(&rx, now - super::FRAME_TIMEOUT).is_err());
     }
     use super::*;
+
+    #[test]
+    fn renderer_errors_reach_the_native_fallback_without_reparsing_normal_frames() {
+        let frame = "{\"id\":1,\"rows\":[]}".to_string();
+        assert_eq!(renderer_response(frame.clone()), Ok(frame));
+        assert_eq!(
+            renderer_response("{\"error\":\"TypeScript UI requires Node.js 22.19+\"}\n".into()),
+            Err("TypeScript UI requires Node.js 22.19+".into())
+        );
+        assert!(renderer_response("{\"error\":null}".into()).is_err());
+    }
+
+    #[test]
+    fn one_node_process_checks_compatibility_before_importing_the_renderer() {
+        if Command::new("node").arg("--version").output().is_err() {
+            assert!(
+                std::env::var_os("CI").is_none(),
+                "Node.js is required in CI"
+            );
+            return;
+        }
+        let directory =
+            std::env::temp_dir().join(format!("osmogrep-bootstrap-{}", uuid::Uuid::new_v4()));
+        fs::create_dir(&directory).unwrap();
+        let script = directory.join("renderer with spaces.mjs");
+        fs::write(&script, "console.log('RENDERER_IMPORTED');").unwrap();
+        for (version, supported) in [
+            ("20.19.0", false),
+            ("22.18.0", false),
+            ("22.19.0", true),
+            ("24.0.0", true),
+        ] {
+            let bootstrap = format!(
+                "Object.defineProperty(process.versions, 'node', {{value: '{version}'}});\n{BOOTSTRAP}"
+            );
+            let output = Command::new("node")
+                .args(["--input-type=module", "--eval", &bootstrap])
+                .arg(&script)
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8(output.stdout).unwrap();
+            assert_eq!(output.status.success(), supported, "{version}");
+            assert_eq!(stdout.contains("RENDERER_IMPORTED"), supported, "{version}");
+            if !supported {
+                assert_eq!(
+                    renderer_response(stdout),
+                    Err("TypeScript UI requires Node.js 22.19+".into())
+                );
+            }
+        }
+        fs::remove_dir_all(directory).unwrap();
+    }
     use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 
     #[test]
