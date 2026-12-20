@@ -54,6 +54,15 @@ physical memory, and three launches on shared CI hardware cannot establish a
 stable ranking against another harness. Never compare these numbers directly
 with another machine's published measurements.
 
+`terminal-ui/scripts/renderer-profile.mjs SOURCE_ROOT NEW_OUTPUT_DIR` bundles
+the renderer before measuring it, avoiding the memory overhead of Node's
+TypeScript loader. It accelerates a fixed intro/orbit/conversation sequence and
+uses forced GC between phases to diagnose retained resources. This is separate
+from normal full-app RSS. The same driver compares 96 decompressed PNG frames
+and 96 text fallbacks across scenes, themes, sizes and timestamps in CI; optimized
+rendering must preserve their pixels exactly. Run builds and these diagnostic
+profiles before the normal, serial full-app timing samples.
+
 The [December 20 comparison](results/2026-12-20-native-footprint.json) measured
 29,449,920 executable bytes before and 20,634,320 after thin LTO, one codegen
 unit, stripped symbols and a single Node startup process: **29.9% smaller**.
@@ -62,6 +71,26 @@ CI tests. First-output medians were 208.8 and 196.5 ms, but the three-launch
 ranges overlap. RSS medians were 112.6 and 111.6 MiB for the full process tree.
 Neither a stable latency improvement nor a meaningful memory reduction is
 established. Node remains a runtime dependency; the installed app is unchanged.
+
+The [renderer memory follow-up](results/2026-12-20-renderer-memory.json) reuses
+animation scratch buffers, avoids per-dot temporary arrays and releases intro
+caches when conversation starts. All 105 UI tests, 192 pixel/text comparisons
+and 37 complete release UI checks passed. In the corrected three-launch
+comparison, full Rust/Node RSS medians were **106.4 → 98.8 MiB (7.2% lower)**;
+first-output medians were 223.8 → 205.5 ms. These are small shared-runner samples,
+not a stable performance ranking. Executable size stayed at 20,634,320 bytes.
+The initial full-app attempt accidentally reused one executable for both labels;
+its rejected measurements remain in the record. The workflow now invalidates
+the app artifact between builds and rejects identical hashes for changed UI code.
+
+The Unix npm launcher now replaces itself with Rust instead of remaining as a
+Node parent. A separate local cached-launch shell-fixture probe removed a
+45.1 MiB parent; this is not a full-agent result or an installation peak.
+Windows retains its existing launcher. **The requested 10 MiB additional
+presentation budget is not met:** the Node renderer remains. Neither PSS nor
+unique physical memory was measured. Removing that runtime requires native
+presentation parity; switching to the visually different fallback would not
+validate the same product. No installed app or package release was changed.
 
 For the independent checkpoint I/O microbenchmark on Unix:
 

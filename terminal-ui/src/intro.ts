@@ -1,7 +1,7 @@
 import {rgbPng} from './png.ts';
 import { siteLogo } from './site-art.ts';
 import { introDuration } from './brand.ts';
-import {scenePoints,type Scene} from './scenes.ts';
+import {scenePoints,clearSceneCache,type Scene} from './scenes.ts';
 
 const tau = Math.PI * 2;
 const smooth = (a: number, b: number, t: number) => { const x = Math.max(0, Math.min(1, (t-a)/(b-a))); return x*x*x*(x*(x*6-15)+10); };
@@ -9,6 +9,8 @@ const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 const dots = [[1,8],[2,16],[4,32],[64,128]];
 const pixel = (x: number, y: number) => siteLogo[Math.floor((y+1)*5)]?.[Math.floor((x/1.1+1)*5.5)] ?? '.';
 const meshes: (Float32Array | undefined)[] = [];
+const scratch=new Map<number,{depth:Float32Array;shade:Float32Array;orange:Uint8Array}>();
+let scanlines=Buffer.alloc(0);
 
 // The point ordering remains stable throughout both morph directions.
 function mesh(detail:1|3):Float32Array {
@@ -26,7 +28,10 @@ function mesh(detail:1|3):Float32Array {
 
 function raster(elapsed:number,columns:number,rows:number,detail:1|6,scene:Scene,bright:boolean){
   const width=columns*2*detail,height=rows*4*detail,length=width*height;
-  const depth=new Float32Array(length).fill(-Infinity),shade=new Float32Array(length),orange=new Uint8Array(length);
+  let buffers=scratch.get(detail);
+  if(!buffers||buffers.depth.length!==length){buffers={depth:new Float32Array(length),shade:new Float32Array(length),orange:new Uint8Array(length)};scratch.set(detail,buffers);}
+  const {depth,shade,orange}=buffers;
+  depth.fill(-Infinity);shade.fill(0);orange.fill(0);
   const t=Math.max(0,Math.min(1,elapsed/introDuration));
   const morph=smooth(.12,.38,t)*(1-smooth(.64,.94,t));
   const turns=smooth(.07,.38,t)+smooth(.64,.95,t),yaw=turns===2?0:tau*turns;
@@ -57,6 +62,8 @@ function pixels(elapsed:number,columns:number,rows:number,detail:1|6,scene:Scene
   if(elapsed<introDuration)return raster(elapsed,columns,rows,detail,scene,bright);
   let cached=settled.get(detail);
   if(!cached||cached.columns!==columns||cached.rows!==rows){cached={columns,rows,value:raster(introDuration,columns,rows,detail,scene,false)};settled.set(detail,cached);}
+  // A settled pose owns its buffers; a later replay must not overwrite it.
+  scratch.delete(detail);
   return cached.value;
 }
 function warmth(x:number,y:number,frame:ReturnType<typeof raster>,elapsed:number){
@@ -66,9 +73,14 @@ function warmth(x:number,y:number,frame:ReturnType<typeof raster>,elapsed:number
   const delta=Math.abs(Math.atan2(Math.sin(angle-phase),Math.cos(angle-phase)));
   return Math.pow(Math.max(0,1-delta/.32),.4);
 }
+const darkInk={neutral:[205,198,185],orange:[255,110,24]};
+const lightInk={neutral:[65,63,59],orange:[190,65,10]};
 function ink(warm:number,light:boolean,gain:number){
-  const neutral=light?[65,63,59]:[205,198,185],orange=light?[190,65,10]:[255,110,24],level=Math.min(1,gain+warm*.24);
-  return neutral.map((value,c)=>{const color=value*(1-warm)+orange[c]!*warm;return Math.round(light?250-(250-color)*level:color*level);});
+  const {neutral,orange}=light?lightInk:darkInk,level=Math.min(1,gain+warm*.24);
+  // Packed RGB avoids allocating an array and callback for every visible dot.
+  let rgb=0;
+  for(let c=0;c<3;c++){const color=neutral[c]!*(1-warm)+orange[c]!*warm;rgb=(rgb<<8)|Math.round(light?250-(250-color)*level:color*level);}
+  return rgb;
 }
 
 /** Eight dithered subpixels per cell on terminals without inline graphics. */
@@ -82,7 +94,7 @@ export function introFrame(elapsed: number, columns: number, rows: number, light
         const px=x*2+dx, py=y*4+dy, at=py*width+px;
         if(shade[at]!>(bayer[(py%4)*4+px%4]!+.5)/16) {mask|=dots[dy]![dx]!;warm+=warmth(px,py,frame,elapsed);total++;}
       }
-      const color=ink(total?warm/total:0,light,gain).join(';');
+      const rgb=ink(total?warm/total:0,light,gain),color=`${rgb>>>16};${rgb>>>8&255};${rgb&255}`;
       if(mask&&color!==last) {line+=`\x1b[38;2;${color}m`;last=color;}
       line+=mask?String.fromCharCode(0x2800+mask):' ';
     }
@@ -94,9 +106,11 @@ export function introFrame(elapsed: number, columns: number, rows: number, light
 let ringKey='',ringFrames=new Map<number,Buffer>();
 export function introPng(elapsed: number, columns: number, rows: number, light = false,scene:Scene='horizon',bright=false): Buffer {
   const frameIndex=Math.floor(Math.max(0,elapsed-introDuration)/125)%96;
-  if(elapsed>=introDuration){const key=`${columns}:${rows}:${light}`;if(ringKey!==key){ringKey=key;ringFrames.clear();}const cached=ringFrames.get(frameIndex);if(cached)return cached;}
+  if(elapsed>=introDuration){const key=`${columns}:${rows}:${light}`;if(ringKey!==key){ringKey=key;ringFrames.clear();}const cached=ringFrames.get(frameIndex);if(cached){scratch.delete(6);return cached;}}
   const frame=pixels(elapsed,columns,rows,6,scene,bright),{width,height,shade,gain}=frame;
-  const raw=Buffer.alloc((width*3+1)*height,light?250:0);
+  const length=(width*3+1)*height;
+  if(scanlines.length!==length)scanlines=Buffer.alloc(length);
+  const raw=scanlines;raw.fill(light?250:0);
   for(let y=0;y<height;y++) {
     raw[y*(width*3+1)]=0;
     for(let x=0;x<width;x++) {
@@ -105,10 +119,15 @@ export function introPng(elapsed: number, columns: number, rows: number, light =
       if(x%2||y%2||shade[at]!<=(bayer[((y/2)%4)*4+(x/2)%4]!+.5)/16) continue;
       const rgb=ink(warmth(x,y,frame,elapsed),light,gain);
       const offset=y*(width*3+1)+1+x*3;
-      for(let c=0;c<3;c++)raw[offset+c]=rgb[c]!;
+      raw[offset]=rgb>>>16;raw[offset+1]=rgb>>>8&255;raw[offset+2]=rgb&255;
     }
   }
   const png=rgbPng(width,height,raw);
   if(elapsed>=introDuration)ringFrames.set(frameIndex,png);
   return png;
+}
+
+export function releaseIntro(){
+  if(!meshes.length)return;
+  meshes.length=0;scratch.clear();settled.clear();ringFrames.clear();ringKey='';scanlines=Buffer.alloc(0);clearSceneCache();
 }

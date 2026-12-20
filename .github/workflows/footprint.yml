@@ -7,7 +7,7 @@ on:
     inputs:
       baseline:
         description: 'Baseline Git revision to compare on the same runner'
-        default: 'fd66a272a20f412eba7fa9fbec45f4be83d55734'
+        default: 'c6c9f1bf986c10bc239ba73bef8cb8ceb7c35703'
         required: true
 
 permissions:
@@ -21,33 +21,58 @@ jobs:
   compare:
     runs-on: macos-15
     timeout-minutes: 50
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - uses: actions/checkout@v4
         with:
           path: candidate
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.baseline || 'fd66a272a20f412eba7fa9fbec45f4be83d55734' }}
+          ref: ${{ inputs.baseline || 'c6c9f1bf986c10bc239ba73bef8cb8ceb7c35703' }}
           path: baseline
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with:
           node-version: '22.19.0'
+      - name: Verify visual parity and diagnose renderer allocations
+        run: |
+          npm ci --ignore-scripts --prefix baseline/terminal-ui
+          npm ci --ignore-scripts --prefix candidate/terminal-ui
+          node candidate/terminal-ui/scripts/renderer-profile.mjs baseline "$RUNNER_TEMP/renderer-baseline"
+          node candidate/terminal-ui/scripts/renderer-profile.mjs candidate "$RUNNER_TEMP/renderer-candidate"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          before = json.loads((root / 'renderer-baseline/report.json').read_text())
+          after = json.loads((root / 'renderer-candidate/report.json').read_text())
+          assert len(before['visuals']) == 96 and before['visuals'] == after['visuals'], 'Animation pixels or text fallback changed'
+          print('96 PNG pixel comparisons and 96 text-fallback comparisons matched.')
+          PY
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
-            baseline -> target
-            candidate -> target
+            candidate -> ../target
           key: native-footprint
       - name: Build both complete release binaries
         run: |
           cargo build --locked --release --manifest-path baseline/Cargo.toml
-          cp baseline/target/release/osmogrep "$RUNNER_TEMP/osmogrep-baseline"
+          cp "$CARGO_TARGET_DIR/release/osmogrep" "$RUNNER_TEMP/osmogrep-baseline"
+          # The checkouts can predate shared dependency metadata; force the app to rebuild.
+          cargo clean --release --package osmogrep --manifest-path candidate/Cargo.toml
           cargo build --locked --release --manifest-path candidate/Cargo.toml
-          cp candidate/target/release/osmogrep "$RUNNER_TEMP/osmogrep-candidate"
-      - name: Check renderer compatibility and fallback contracts
+          cp "$CARGO_TARGET_DIR/release/osmogrep" "$RUNNER_TEMP/osmogrep-candidate"
+          python3 - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+          root = Path(os.environ['RUNNER_TEMP'])
+          if digest(Path('baseline/terminal-ui/bundle/renderer.mjs')) != digest(Path('candidate/terminal-ui/bundle/renderer.mjs')):
+              assert digest(root / 'osmogrep-baseline') != digest(root / 'osmogrep-candidate'), 'Changed embedded UI produced identical binaries; reject reused build'
+          PY
+      - name: Check complete release UI
         run: |
-          cargo test --locked --manifest-path candidate/Cargo.toml ui::typescript::tests::
           python3 candidate/terminal-ui/scripts/mac-acceptance.py --binary "$RUNNER_TEMP/osmogrep-candidate" --output "$RUNNER_TEMP/footprint-checks"
       - name: Measure serially with builds and checks finished
         run: |
@@ -93,4 +118,6 @@ jobs:
           path: |
             ${{ runner.temp }}/footprint
             ${{ runner.temp }}/footprint-checks
+            ${{ runner.temp }}/renderer-baseline
+            ${{ runner.temp }}/renderer-candidate
           if-no-files-found: warn

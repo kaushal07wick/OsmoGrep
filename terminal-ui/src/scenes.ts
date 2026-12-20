@@ -7,6 +7,8 @@ const hash=(i:number)=>fract(Math.sin(i*127.1+311.7)*43758.5453);
 const cache=new Map<number,{out:Float32Array;noise:Float32Array}>();
 let paths:Float32Array[]|undefined,life: number[][][]|undefined;
 
+export function clearSceneCache(){cache.clear();paths=undefined;life=undefined;}
+
 function lorenzPath(delta:number){
   let x=.1+delta,y=0,z=0;const out=new Float32Array(60000*3),dt=.005;
   const f=(a:number,b:number,c:number)=>[10*(b-a),a*(28-c)-b,a*b-8*c/3];
