@@ -77,8 +77,13 @@ fn native_startup_falls_back_without_dropping_user_content() {
     assert!(!eligible(&state));
     assert_eq!(state.ui.input.len(), 33 * 1024);
     let mut renderer = Bootstrap::default();
-    assert!(renderer
-        .render(&json!({"width":80,"height":24,"input":"\u{1b}[2J"}))
-        .unwrap()
-        .is_none());
+    for input in ["\u{1b}[2J", "🇮🇳", "👍🏽", "👩‍💻"] {
+        assert!(
+            renderer
+                .render(&json!({"width":80,"height":24,"input":input}))
+                .unwrap()
+                .is_none(),
+            "complex input must retain the approved grapheme renderer: {input}"
+        );
+    }
 }
