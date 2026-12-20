@@ -21,6 +21,7 @@ const BAYER: [usize; 16] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+#[cfg_attr(test, derive(serde::Serialize))]
 pub(super) enum Scene {
     #[default]
     Horizon,
@@ -31,6 +32,7 @@ pub(super) enum Scene {
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+#[cfg_attr(test, derive(serde::Serialize))]
 pub(super) enum Kind {
     Intro,
     Orb,
@@ -38,6 +40,7 @@ pub(super) enum Kind {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Serialize))]
 pub(super) struct Request {
     pub id: u32,
     pub kind: Kind,
@@ -596,32 +599,48 @@ impl Artwork {
             ),
             Kind::Orb => (36, 36),
         };
-        let mut png = Vec::new();
-        PngEncoder::new_with_quality(
-            &mut png,
-            image::codecs::png::CompressionType::Fast,
-            image::codecs::png::FilterType::NoFilter,
-        )
-        .write_image(&self.rgb, w, h, ColorType::Rgb8)
-        .map_err(|e| e.to_string())?;
-        let encoded = STANDARD.encode(png);
-        let mut sequence = String::with_capacity(encoded.len() + encoded.len() / 4096 * 30 + 100);
-        for (i, chunk) in encoded.as_bytes().chunks(4096).enumerate() {
-            let more = usize::from((i + 1) * 4096 < encoded.len());
-            if i == 0 {
-                sequence.push_str(&format!(
-                    "\x1b_Ga=T,f=100,i={},c={},r={},C=1,q=2,m={more};",
-                    request.id, request.width, request.height
-                ));
-            } else {
-                sequence.push_str(&format!("\x1b_Gm={more};"));
-            }
-            sequence.push_str(std::str::from_utf8(chunk).map_err(|e| e.to_string())?);
-            sequence.push_str("\x1b\\");
-        }
+        let sequence = png_graphic(&self.rgb, w, h, request.id, request.width, request.height)?;
         self.last = Some((key, sequence.clone()));
         Ok(sequence)
     }
+}
+
+pub(super) fn png_graphic(
+    rgb: &[u8],
+    width: u32,
+    height: u32,
+    id: u32,
+    columns: u16,
+    rows: u16,
+) -> Result<String, String> {
+    let mut png = Vec::new();
+    PngEncoder::new_with_quality(
+        &mut png,
+        image::codecs::png::CompressionType::Fast,
+        image::codecs::png::FilterType::NoFilter,
+    )
+    .write_image(rgb, width, height, ColorType::Rgb8)
+    .map_err(|e| e.to_string())?;
+    Ok(kitty_graphic(&png, id, columns, rows))
+}
+
+pub(super) fn kitty_graphic(png: &[u8], id: u32, columns: u16, rows: u16) -> String {
+    let encoded = STANDARD.encode(png);
+    let mut sequence = String::with_capacity(encoded.len() + encoded.len() / 4096 * 30 + 100);
+    for (i, chunk) in encoded.as_bytes().chunks(4096).enumerate() {
+        let more = usize::from((i + 1) * 4096 < encoded.len());
+        if i == 0 {
+            sequence.push_str(&format!(
+                "\x1b_Ga=T,f=100,i={id},c={columns},r={rows},C=1,q=2,m={more};"
+            ));
+        } else {
+            sequence.push_str(&format!("\x1b_Gm={more};"));
+        }
+        // Base64 output is ASCII, including each independently chunked slice.
+        sequence.push_str(std::str::from_utf8(chunk).expect("base64 is ASCII"));
+        sequence.push_str("\x1b\\");
+    }
+    sequence
 }
 
 #[cfg(test)]
