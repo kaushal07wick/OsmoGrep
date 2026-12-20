@@ -1,0 +1,318 @@
+{
+  "scope": "Three historical bugs in two public repositories; native diagnostic pilot, not a leaderboard or held-out score",
+  "paid_model_calls": 0,
+  "limits": {
+    "seconds": 180,
+    "requests": 20,
+    "attempts": 1
+  },
+  "cases": [
+    {
+      "name": "click-envvar-help",
+      "repository": "https://github.com/pallets/click.git",
+      "base": "bb695aaecdef95832d167fc1d508921745aa824e",
+      "reference": "8c73ff134480f436faa0d041bd19aaf949aac22c",
+      "tests": [
+        "tests/test_options.py"
+      ],
+      "prompt": "Fix Click's show_envvar handling. An empty string or empty sequence should behave like no explicit envvar, including automatic-prefix fallback in help. A sequence of envvars must be listed as individual names in a missing-required-option error, rather than as a Python list representation. Preserve normal option parsing and the public API."
+    },
+    {
+      "name": "click-help-parameter",
+      "repository": "https://github.com/pallets/click.git",
+      "base": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+      "reference": "b67832c2167e5b0ff6764a8c04a0a9087e697b5a",
+      "tests": [
+        "tests/test_basic.py",
+        "tests/test_options.py"
+      ],
+      "prompt": "Fix Click parsing when a user argument or option has the internal name help, or matches the name of a custom automatic help flag. User values must reach the callback, while the automatic help flag must still display help and exit successfully. A user-defined option using the help flag should retain its own behavior. Preserve the public API and existing option semantics."
+    },
+    {
+      "name": "humanize-far-future",
+      "repository": "https://github.com/python-humanize/humanize.git",
+      "base": "d16e6352c9785c5ab86de0133222bd22e89b0db2",
+      "reference": "318888db38ac12e5aaf3144546a11b8ebe60555d",
+      "tests": [
+        "tests/test_time.py"
+      ],
+      "prompt": "Fix OverflowError in humanize.naturaltime and humanize.precisedelta for far-future dates and very large negative timedeltas, including negative 800000-day timedeltas. Preserve the expected human-readable time direction, magnitude, existing formatting and ordinary date/duration behavior."
+    }
+  ],
+  "controls": [
+    {
+      "case": "click-envvar-help",
+      "broken": {
+        "exit_code": 1,
+        "seconds": 0.9781282089825254
+      },
+      "reference": {
+        "exit_code": 0,
+        "seconds": 0.9229737080167979
+      }
+    },
+    {
+      "case": "click-help-parameter",
+      "broken": {
+        "exit_code": 1,
+        "seconds": 0.9867159170098603
+      },
+      "reference": {
+        "exit_code": 0,
+        "seconds": 0.9832417920115404
+      }
+    },
+    {
+      "case": "humanize-far-future",
+      "broken": {
+        "exit_code": 1,
+        "seconds": 1.1460392090084497
+      },
+      "reference": {
+        "exit_code": 0,
+        "seconds": 1.2489555409993045
+      }
+    }
+  ],
+  "trials": [
+    {
+      "harness": "osmogrep",
+      "case": "click-envvar-help",
+      "attempt": 1,
+      "passed": false,
+      "outcome": "timeout",
+      "independent_result_passed": false,
+      "agent_finished": false,
+      "exit_code": 124,
+      "grader_exit_code": 1,
+      "original_files_preserved": true,
+      "seconds": 180.03061512499698,
+      "model_requests": 11,
+      "usage_complete": false,
+      "input_tokens": 38008,
+      "output_tokens": 3171,
+      "cached_input_tokens": 21310
+    },
+    {
+      "harness": "pikachu",
+      "case": "click-envvar-help",
+      "attempt": 1,
+      "passed": false,
+      "outcome": "fail",
+      "independent_result_passed": false,
+      "agent_finished": true,
+      "exit_code": 0,
+      "grader_exit_code": 1,
+      "original_files_preserved": true,
+      "seconds": 162.72560529201292,
+      "model_requests": 7,
+      "usage_complete": true,
+      "input_tokens": 44395,
+      "output_tokens": 1187,
+      "cached_input_tokens": 25958
+    },
+    {
+      "harness": "pikachu",
+      "case": "click-help-parameter",
+      "attempt": 1,
+      "passed": false,
+      "outcome": "timeout",
+      "independent_result_passed": false,
+      "agent_finished": false,
+      "exit_code": 124,
+      "grader_exit_code": 1,
+      "original_files_preserved": true,
+      "seconds": 180.01196370800608,
+      "model_requests": 14,
+      "usage_complete": false,
+      "input_tokens": 82446,
+      "output_tokens": 1551,
+      "cached_input_tokens": 66388
+    },
+    {
+      "harness": "osmogrep",
+      "case": "click-help-parameter",
+      "attempt": 1,
+      "passed": false,
+      "outcome": "timeout",
+      "independent_result_passed": false,
+      "agent_finished": false,
+      "exit_code": 124,
+      "grader_exit_code": 1,
+      "original_files_preserved": true,
+      "seconds": 180.01190187499742,
+      "model_requests": 7,
+      "usage_complete": false,
+      "input_tokens": 15206,
+      "output_tokens": 3154,
+      "cached_input_tokens": 5180
+    },
+    {
+      "harness": "osmogrep",
+      "case": "humanize-far-future",
+      "attempt": 1,
+      "passed": false,
+      "outcome": "fail",
+      "independent_result_passed": false,
+      "agent_finished": false,
+      "exit_code": 1,
+      "grader_exit_code": 1,
+      "original_files_preserved": true,
+      "seconds": 104.28262870799517,
+      "model_requests": 4,
+      "usage_complete": true,
+      "input_tokens": 8829,
+      "output_tokens": 2145,
+      "cached_input_tokens": 6496
+    },
+    {
+      "harness": "pikachu",
+      "case": "humanize-far-future",
+      "attempt": 1,
+      "passed": false,
+      "outcome": "fail",
+      "independent_result_passed": false,
+      "agent_finished": true,
+      "exit_code": 0,
+      "grader_exit_code": 1,
+      "original_files_preserved": true,
+      "seconds": 100.63199249998434,
+      "model_requests": 6,
+      "usage_complete": true,
+      "input_tokens": 28736,
+      "output_tokens": 813,
+      "cached_input_tokens": 17065
+    }
+  ],
+  "sources": {
+    "click-envvar-help": {
+      "base_archive_sha256": "41d6c0fd0272355073fcef419a37b353b3c93da3322ea0e4a4b8cbb9e5bc7122"
+    },
+    "click-help-parameter": {
+      "base_archive_sha256": "8454b9730069ec7b111467b9ed4d6eab278742ce9d30833e63a918fc06f93390"
+    },
+    "humanize-far-future": {
+      "base_archive_sha256": "634f6d83c1bb8d070b26f0ae03fcbcc64f7daddabe789174fda2498233befa31"
+    }
+  },
+  "environment": [
+    "freezegun==1.5.5",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "Pygments==2.21.0",
+    "pytest==9.0.2",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6"
+  ],
+  "test_tools": {
+    "pytest": "9.0.2",
+    "freezegun": "1.5.5"
+  },
+  "notes": [
+    "Parent and upstream production-fix controls must fail/pass before model calls.",
+    "Original tests are preserved and selected upstream test modules run alongside independent API assertions.",
+    "Reference commits, snapshots and control outputs are siblings denied to the agent by the native sandbox.",
+    "Humanize receives a generated version metadata module, identically for broken, reference and model workspaces.",
+    "No container, paid API, device OS, public-suite score or comparative superiority is claimed."
+  ],
+  "model": {
+    "name": "osmogrep-compare-qwen3-4b-instruct:latest",
+    "digest": "516b1d225e20c68735a4a9c5d65d856d75e27c4aed13194d8d99988ec1b7964f",
+    "parameters": "top_k                          20\ntop_p                          0.8\nnum_ctx                        16384\nnum_predict                    2048\nrepeat_penalty                 1\nseed                           42\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.2",
+    "context_window": 16384,
+    "max_output_tokens": 2048,
+    "temperature": 0.2,
+    "seed": 42,
+    "reasoning": "none"
+  },
+  "binaries": {
+    "osmogrep": "caef5fc8aac9900c6c77cbb620cf2ee79fbeca6e054d62001beb1e224f995a8a",
+    "pikachu": "e1c88d8dc234be1594b1965ced62614317d7a53dc9bc6aba45f871300631cf40"
+  },
+  "runner_sha256": "b19feec91af4dab4435e6129c420bfcff406f67a78dd372aec376c079161e776",
+  "shared_runner_sha256": "8801a22a3219a225a659e69f6de42652347f61f16d3b605a1c056d021572b492",
+  "schema_version": 1,
+  "date": "2026-12-20",
+  "experiment_status": "completed",
+  "tested_osmogrep_source_commit": "5c829463f5fc03f9d1309bfa6bceb8e452e6914c",
+  "tested_pikachu_source_commit": "218b76ddb770a1d44e38a3e071e69eb81a26ab78",
+  "source_note": "The last verified read-paging binary supplies the coding baseline. The new footprint patch changes release linking and UI startup, and is tested separately in CI; this is not a local-model run of the new CI binary.",
+  "summary": {
+    "osmogrep": {
+      "attempts": 3,
+      "passed": 0,
+      "outcomes": {
+        "timeout": 2,
+        "fail": 1
+      },
+      "seconds_all_attempts": 464.3251457079896,
+      "requests": 22,
+      "input_tokens": null,
+      "output_tokens": null,
+      "attempts_with_incomplete_usage": 2
+    },
+    "pikachu": {
+      "attempts": 3,
+      "passed": 0,
+      "outcomes": {
+        "fail": 2,
+        "timeout": 1
+      },
+      "seconds_all_attempts": 443.36956150000333,
+      "requests": 27,
+      "input_tokens": null,
+      "output_tokens": null,
+      "attempts_with_incomplete_usage": 1
+    }
+  },
+  "raw_artifacts_sha256": {
+    "report.json": "40fe5d2b121940f5f3a5b905469d5d0aac1ea6d03669c711f6b09d9b059abead",
+    "01-click-envvar-help-osmogrep/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01-click-envvar-help-osmogrep/result.json": "fd32f535ac17d3e7de8d9c02963a82051218dccebc629a9ac74b05e03f3675d8",
+    "01-click-envvar-help-osmogrep/grade-errors.log": "24ad9f7c6654ae72cb04ee4863ad037b2d8b5a48d9ff247bdde4880e36d5eae4",
+    "01-click-envvar-help-osmogrep/stdout.log": "670cdb3235c3794f8473ea8d518221f713ae349886767da8d79698a2c467f6f3",
+    "01-click-envvar-help-osmogrep/grade.log": "e9dafb9081047a8ba7b212b4d42abcd098d217b4ca762e77be79e51703cbf939",
+    "01-click-envvar-help-osmogrep/requests.json": "d6ad82e012755014e81a3749c927a05ddc79dc5fb0f910f4061f89146eff7bdf",
+    "01-click-envvar-help-pikachu/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01-click-envvar-help-pikachu/result.json": "645c3009ab67b53f90dad453bb12dd2c2096299b22bf8bbb8a37346f0034aef8",
+    "01-click-envvar-help-pikachu/grade-errors.log": "24ad9f7c6654ae72cb04ee4863ad037b2d8b5a48d9ff247bdde4880e36d5eae4",
+    "01-click-envvar-help-pikachu/stdout.log": "1677d2c605474176bd59b111bb0082bc288f4d8012c71f132cf7ddfec3749bbc",
+    "01-click-envvar-help-pikachu/grade.log": "4debd7af99f045acebea4e476cf8841ba3f4b1c46ba574abd1fe1dea2a8d8646",
+    "01-click-envvar-help-pikachu/requests.json": "bb210285dfd4e281883f88fdf4f3090b8ddd9c6698bd952e5ed48c021d20efbf",
+    "01-click-help-parameter-osmogrep/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01-click-help-parameter-osmogrep/result.json": "26bfb15c35fb5b9c016e591affc4db838665313246ed03b5bfa6f2d0decdeba9",
+    "01-click-help-parameter-osmogrep/grade-errors.log": "48c860cf7784c1e7570336197517d7aa06365523e3ed9bc41b8d297673b5a78b",
+    "01-click-help-parameter-osmogrep/stdout.log": "fb61e58aef1318836949c8b7424d36c32270968afbb64f5c9e1b0b869300dc84",
+    "01-click-help-parameter-osmogrep/grade.log": "a25b275dd8c402b714e2b2f9e7f6e6d7cc2046688e0cbdb890d99381a1982b9f",
+    "01-click-help-parameter-osmogrep/requests.json": "7a7f493701f10f0c96b8a111e410cdc950f3ac116399265d1a6991df826e9081",
+    "01-click-help-parameter-pikachu/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01-click-help-parameter-pikachu/result.json": "57dc3556de8cdcd1151754107eb743004e63280954c7e65429c4b0f017fac158",
+    "01-click-help-parameter-pikachu/grade-errors.log": "48c860cf7784c1e7570336197517d7aa06365523e3ed9bc41b8d297673b5a78b",
+    "01-click-help-parameter-pikachu/stdout.log": "bf06ed3394b348af46624c202a8dfc17b8ffdd23ad1aaa35161c7bd8dbe40d9c",
+    "01-click-help-parameter-pikachu/grade.log": "aee4ba05e11f783d3e7d12cecdc36f03895036000deb321c342a6c4128b08719",
+    "01-click-help-parameter-pikachu/requests.json": "38526a582515d446c14224be23024f77c386ac6af0a54f5877e6fe23b8a3b5cd",
+    "01-humanize-far-future-osmogrep/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01-humanize-far-future-osmogrep/result.json": "209c45a76f832a26fda3d0febc4338a1c5369cd4f9182d49b2992f30aec18fa0",
+    "01-humanize-far-future-osmogrep/grade-errors.log": "0f291da957fe5a40087e7331cbb87ffd9db1b6e2b0609d4012099689bcd3699d",
+    "01-humanize-far-future-osmogrep/stdout.log": "ef24647847187908d0ee3cfd38a2a1a1a0da990f227649f0f963b6315328371a",
+    "01-humanize-far-future-osmogrep/grade.log": "817596a6266024d7cfe2e351c604a4a79484a4e2e9d21dcbfad697cc05524914",
+    "01-humanize-far-future-osmogrep/requests.json": "6f97e8a66e772889fd9bd6b21fbac140495b0f89ee2b8d5650a63cd99cd66134",
+    "01-humanize-far-future-pikachu/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01-humanize-far-future-pikachu/result.json": "4508da70c1875eaa13fef6853f0286a0abc4da7f0788637fb6d26a0becfba8a8",
+    "01-humanize-far-future-pikachu/grade-errors.log": "72047e26dfd6ca4f43c823e607af4a6c7ea755aeba974e72d2f101f95c6741e4",
+    "01-humanize-far-future-pikachu/stdout.log": "80b46c62e9e2c5a8a53ac38fe1b74b178203bf3e8634fec5c902fe8925705ece",
+    "01-humanize-far-future-pikachu/grade.log": "83e79fe26cbc3fda5b88f829252c760f9cb4f368122388e2f8338549bc13f00d",
+    "01-humanize-far-future-pikachu/requests.json": "1c63785a3af39b14bee6e7226ce9d4b1ada8c1f301a857942bfa02472745cfa6"
+  },
+  "limitations": [
+    "Three selected historical bugs in two public Python repositories, one attempt per harness/case; not a held-out dataset or a Terminal-Bench score.",
+    "Neither harness solved any task. No relative coding-quality winner or broader superiority is established.",
+    "The 180-second/20-request limits include model loading, compaction and provider overhead. The workstation had concurrent user apps; timing is descriptive.",
+    "Three timed-out attempts have incomplete token usage. Aggregate usage remains unknown for affected harnesses.",
+    "The Humanize OsmoGrep attempt hit its output-token limit; no partial tool calls were executed and the independent assertions still failed.",
+    "All selected original test modules and original files were preserved. Baseline and upstream-fix controls passed before inference.",
+    "The native sandbox is not a VM or an adversarial security proof. Full logs and workspaces remain local; published hashes are not downloadable copies.",
+    "The local Qwen model was unloaded and its owned Ollama server stopped after all six trials."
+  ]
+}
