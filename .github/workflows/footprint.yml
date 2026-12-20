@@ -59,8 +59,18 @@ jobs:
         run: |
           cargo build --locked --release --manifest-path baseline/Cargo.toml
           cp "$CARGO_TARGET_DIR/release/osmogrep" "$RUNNER_TEMP/osmogrep-baseline"
+          # The checkouts can predate shared dependency metadata; force the app to rebuild.
+          cargo clean --release --package osmogrep --manifest-path candidate/Cargo.toml
           cargo build --locked --release --manifest-path candidate/Cargo.toml
           cp "$CARGO_TARGET_DIR/release/osmogrep" "$RUNNER_TEMP/osmogrep-candidate"
+          python3 - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+          root = Path(os.environ['RUNNER_TEMP'])
+          if digest(Path('baseline/terminal-ui/bundle/renderer.mjs')) != digest(Path('candidate/terminal-ui/bundle/renderer.mjs')):
+              assert digest(root / 'osmogrep-baseline') != digest(root / 'osmogrep-candidate'), 'Changed embedded UI produced identical binaries; reject reused build'
+          PY
       - name: Check complete release UI
         run: |
           python3 candidate/terminal-ui/scripts/mac-acceptance.py --binary "$RUNNER_TEMP/osmogrep-candidate" --output "$RUNNER_TEMP/footprint-checks"
