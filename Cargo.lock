@@ -1536,6 +1536,7 @@ dependencies = [
  "crossbeam-channel",
  "crossterm",
  "dirs",
+ "flate2",
  "glob",
  "hex",
  "image",

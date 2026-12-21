@@ -27,7 +27,7 @@ use crate::{
 #[path = "bootstrap.rs"]
 mod bootstrap;
 
-const BUNDLE: &str = include_str!("../../terminal-ui/bundle/renderer.mjs");
+const BUNDLE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/renderer.deflate"));
 const BOOTSTRAP: &str = r#"
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 19)) {
@@ -263,7 +263,10 @@ impl NodeRenderer {
 
     fn spawn(directory: PathBuf, session: String, tmux_graphics: bool) -> Result<Self, String> {
         let script = directory.join("renderer.mjs");
-        fs::write(&script, BUNDLE).map_err(|e| e.to_string())?;
+        let mut renderer = flate2::read::DeflateDecoder::new(BUNDLE);
+        let mut file = fs::File::create(&script).map_err(|e| e.to_string())?;
+        io::copy(&mut renderer, &mut file).map_err(|e| e.to_string())?;
+        drop(file);
         let mut command = Command::new("node");
         command
             // Short-lived frame objects benefit from a small nursery. Skip the extra JIT tier.
@@ -1220,6 +1223,18 @@ fn view(state: &AgentState, model: &ModelConfig, id: u64, width: u16, height: u1
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn embedded_renderer_matches_the_built_bundle() {
+        let mut decoded = Vec::new();
+        flate2::read::DeflateDecoder::new(BUNDLE)
+            .read_to_end(&mut decoded)
+            .unwrap();
+        assert_eq!(
+            decoded,
+            include_bytes!("../../terminal-ui/bundle/renderer.mjs").as_slice()
+        );
+    }
+
     #[test]
     fn a_pending_frame_never_blocks_keyboard_processing_and_timeouts_still_fail() {
         let (tx, rx) = std::sync::mpsc::channel();
