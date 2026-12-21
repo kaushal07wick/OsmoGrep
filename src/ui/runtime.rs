@@ -291,8 +291,7 @@ fn editable_chat(state: &AgentState) -> bool {
         && ui.pending_update.is_none()
         && ui.transcript_selection.is_none()
         && ui.command_items.is_empty()
-        && ui.attachments.is_empty()
-        && ui.references.is_empty()
+        && !ui.has_draft_attachments()
         && !state.voice.enabled
         && !state.voice.connected
 }

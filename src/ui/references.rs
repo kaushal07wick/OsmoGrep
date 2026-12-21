@@ -176,6 +176,7 @@ mod tests {
         state.repo_root = root.clone();
         attach_file(&mut state, "a.rs", Some((2, 2))).unwrap();
         let label = state.ui.references[0].label.clone();
+        assert!(state.ui.has_draft_attachments());
         assert!(message_for(&state, "hello").unwrap().is_none());
         let data = message_for(&state, &label).unwrap().unwrap().to_string();
         assert!(data.contains("two\\n"));
@@ -183,6 +184,7 @@ mod tests {
         state.ui.input_cursor = 2;
         state.delete_forward();
         assert!(!state.ui.input.contains(&label));
+        assert!(!state.ui.has_draft_attachments());
         std::fs::write(root.join("a.rs"), "changed").unwrap();
         assert!(message_for(&state, &label).is_err());
         assert!(attach_file(&mut state, "../outside", None).is_err());

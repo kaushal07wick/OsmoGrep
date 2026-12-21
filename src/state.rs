@@ -485,6 +485,19 @@ pub struct PlanItem {
 }
 
 impl UiState {
+    fn attachment_labels(&self) -> impl Iterator<Item = &str> {
+        self.attachments
+            .iter()
+            .map(|a| a.label.as_str())
+            .chain(self.references.iter().map(|r| r.label.as_str()))
+    }
+
+    // Queued messages can still own attachments after the draft is cleared.
+    pub fn has_draft_attachments(&self) -> bool {
+        self.attachment_labels()
+            .any(|label| self.input.contains(label))
+    }
+
     pub fn diff_snapshot(&self) -> &[DiffSnapshot] {
         &self.diff_snapshot
     }
@@ -648,13 +661,7 @@ impl AgentState {
     }
 
     fn attachment_edit_range(&self, mut range: std::ops::Range<usize>) -> std::ops::Range<usize> {
-        for label in self
-            .ui
-            .attachments
-            .iter()
-            .map(|a| &a.label)
-            .chain(self.ui.references.iter().map(|a| &a.label))
-        {
+        for label in self.ui.attachment_labels() {
             for (start, label) in self.ui.input.match_indices(label) {
                 let end = start + label.len();
                 if start < range.end && range.start < end {

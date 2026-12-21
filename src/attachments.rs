@@ -309,7 +309,9 @@ mod tests {
             .ui
             .queued_agent_prompts
             .push_back("Explain [Image #2]".into());
+        assert!(state.ui.has_draft_attachments());
         assert!(state.cut_input());
+        assert!(!state.ui.has_draft_attachments());
         assert_eq!(state.ui.input_clipboard, "[Image #2]");
         assert_eq!(state.ui.input, "before  after");
         assert_eq!(
@@ -318,6 +320,7 @@ mod tests {
             "a queued message still owns its image"
         );
         assert!(state.paste_input());
+        assert!(state.ui.has_draft_attachments());
         assert_eq!(state.ui.input, "before [Image #2] after");
         assert!(message_for(&state, &state.ui.input).is_some());
         state.ui.input_cursor = "before [Image #2]".len();
