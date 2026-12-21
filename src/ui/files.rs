@@ -59,6 +59,7 @@ enum Action {
     Select(usize),
     Switch,
     Mode(bool),
+    Navigate(isize),
     External,
     Reveal,
     Copy,
@@ -106,6 +107,10 @@ impl Viewer {
         let changed = hovered != self.arrow_hovered;
         self.arrow_hovered = hovered;
         changed
+    }
+
+    pub(super) fn playing(&self) -> bool {
+        self.document.playing()
     }
 
     pub(super) fn needs_draw(&self) -> bool {
@@ -209,6 +214,9 @@ impl Viewer {
         } else {
             Rect::default()
         };
+        if area.is_empty() {
+            self.document.pause();
+        }
         if self.area != area {
             if self.area.right() != area.right() {
                 self.arrow_hovered = false;
@@ -334,12 +342,22 @@ impl Viewer {
                     self.reload(false);
                 }
             }
-            Action::External | Action::Reveal | Action::Copy if self.active.is_some() => {
+            Action::Navigate(by) if self.document.kind == Kind::Pages => {
+                self.offset = 0;
+                self.document.turn(by);
+            }
+            Action::Navigate(_) | Action::External | Action::Reveal | Action::Copy
+                if self.active.is_some() =>
+            {
                 let path = workspace_path(&self.root, self.target(), false)?;
                 if !path.is_file() || self.modified != stamp(&path) {
                     return Err("File changed · reopen to continue".into());
                 }
-                if matches!(action, Action::Copy) {
+                if let Action::Navigate(by) = action {
+                    if self.document.kind == Kind::Video {
+                        self.document.playback(&path, 5 * by)?;
+                    }
+                } else if matches!(action, Action::Copy) {
                     crate::clipboard::copy_text_to_clipboard(&path.to_string_lossy())
                         .map_err(|e| e.to_string())?;
                     self.notice = Some("Path copied".into());
@@ -364,8 +382,8 @@ impl Viewer {
                 .selected
                 .saturating_add_signed(by)
                 .min(self.entries.len().saturating_sub(1));
-        } else if !self.source && self.document.kind == Kind::Image {
-            return; // Still images always fit the pane.
+        } else if matches!(self.document.kind, Kind::Image | Kind::Video) {
+            return; // Still images and video always fit the pane.
         } else {
             self.offset = self.offset.saturating_add_signed(by);
         }
@@ -465,6 +483,18 @@ impl Viewer {
                     KeyCode::Enter if self.active.is_none() => {
                         self.run(Action::Select(self.selected))
                     }
+                    KeyCode::Char(' ') if self.document.kind == Kind::Video => {
+                        self.run(Action::Navigate(0));
+                    }
+                    KeyCode::Left | KeyCode::Right
+                        if self.document.page().is_some() || self.document.kind == Kind::Video =>
+                    {
+                        self.run(Action::Navigate(if key.code == KeyCode::Left {
+                            -1
+                        } else {
+                            1
+                        }));
+                    }
                     KeyCode::Left => {
                         self.horizontal = self.horizontal.saturating_sub(8);
                         self.dirty = true;
@@ -477,7 +507,9 @@ impl Viewer {
                     KeyCode::Char('x') if self.active.is_some() => self.run(Action::CloseTab),
                     KeyCode::Char('c') if self.active.is_some() => self.run(Action::Copy),
                     KeyCode::Char('f') if self.active.is_some() => self.run(Action::Reveal),
-                    KeyCode::Char('o') if self.document.kind == Kind::Media => {
+                    KeyCode::Char('o')
+                        if matches!(self.document.kind, Kind::Media | Kind::Video) =>
+                    {
                         self.run(Action::External)
                     }
                     KeyCode::Enter if !self.covers_chat() => self.run(Action::Chat),

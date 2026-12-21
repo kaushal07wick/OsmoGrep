@@ -37,7 +37,7 @@ export function sourceLinks(row: string, light: boolean) {
         anchors.push({x, width});
         addFile(m[1]!, x, width);
     }
-    const files = /(?:^|[\s("'\x60])((?:file:\/\/)?[\w.@%+\/-]+\.(?:html?|css|scss|jsx?|tsx?|mjs|json|toml|ya?ml|md|markdown|txt|log|csv|rs|py|go|java|swift|c|cpp|h|sh|sql|png|jpe?g|gif|webp|mp4|mov|m4[va]|wav|mp3|pdf)(?:#L[1-9]\d*)?)(?=$|[\s)"'\x60,;!?\]]|\.(?:\s|$))/gi;
+    const files = /(?:^|[\s("'\x60])((?:file:\/\/)?[\w.@%+\/-]+\.(?:html?|css|scss|jsx?|tsx?|mjs|json|toml|ya?ml|md|markdown|txt|log|csv|rs|py|go|java|swift|c|cpp|h|sh|sql|png|jpe?g|gif|webp|mp4|mov|m4[va]|webm|mkv|avi|wav|mp3|pdf|docx?|pptx?)(?:#L[1-9]\d*)?)(?=$|[\s)"'\x60,;!?\]]|\.(?:\s|$))/gi;
     for (const m of plain.matchAll(files)) {
         const path = m[1]!, x = visibleWidth(plain.slice(0, m.index + m[0].indexOf(path)));
         if (!anchors.some(a => x >= a.x && x < a.x + a.width)) addFile(path, x, visibleWidth(path));

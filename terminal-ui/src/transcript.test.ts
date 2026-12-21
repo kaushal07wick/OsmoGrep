@@ -107,3 +107,15 @@ test('dark chat prose and neutral code text use pure white',()=>{
  const prose=f.rows.find(row=>row.includes('WHITE_PROSE'))!,code=f.rows.find(row=>row.includes('symbol'))!;
  assert.ok(prose.includes('38;2;255;255;255m'));assert.ok(code.includes('38;2;255;255;255m'));
 });
+
+test('folded tools keep the actual row count across edits, resizes and expansion', () => {
+  const logs = Array.from({length: 20}, (_, i) => ({text: '  └ ' + 'words '.repeat(12) + i, level:'Info'}));
+  const view = {...fixture(), width: 130, height: 50, logs};
+  const text = (v: typeof view) => render(v).rows.map(stripTerminalSequences).join('\n');
+  assert.match(text(view), /Show more · 17 more lines/);
+  assert.match(text(view), /Show more · 17 more lines/);
+  assert.doesNotMatch(text({...view, width: 40}), /Show more · 17 more lines/);
+  logs[0]!.text = '  └ changed';
+  assert.match(text(view), /changed/);
+  assert.match(render({...view, expandTools: true}).rows.map(stripTerminalSequences).join('\n'), /words 19/);
+});

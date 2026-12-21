@@ -2,6 +2,28 @@ import {wrapTextWithAnsi,visibleWidth,stripTerminalSequences,sliceByColumn} from
 import {plain,fit} from './chrome.ts';
 export interface FileDiff {file:string;added?:number;removed?:number;preview?:boolean;streaming?:boolean;afterLog?:number|null;lines:{text:string;kind:string;oldLine?:number|null;newLine?:number|null}[]}
 const reset='\x1b[0m';
+// Keep only the visible rows and exact hidden count for the last long tool result.
+type Folded = {lines: string[]; width: number; color: string; rows: string[]; count: number};
+let folded: Folded | undefined;
+export function toolRows(lines: string[], width: number, color: string, expanded: boolean) {
+  const cached = folded;
+  if (!expanded && cached && cached.width === width && cached.color === color &&
+      cached.lines.length === lines.length && lines.every((line, i) => line === cached.lines[i])) {
+    return cached;
+  }
+  const rows: string[] = [];
+  let count = 0, length = 0;
+  for (const line of lines) {
+    const wrapped = wrapTextWithAnsi(color + line + reset, width);
+    count += wrapped.length;
+    length += line.length;
+    if (expanded) rows.push(...wrapped);
+    else if (rows.length < 3) rows.push(...wrapped.slice(0, 3 - rows.length));
+  }
+  if (!expanded && count > 3 && length <= 256 * 1024) folded = {lines, width, color, rows, count};
+  return {rows, count};
+}
+
 export function diffLines(diff:FileDiff,width:number,light:boolean,expanded:boolean):string[]{
   expanded = expanded || !!diff.streaming;
   const dim='\x1b[38;2;126;125;116m',ink=light?'\x1b[38;2;45;45;45m':'\x1b[38;2;205;204;193m';

@@ -17,7 +17,11 @@ export function paperRow(content:string,width:number,row:number,height:number,li
     if(token.startsWith('\x1b[')){result+=token;if(token==='\x1b[7m')inverse=true;if(token==='\x1b[27m')inverse=false;if(token===reset){inverse=false;result+=foreground;last='';}}
     else write(token);
   }
-  write(' '.repeat(Math.max(0,width-x)));
+  if (x < width) {
+    const color = bg();
+    if (color !== last) result += color;
+    result += ' '.repeat(width - x);
+  }
   return result+reset;
 }
 

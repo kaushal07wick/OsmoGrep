@@ -206,3 +206,37 @@ fn scrolling_html_repositions_one_upload_and_releases_it_on_close() {
     assert!(frame(&mut files, false).contains("d=I,"));
     assert!(files.graphic.is_none());
 }
+
+#[test]
+#[ignore = "requires Poppler (pdfinfo and pdftoppm)"]
+fn pdf_navigation_replaces_the_raster_and_preserves_chat() {
+    let (_temp, state, mut files) = setup();
+    let pdf = b"%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 20 40] >> endobj
+4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] >> endobj
+trailer << /Size 5 /Root 1 0 R >>
+%%EOF";
+    fs::write(state.repo_root.join("two.pdf"), pdf).unwrap();
+    files.open(Path::new("two.pdf"), None).unwrap();
+    let ready = |files: &mut Viewer| {
+        let deadline = Instant::now() + Duration::from_secs(8);
+        while files.document.image.is_none() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+            files.poll(&state, Rect::new(0, 0, 140, 40));
+        }
+        files.document.image.as_ref().expect("page raster").width()
+    };
+    assert_eq!(ready(&mut files), 700);
+    assert_eq!(files.document.page(), Some((1, 2)));
+    files.handle(&key(KeyCode::Right), &state);
+    assert_eq!(ready(&mut files), 1200); // The image decoder bounds landscape width.
+    files.handle(&key(KeyCode::Right), &state);
+    assert_eq!(files.document.page(), Some((2, 2)));
+    files.handle(&key(KeyCode::Left), &state);
+    files.handle(&key(KeyCode::Esc), &state);
+    assert!(files.document.page().is_none() && !files.shown);
+    assert!(state.ui.attachments.is_empty());
+    assert_eq!(state.ui.input, "keep this draft");
+}

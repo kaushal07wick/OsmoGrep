@@ -1,4 +1,4 @@
-use super::{Bootstrap, Preview};
+use super::{Bootstrap, Preview, Region};
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::OnceLock};
 
@@ -16,16 +16,20 @@ pub(super) fn marks() -> &'static BTreeMap<String, Mark> {
 }
 
 impl Bootstrap {
-    pub(super) fn paper(
+    pub(in super::super) fn paper(
         &mut self,
-        columns: u16,
-        rows: u16,
+        area: &Region,
         light: bool,
     ) -> Result<Preview, String> {
+        let (columns, rows) = (area.width, area.height);
         let key = (columns, rows, light);
         if let Some((cached, png)) = &self.paper {
             if *cached == key {
-                return Ok(png.clone());
+                return Ok(Preview {
+                    x: area.x,
+                    y: area.y,
+                    ..png.clone()
+                });
             }
         }
         let (w, h) = (
@@ -80,9 +84,9 @@ impl Bootstrap {
                 .replacen("a=T,", "a=t,", 1);
         let value = Preview {
             id,
-            x: 0,
-            y: 0,
-            sequence,
+            x: area.x,
+            y: area.y,
+            sequence: sequence.into(),
             placement: Some(format!(
                 "\x1b_Ga=p,i={id},p=1,c={columns},r={rows},z=-1073741825,C=1,q=2;\x1b\\"
             )),

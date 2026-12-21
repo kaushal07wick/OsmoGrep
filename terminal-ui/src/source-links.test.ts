@@ -36,3 +36,9 @@ test('chat keeps local and web link actions distinct', () => {
     assert.deepEqual(files, ['index.html','sample.mp4']);
     assert.equal(frame.controls?.find(c => c.id === 'link')?.label, 'https://example.org/docs.html');
 });
+
+test('local document and video names open in the file viewer', () => {
+    const files = ['a.doc', 'b.DOCX', 'c.ppt', 'd.pptx', 'e.pdf', 'f.webm', 'g.mkv', 'h.avi'];
+    const {links} = sourceLinks(files.join(' '), false);
+    assert.deepEqual(links.filter(l => l.file).map(l => JSON.parse(l.label).path), files);
+});

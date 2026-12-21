@@ -113,10 +113,22 @@ Make it yours through `/settings`, including appearance, keyboard shortcuts and 
 Click **‹** in the upper right or press **Ctrl+B**. Select a folder or file, or click a local filename in a reply. The pane follows edits to the open file. On narrow terminals it fills the screen. Your draft stays in chat.
 
 - **Tab** cycles through files. **Backspace** goes back to the file list or parent folder. **X** closes the active tab.
-- Click **Preview** or **Source** for HTML and Markdown, or press **V**. Arrow keys scroll. **C** copies the path, **F** reveals the file, and **O** opens supported media in a player.
+- Press **V** to switch between preview and source for HTML or Markdown. Use **↑/↓** to scroll, **C** to copy the path and **F** to reveal the file.
+- Use **←/→** or click the arrows beside the page number to turn PDF pages and PowerPoint slides.
+- Video opens paused. **Space** plays or pauses the silent preview. **←/→** seeks five seconds. Press **O** for an external player with sound.
 - Click the composer to keep chatting. **Esc** closes the focused viewer. With chat focused, **Esc** still interrupts a running agent.
 
-HTML previews use a temporary headless Firefox profile to capture a static page with local styles, with scripts and external resources disabled. Source view works without Firefox. Kitty-compatible terminals display sharp images. Other terminals use colored cells. Text previews support UTF-8 files up to 256 KiB. Viewing a file leaves it out of model context.
+The viewer keeps files out of model context. Kitty-compatible terminals display images at full detail in the pane. Other terminals use colored cells. Preview tools run locally when you open a file.
+
+| Preview | Local requirements |
+| --- | --- |
+| UTF-8 text up to 256 KiB, Markdown, PNG, JPEG, GIF and WebP | Built in. Animated images show a still frame. |
+| HTML | Headless Firefox captures a static preview with local styles in a temporary profile. Scripts and remote resources are disabled. Source view works without Firefox. |
+| MP4, M4V, MOV, WebM, MKV and AVI | FFmpeg, with playback at up to 8 frames per second. |
+| PDF | Poppler (`pdfinfo` and `pdftoppm`). |
+| Word (.doc, .docx) and PowerPoint (.ppt, .pptx) | LibreOffice (`soffice`) and Poppler for formatted pages. Without LibreOffice, macOS can display Word text and use Quick Look with headless Firefox for slides. |
+
+PDF and Office previews accept files up to 100 MiB. The viewer keeps only the current page image and releases the video decoder on pause or close.
 
 <details>
 <summary><strong>See the motion and usage views</strong></summary>

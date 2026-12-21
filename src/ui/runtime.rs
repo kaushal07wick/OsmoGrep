@@ -172,7 +172,7 @@ impl TuiRuntime {
         self.frame.poll_timeout(
             std::time::Instant::now(),
             self.dirty || self.files.needs_draw(),
-            live_activity || self.animating,
+            live_activity || self.animating || self.files.playing(),
         )
     }
 

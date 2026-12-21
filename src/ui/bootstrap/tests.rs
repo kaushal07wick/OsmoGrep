@@ -151,3 +151,21 @@ fn plain_chat_defers_formatting_links_wrapping_and_selection_to_full_renderer() 
     state.logs.push_peer("New teammate message".into());
     assert!(!eligible(&state));
 }
+
+#[test]
+fn rich_and_plain_frames_share_the_texture_when_the_composer_moves() {
+    let mut renderer = Bootstrap::default();
+    let mut area = Region {
+        x: 1,
+        y: 20,
+        width: 42,
+        height: 3,
+    };
+    let first = renderer.paper(&area, false).unwrap();
+    area.y = 16;
+    let moved = renderer.paper(&area, false).unwrap();
+    assert_eq!(moved.y, 16);
+    assert!(std::sync::Arc::ptr_eq(&first.sequence, &moved.sequence));
+    let light = renderer.paper(&area, true).unwrap();
+    assert_ne!(light.sequence, first.sequence);
+}

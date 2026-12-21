@@ -71,3 +71,20 @@ test('full-bleed backgrounds keep the composer clear without moving text or hidi
     setCapabilities({ images: null, trueColor: true, hyperlinks: false });
   }
 });
+
+test('native paper requests replace only the texture in compatibility frames', () => {
+  try {
+    setCapabilities({ images: 'kitty', trueColor: true, hyperlinks: false });
+    for (const theme of ['dark', 'light']) {
+      const view = {...fixture(), theme, provider: 'openai', input: 'hello\n界', cursor: 7};
+      const frame = render(view);
+      const {paperLight, ...native} = render({...view, nativePaper: true});
+      assert.equal(paperLight, theme === 'light');
+      assert.deepEqual(native, {...frame, images: frame.images.slice(1)});
+      assert.ok(JSON.stringify(native).length < JSON.stringify(frame).length / 2);
+      assert.equal(render({...view, nativePaper: true, transparentInput: true}).paperLight, undefined);
+    }
+  } finally {
+    setCapabilities({ images: null, trueColor: true, hyperlinks: false });
+  }
+});

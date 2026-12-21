@@ -9,7 +9,7 @@ import { introFrame, introPng, releaseIntro } from './intro.ts';
 import { drawPanel, permissionLines, updateLines, type ReleaseView, type PanelView } from './panels.ts';
 import type {Scene} from './scenes.ts';
 import {statusLayout,activity,type StatusEntry} from './chrome.ts';
-import {diffLines,highlightTranscript,selectedTranscript,type TranscriptSelection,type FileDiff} from './transcript.ts';
+import {diffLines,toolRows,highlightTranscript,selectedTranscript,type TranscriptSelection,type FileDiff} from './transcript.ts';
 import {webLinks} from './links.ts';
 import {paperRow,paperColors,paperGraphic} from './paper.ts';
 import {orb,activityInfo,completionLine} from './activity.ts';
@@ -39,6 +39,7 @@ export interface View {
   introScene?: Scene;
   introBright?: boolean;
   nativeArtwork?: boolean;
+  nativePaper?: boolean;
   transparentInput?: boolean;
   conversationStarted?:boolean;
   userTurns?:number;
@@ -66,6 +67,7 @@ export interface Rendered {
   animate: boolean;
   animationIntervalMs?:number;
   artwork: Rect | null;
+  paperLight?: boolean;
   nativeArt?: (Rect & {id:number;kind:'intro'|'orb';elapsed:number;light:boolean;scene?:Scene;bright?:boolean;reduced?:boolean})[];
   controls?:{id:'model'|'provider'|'choice'|'voice'|'team'|'copy'|'update'|'permission'|'expand'|'latest'|'link'|'workspace'|'source'|'file';index?:number;label?:string;x:number;y:number;width:number;height:number}[];
   transcript?:{x:number;y:number;width:number;height:number;start:number;maxScroll:number;lineWidths:number[];scrollbar?:Rect|null};
@@ -250,9 +252,9 @@ export function render(v: View): Rendered {
       flush();const results=[text];
       const from=transcript.length;
       while(v.logs[i+1]?.text.trimStart().startsWith('└ '))results.push(clean(v.logs[++i]!.text));
-      const rendered = results.flatMap(line => wrapTextWithAnsi(dim+line+reset,Math.max(1,width-pad*2)));
-      transcript.push(...(v.expandTools ? rendered : rendered.slice(0,3)));
-      if (rendered.length > 3) expandAction(rendered.length - 3,from);
+      const output = toolRows(results, Math.max(1, width-pad*2), dim, !!v.expandTools);
+      transcript.push(...output.rows);
+      if (output.count > 3) expandAction(output.count - 3, from);
     } else if (text.startsWith('● ') || text.trimStart().startsWith('└ ') || text.startsWith('· ') || entry.level !== 'Info') {
       flush();
       const color = entry.level === 'Error' ? rgb(230, 100, 100) : entry.level === 'Warn' ? rgb(225, 185, 75) : text.startsWith('● ') ? accent : dim;
@@ -465,7 +467,8 @@ export function render(v: View): Rendered {
     }
   }
   const rootBackground = defaultBackground ? '\x1b[49m' : light ? '\x1b[48;2;250;250;250m' : '\x1b[48;2;0;0;0m';
-  if(paperGraphics && !v.transparentInput)images.unshift({...paperGraphic(width,composerHeight,light,(process.pid*128+126)>>>0),x:gutter,y:composerY});
+  const showPaper = paperGraphics && !v.transparentInput;
+  if(showPaper && !v.nativePaper)images.unshift({...paperGraphic(width,composerHeight,light,(process.pid*128+126)>>>0),x:gutter,y:composerY});
 
 
   return {
@@ -475,6 +478,7 @@ export function render(v: View): Rendered {
         + ' '.repeat(Math.max(0, w - visibleWidth(clipped))) + reset;
     }), input: inputRect, execution, editorWidth: textWidth, animate: !!copyNotice || v.running || !!teamDock.length || !!artwork && !v.preferences?.reduce_motion, animationIntervalMs:teamDock.length&&!v.running?250:artwork&&introElapsed>=introDuration?125:undefined,artwork,
     cursor: { x: Math.min(w - 1, gutter + pad + 2 + input.position.x), y: Math.min(h - 1, textY + input.position.y - topLine) },
+    ...(showPaper && v.nativePaper ? { paperLight: light } : {}),
     images, controls, ...(nativeArt.length?{nativeArt}:{}),
     transcript:{x:gutter+pad,y:execution.y,width:Math.max(1,width-pad*2),height:execution.height,start,maxScroll,scrollbar,lineWidths:transcript.slice(start,start+contentHeight).map(line=>Math.min(Math.max(1,width-pad*2),visibleWidth(line)))},
     jumpedLog:jump!=null?v.jumpLog??undefined:undefined,

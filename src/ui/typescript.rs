@@ -89,7 +89,7 @@ struct Preview {
     id: u32,
     x: u16,
     y: u16,
-    sequence: String,
+    sequence: std::sync::Arc<String>,
     #[serde(default)]
     placement: Option<String>,
 }
@@ -175,6 +175,8 @@ struct Frame {
     artwork: Option<Region>,
     #[serde(default, rename = "nativeArt")]
     native_art: Vec<super::art::Request>,
+    #[serde(default, rename = "paperLight")]
+    paper_light: Option<bool>,
     cursor: Point,
     #[serde(default, rename = "cursorVisible")]
     cursor_visible: Option<bool>,
@@ -240,6 +242,7 @@ struct NodeRenderer {
     frames: Receiver<Result<String, String>>,
     directory: PathBuf,
     session: String,
+    overlay: bool,
 }
 
 impl NodeRenderer {
@@ -264,6 +267,8 @@ impl NodeRenderer {
         fs::write(&script, BUNDLE).map_err(|e| e.to_string())?;
         let mut command = Command::new("node");
         command
+            // Short-lived frame objects benefit from a small nursery. Skip the extra JIT tier.
+            .args(["--max-semi-space-size=2", "--no-maglev"])
             .args(["--input-type=module", "--eval", BOOTSTRAP])
             .arg(script)
             .env_clear()
@@ -292,7 +297,7 @@ impl NodeRenderer {
             command.env("PI_IMAGE_PROTOCOL", "kitty");
         }
         let mut child = command.spawn().map_err(|e| e.to_string())?;
-        let mut input = child.stdin.take().unwrap();
+        let mut input = io::BufWriter::new(child.stdin.take().unwrap());
         let stdout = child.stdout.take().unwrap();
         let (tx, frames) = mpsc::sync_channel(1);
         let (requests, pending) = mpsc::sync_channel::<Value>(1);
@@ -336,6 +341,7 @@ impl NodeRenderer {
             frames,
             directory,
             session,
+            overlay: false,
         })
     }
 }
@@ -721,11 +727,12 @@ impl TypeScriptUi {
         let screen_width = width;
         let width = files.chat_width(width);
         let started = Instant::now();
-        let can_start_native = self
-            .node
-            .as_ref()
-            .is_none_or(|node| node.session != state.session.id)
-            && std::env::var("OSMOGREP_UI").as_deref() != Ok("typescript")
+        let can_start_native = self.node.as_ref().is_none_or(|node| {
+            node.session != state.session.id
+                || self.pending_since.is_none()
+                    && (node.overlay
+                        || state.logs.iter().next().is_none() && state.ui.input.is_empty())
+        }) && std::env::var("OSMOGREP_UI").as_deref() != Ok("typescript")
             && if std::env::var_os("TMUX").is_some()
                 || std::env::var("TERM")
                     .is_ok_and(|term| term.starts_with("screen") || term.starts_with("tmux"))
@@ -757,7 +764,6 @@ impl TypeScriptUi {
             self.requested_scroll = (state.ui.follow_tail, state.ui.exec_scroll);
             (frame, started)
         } else {
-            self.bootstrap.clear();
             if self.node.is_none() {
                 self.artwork.clear();
                 self.node = Some(NodeRenderer::start(
@@ -802,13 +808,11 @@ impl TypeScriptUi {
                     json!(["horizon", "interference", "life", "lorenz"][self.intro.variant]);
                 snapshot["introBright"] = json!(self.intro.bright);
                 snapshot["nativeArtwork"] = json!(true);
+                snapshot["nativePaper"] = json!(true);
                 snapshot["copiedCode"] = json!(self.copied_code);
-                self.node
-                    .as_ref()
-                    .unwrap()
-                    .input
-                    .try_send(snapshot)
-                    .map_err(|e| e.to_string())?;
+                let node = self.node.as_mut().unwrap();
+                node.overlay = state.ui.panel.is_some() || state.ui.experience.is_some();
+                node.input.try_send(snapshot).map_err(|e| e.to_string())?;
                 self.pending_since = Some(Instant::now());
             }
             let Some(raw) = poll_frame(
@@ -919,6 +923,9 @@ impl TypeScriptUi {
             frame.controls.clear();
             frame.artwork = None;
             frame.animate = false;
+        } else if let Some(light) = frame.paper_light {
+            let paper = self.bootstrap.paper(&frame.input, light)?;
+            frame.images.insert(0, paper);
         }
         if frame.native_art.is_empty() {
             self.artwork.clear();
@@ -928,7 +935,7 @@ impl TypeScriptUi {
                     id: art.id,
                     x: art.x,
                     y: art.y,
-                    sequence: self.artwork.image(art)?,
+                    sequence: self.artwork.image(art)?.into(),
                     placement: None,
                 });
             }
@@ -1427,7 +1434,7 @@ mod tests {
         let mut next = paper.clone();
         next.y = 24;
         assert!(paper.retained_in(&[next.clone()]));
-        next.sequence = "graphite pixels".into();
+        next.sequence = String::from("graphite pixels").into();
         assert!(!paper.retained_in(&[next]));
         assert!(!paper.retained_in(&[]));
         let animation: Preview =

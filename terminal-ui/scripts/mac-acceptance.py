@@ -276,6 +276,14 @@ try:
     assert save_lifecycle('after_first_response')['compatibility_renderers']==0, 'plain replies must retain the native renderer'
     result['native_plain_chat_without_node']=True
     at=len(transcript)
+    send(b'\x13')
+    wait_for(lambda:b'Sessions' in plain(transcript[at:]))
+    assert save_lifecycle('session_overlay')['compatibility_renderers']==1
+    at=len(transcript)
+    send(b'\x1b')
+    wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]))
+    assert save_lifecycle('after_session_overlay')['compatibility_renderers']==0
+    at=len(transcript)
     send(b'\x02')
     wait_for(lambda:b'test image.png' in plain(transcript[at:]))
     moved=len(transcript)

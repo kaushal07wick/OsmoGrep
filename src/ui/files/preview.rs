@@ -1,5 +1,8 @@
 //! Local previews. Only the active file holds decoded data. Dropping the job
 //! cancels rendering and prevents late results from replacing another tab.
+mod pages;
+mod video;
+
 use super::stamp;
 use crate::{file_guard::workspace_path, process_runner::run_command_cancellable, ui::references};
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -19,6 +22,8 @@ pub(super) enum Kind {
     Markdown,
     Html,
     Image,
+    Pages,
+    Video,
     Media,
     Binary,
 }
@@ -31,8 +36,15 @@ pub(super) struct Graphic {
     pub upload: Option<Vec<u8>>,
 }
 
+enum Loaded {
+    Image(DynamicImage),
+    First(Arc<pages::Pages>, DynamicImage),
+    #[cfg(target_os = "macos")]
+    Text(String),
+}
+
 struct Job {
-    receive: mpsc::Receiver<Result<DynamicImage, String>>,
+    receive: mpsc::Receiver<Result<Loaded, String>>,
     _alive: Arc<()>,
 }
 
@@ -44,8 +56,15 @@ pub(super) struct Document {
     pub uploaded: bool,
     pub status: Option<String>,
     pub size: u64,
+    pub word: Option<String>,
+    wrap_width: u16,
     styles: Vec<(PathBuf, Option<(SystemTime, u64)>)>,
     job: Option<Job>,
+    pages: Option<Arc<pages::Pages>>,
+    page: usize,
+    video: Option<video::Decoder>,
+    tick: usize,
+    ended: bool,
 }
 
 impl Document {
@@ -60,8 +79,10 @@ impl Document {
             "html" | "htm" => Kind::Html,
             "md" | "markdown" => Kind::Markdown,
             "png" | "jpg" | "jpeg" | "gif" | "webp" => Kind::Image,
-            "mp4" | "m4v" | "mov" | "mp3" | "wav" | "m4a" => Kind::Media,
-            "pdf" | "zip" | "docx" | "pptx" | "xlsx" | "gz" | "wasm" => Kind::Binary,
+            "mp4" | "m4v" | "mov" | "mkv" | "webm" | "avi" => Kind::Video,
+            "mp3" | "wav" | "m4a" => Kind::Media,
+            "pdf" | "doc" | "docx" | "ppt" | "pptx" => Kind::Pages,
+            "zip" | "xlsx" | "gz" | "wasm" => Kind::Binary,
             _ => Kind::Text,
         };
         let mut doc = Self {
@@ -71,11 +92,22 @@ impl Document {
         };
         match kind {
             Kind::Binary | Kind::Media => return Ok(doc),
+            Kind::Video => {
+                if let Err(error) = doc.video(&path, 0, false) {
+                    doc.status = Some(error);
+                }
+            }
+            Kind::Pages => {
+                if meta.len() > 100 * 1024 * 1024 {
+                    return Err("Document exceeds 100 MiB".into());
+                }
+                doc.start(move |cancel| pages::open(&path, cancel));
+            }
             Kind::Image => {
                 if meta.len() > 20 * 1024 * 1024 {
                     return Err("Image exceeds 20 MiB".into());
                 }
-                doc.start(move |_| decode(&path));
+                doc.start(move |_| decode(&path).map(Loaded::Image));
             }
             _ => {
                 if meta.len() > 256 * 1024 {
@@ -88,7 +120,7 @@ impl Document {
                 }
                 if kind == Kind::Html && preview {
                     let page = doc.static_page(root, relative, &text);
-                    doc.start(move |cancel| snapshot(page, cancel));
+                    doc.start(move |cancel| snapshot(page, "640,1200", cancel).map(Loaded::Image));
                 }
                 doc.lines = text
                     .lines()
@@ -107,9 +139,78 @@ impl Document {
         self.styles.iter().any(|(p, old)| stamp(p) != *old)
     }
 
+    pub fn word_lines(&mut self, width: u16) -> &[String] {
+        if width != self.wrap_width {
+            self.lines = crate::ui::tui::wrap_visual_lines(
+                self.word.as_deref().unwrap_or_default(),
+                width as usize,
+            );
+            self.wrap_width = width;
+        }
+        &self.lines
+    }
+
+    pub fn page(&self) -> Option<(usize, usize)> {
+        self.pages.as_ref().map(|pages| (self.page, pages.count))
+    }
+
+    pub fn turn(&mut self, by: isize) {
+        let Some(pages) = self.pages.clone() else {
+            return;
+        };
+        let page = self.page.saturating_add_signed(by).clamp(1, pages.count);
+        if self.page != page {
+            self.page = page;
+            self.image = None;
+            self.start(move |cancel| pages.render(page, cancel).map(Loaded::Image));
+        }
+    }
+
+    pub fn playing(&self) -> bool {
+        self.video.as_ref().is_some_and(|v| v.playing)
+    }
+
+    pub fn ended(&self) -> bool {
+        self.ended && self.image.is_some()
+    }
+
+    pub fn seconds(&self) -> usize {
+        self.tick.saturating_sub(1) / video::FPS
+    }
+
+    pub fn pause(&mut self) {
+        if self.playing() {
+            self.video = None;
+        }
+    }
+
+    pub fn playback(&mut self, path: &Path, skip: isize) -> Result<(), String> {
+        let playing = self.playing();
+        if skip == 0 && playing {
+            self.pause();
+            return Ok(());
+        }
+        let tick = if skip == 0 && self.ended {
+            0
+        } else {
+            self.tick
+                .saturating_sub(1)
+                .saturating_add_signed(skip * video::FPS as isize)
+        };
+        self.video(path, tick, playing || skip == 0)
+    }
+
+    fn video(&mut self, path: &Path, tick: usize, playing: bool) -> Result<(), String> {
+        self.video = Some(video::Decoder::start(path, tick, playing)?);
+        self.tick = tick;
+        self.ended = false;
+        self.status = Some("Loading video…".into());
+        Ok(())
+    }
+
     fn start(
         &mut self,
-        render: impl FnOnce(&dyn Fn() -> bool) -> Result<DynamicImage, String> + Send + 'static,
+        render: impl FnOnce(&dyn Fn() -> bool) -> Result<Loaded, String> + Send + 'static,
     ) {
         let (send, receive) = mpsc::channel();
         let alive = Arc::new(());
@@ -124,13 +225,51 @@ impl Document {
         });
     }
 
+    fn show(&mut self, image: DynamicImage) {
+        self.uploaded = false;
+        self.image = Some(image);
+        self.status = None;
+    }
+
     pub fn poll(&mut self) -> bool {
+        if let Some(video) = &mut self.video {
+            match video.poll() {
+                Ok(image) => {
+                    if !video.playing {
+                        self.video = None;
+                    }
+                    self.tick += 1;
+                    self.show(image);
+                }
+                Err(mpsc::TryRecvError::Empty) => return false,
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.video = None;
+                    self.ended = true;
+                    self.status = Some(
+                        if self.image.is_some() {
+                            "End of video"
+                        } else {
+                            "Cannot decode video"
+                        }
+                        .into(),
+                    );
+                }
+            }
+            return true;
+        }
         let Some(job) = self.job.as_ref() else {
             return false;
         };
         match job.receive.try_recv() {
-            Ok(Ok(image)) => {
-                self.image = Some(image);
+            Ok(Ok(Loaded::Image(image))) => self.show(image),
+            Ok(Ok(Loaded::First(pages, image))) => {
+                self.pages = Some(pages);
+                self.page = 1;
+                self.show(image);
+            }
+            #[cfg(target_os = "macos")]
+            Ok(Ok(Loaded::Text(text))) => {
+                self.word = Some(text);
                 self.status = None;
             }
             Ok(Err(error)) => self.status = Some(error),
@@ -169,17 +308,21 @@ impl Document {
                 STANDARD.encode(css)
             )
         });
-        let escaped = page
-            .replace('&', "&amp;")
-            .replace('"', "&quot;")
-            .replace('<', "&lt;");
-        format!(
-            r#"<!doctype html><meta charset="utf-8">
+        sandboxed(&page)
+    }
+}
+
+fn sandboxed(page: &str) -> String {
+    let escaped = page
+        .replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;");
+    format!(
+        r#"<!doctype html><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' data:; img-src data:; base-uri 'none'; form-action 'none'">
 <style>body{{margin:0}}iframe{{border:none;width:100vw;height:100vh;display:block}}</style>
 <iframe sandbox srcdoc="{escaped}"></iframe>"#
-        )
-    }
+    )
 }
 
 fn extension(path: &Path) -> String {
@@ -208,8 +351,18 @@ fn decode(path: &Path) -> Result<DynamicImage, String> {
     }
 }
 
-fn snapshot(page: String, cancel: &dyn Fn() -> bool) -> Result<DynamicImage, String> {
-    let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+fn private_dir() -> Result<tempfile::TempDir, String> {
+    let mut builder = tempfile::Builder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(std::fs::Permissions::from_mode(0o700));
+    }
+    builder.tempdir().map_err(|e| e.to_string())
+}
+
+fn snapshot(page: String, size: &str, cancel: &dyn Fn() -> bool) -> Result<DynamicImage, String> {
+    let dir = private_dir()?;
     let file = dir.path().join("preview.html");
     let output = dir.path().join("preview.png");
     let profile = dir.path().join("profile");
@@ -236,7 +389,7 @@ user_pref("browser.shell.checkDefaultBrowser", false);"#,
         .current_dir(dir.path())
         .args(["--headless", "--no-remote", "--offline", "--profile"])
         .arg(&profile)
-        .args(["--window-size", "640,1200", "--screenshot"])
+        .args(["--window-size", size, "--screenshot"])
         .arg(&output)
         .arg(url.as_str());
     if cancel() {
@@ -251,7 +404,7 @@ user_pref("browser.shell.checkDefaultBrowser", false);"#,
 }
 
 pub(super) fn desktop(path: &Path, kind: Kind, reveal: bool) -> Result<(), String> {
-    if !reveal && kind != Kind::Media {
+    if !reveal && !matches!(kind, Kind::Media | Kind::Video) {
         return Err("Unsupported media".into());
     }
     #[cfg(target_os = "macos")]

@@ -166,7 +166,39 @@ impl Viewer {
             self.target().to_string_lossy().to_string()
         };
         let mut end = a.right() - 1;
-        if self.document.switchable() && a.width >= 31 {
+        if let Some((page, count)) = self.document.page() {
+            let label = format!(" {page}/{count} ");
+            let width = label.width() as u16 + 2;
+            if width < a.width - 3 {
+                end -= width;
+                self.button(buf, end, 2, "‹", ink.accent, Action::Navigate(-1));
+                buf.set_string(end + 1, 2, label, ink.text);
+                self.button(
+                    buf,
+                    end + width - 1,
+                    2,
+                    "›",
+                    ink.accent,
+                    Action::Navigate(1),
+                );
+            }
+        } else if self.document.kind == Kind::Video && a.width >= 24 {
+            let seconds = self.document.seconds();
+            let label = format!(
+                "{} {}:{:02}",
+                if self.playing() {
+                    "Pause"
+                } else if self.document.ended() {
+                    "Replay"
+                } else {
+                    "Play"
+                },
+                seconds / 60,
+                seconds % 60
+            );
+            end -= label.width() as u16;
+            self.button(buf, end, 2, &label, ink.accent, Action::Navigate(0));
+        } else if self.document.switchable() && a.width >= 31 {
             end -= 17;
             self.button(
                 buf,
@@ -220,7 +252,22 @@ impl Viewer {
             ]
         } else {
             let mut items = vec![("esc close", Action::Close)];
-            if self.document.kind == Kind::Media {
+            if self.document.kind == Kind::Video {
+                items.push((
+                    if self.playing() {
+                        "space pause"
+                    } else {
+                        "space play"
+                    },
+                    Action::Navigate(0),
+                ));
+                items.push(("← 5s", Action::Navigate(-1)));
+                items.push(("5s →", Action::Navigate(1)));
+                items.push(("o player", Action::External));
+            } else if self.document.page().is_some() {
+                items.push(("← prev", Action::Navigate(-1)));
+                items.push(("next →", Action::Navigate(1)));
+            } else if self.document.kind == Kind::Media {
                 items.push(("o play", Action::External));
             }
             items.push((
@@ -305,7 +352,21 @@ impl Viewer {
                 self.hits
                     .push((Rect::new(body.x, y, body.width, 1), Action::Select(row)));
             }
-        } else if !self.source && matches!(self.document.kind, Kind::Image | Kind::Html) {
+        } else if self.document.word.is_some() {
+            let lines = self.document.word_lines(body.width);
+            self.offset = self.offset.min(lines.len().saturating_sub(rows));
+            for (row, line) in lines.iter().skip(self.offset).take(rows).enumerate() {
+                buf.set_stringn(
+                    body.x,
+                    body.y + row as u16,
+                    line,
+                    body.width as usize,
+                    ink.text,
+                );
+            }
+        } else if matches!(self.document.kind, Kind::Image | Kind::Video | Kind::Pages)
+            || !self.source && self.document.kind == Kind::Html
+        {
             self.picture(buf, body, kitty, &ink);
         } else if matches!(self.document.kind, Kind::Media | Kind::Binary) {
             buf.set_stringn(
@@ -396,12 +457,13 @@ impl Viewer {
             }
             return;
         };
-        let scale =
-            (body.width as f64 / image.width() as f64).min(if self.document.kind == Kind::Image {
+        let scale = (body.width as f64 / image.width() as f64).min(
+            if matches!(self.document.kind, Kind::Image | Kind::Video) {
                 body.height as f64 * 2. / image.height() as f64
             } else {
                 f64::MAX
-            });
+            },
+        );
         let cols = (image.width() as f64 * scale).round().max(1.) as u16;
         let total = (image.height() as f64 * scale / 2.).round().max(1.) as u32;
         let rows = total.min(body.height as u32) as u16;

@@ -107,11 +107,6 @@ fn safe(s: &str) -> bool {
 }
 
 impl Bootstrap {
-    pub fn clear(&mut self) {
-        self.paper = None;
-        self.mark = None;
-    }
-
     pub fn try_render(
         &mut self,
         state: &AgentState,
@@ -527,7 +522,8 @@ impl Bootstrap {
                                 x: 0,
                                 y: 0,
                                 sequence: crate::ui::art::kitty_graphic(&png, id, 2, 1)
-                                    .replacen("a=T,", "a=t,", 1),
+                                    .replacen("a=T,", "a=t,", 1)
+                                    .into(),
                                 placement: Some(format!(
                                     "\x1b_Ga=p,i={id},p=1,c=2,r=1,C=1,q=2;\x1b\\"
                                 )),
@@ -553,10 +549,7 @@ impl Bootstrap {
         if v["transparentInput"] == true {
             self.paper = None;
         } else {
-            let mut paper = self.paper(n as u16, composer_height as u16, light)?;
-            paper.x = gutter as u16;
-            paper.y = composer_y as u16;
-            images.insert(0, paper);
+            images.insert(0, self.paper(&input, light)?);
         }
         // This path runs only on graphics terminals. Keep the surface below the PNG clear.
         let root = "\x1b[49m";
@@ -586,6 +579,7 @@ impl Bootstrap {
             },
             artwork,
             native_art,
+            paper_light: None,
             cursor: Point {
                 x: (gutter + pad + 2 + position.0).min(w - 1) as u16,
                 y: (text_y + position.1 - top).min(h - 1) as u16,
