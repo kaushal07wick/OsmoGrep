@@ -8,6 +8,7 @@ struct Case {
     view: Value,
     frame: Frame,
     pictures: Vec<Value>,
+    plain_sha256: String,
 }
 
 #[test]
@@ -18,7 +19,18 @@ fn native_startup_matches_approved_frames_and_texture_pixels() {
     .unwrap();
     assert_eq!(cases.len(), 76);
     let mut renderer = Bootstrap::default();
+    let mut plain = Bootstrap::new(false);
     for case in cases {
+        let text = plain.render(&case.view).unwrap().unwrap();
+        assert!(text.images.is_empty() && text.native_art.is_empty() && text.paper_light.is_none());
+        assert_eq!(
+            hex::encode(Sha256::digest(text.rows.join("\n"))),
+            case.plain_sha256,
+            "{} text rows",
+            case.name
+        );
+        assert_eq!(text.cursor.x, case.frame.cursor.x);
+        assert_eq!(text.cursor.y, case.frame.cursor.y);
         let mut frame = renderer.render(&case.view).unwrap().unwrap();
         let pictures: Vec<_> = std::mem::take(&mut frame.images)
             .into_iter()

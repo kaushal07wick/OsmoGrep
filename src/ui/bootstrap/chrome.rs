@@ -146,7 +146,14 @@ pub(super) fn input_lines(
     (lines, ranges, pos)
 }
 
-pub(super) fn paper_row(content: &str, n: usize, row: usize, height: usize, light: bool) -> String {
+pub(super) fn paper_row(
+    content: &str,
+    n: usize,
+    row: usize,
+    height: usize,
+    light: bool,
+    default_background: bool,
+) -> String {
     let foreground = if light {
         fg([48, 46, 40])
     } else {
@@ -172,11 +179,18 @@ pub(super) fn paper_row(content: &str, n: usize, row: usize, height: usize, ligh
     } else {
         [37, 37, 33]
     };
-    let base = base.map(|v| (v + edge) as u8);
+    let solid = bg(base.map(|v| (v + edge) as u8));
+    let background = |inverse: bool| {
+        if default_background && !inverse {
+            "\x1b[49m"
+        } else {
+            solid.as_str()
+        }
+    };
     let content = clip(content, n, "");
     let mut result = foreground.clone();
     let mut chars = content.chars().peekable();
-    let (mut x, mut last, mut inverse) = (0, String::new(), false);
+    let (mut x, mut last, mut inverse) = (0, "", false);
     while let Some(c) = chars.next() {
         if c == '\x1b' {
             let mut token = String::from(c);
@@ -198,7 +212,7 @@ pub(super) fn paper_row(content: &str, n: usize, row: usize, height: usize, ligh
                 RESET => {
                     inverse = false;
                     result.push_str(&foreground);
-                    last.clear();
+                    last = "";
                 }
                 _ => {}
             }
@@ -207,9 +221,9 @@ pub(super) fn paper_row(content: &str, n: usize, row: usize, height: usize, ligh
             if x + cells > n {
                 break;
             }
-            let color = if inverse { bg(base) } else { "\x1b[49m".into() };
+            let color = background(inverse);
             if last != color {
-                result.push_str(&color);
+                result.push_str(color);
                 last = color;
             }
             result.push(c);
@@ -217,9 +231,9 @@ pub(super) fn paper_row(content: &str, n: usize, row: usize, height: usize, ligh
         }
     }
     if x < n {
-        let color = if inverse { bg(base) } else { "\x1b[49m".into() };
+        let color = background(inverse);
         if last != color {
-            result.push_str(&color);
+            result.push_str(color);
         }
         result.push_str(&" ".repeat(n - x));
     }

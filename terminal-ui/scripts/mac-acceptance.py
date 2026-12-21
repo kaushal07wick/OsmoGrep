@@ -104,8 +104,14 @@ class Model(http.server.BaseHTTPRequestHandler):
 server = http.server.HTTPServer(('127.0.0.1',0),Model)
 thread = threading.Thread(target=server.serve_forever,daemon=True)
 thread.start()
-master, slave = pty.openpty()
-fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',44,160,0,0))
+
+def open_terminal():
+    # macOS binds a controlling PTY to its session. Each restart needs a fresh pair.
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack('HHHH', 44, 160, 0, 0))
+    return master, slave
+
+master, slave = open_terminal()
 before = termios.tcgetattr(slave)
 test_home=repo/'test-home';test_home.mkdir()
 env = os.environ.copy()
@@ -592,11 +598,9 @@ try:
     send(b'\n')
     assert process.wait(timeout=3)==0
     # A second real process must load the saved shortcut and appearance.
-    # macOS binds a controlling PTY to its session; use a fresh PTY for the restart.
     os.close(master)
     os.close(slave)
-    master,slave=pty.openpty()
-    fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',44,160,0,0))
+    master, slave = open_terminal()
     restart_flags=termios.tcgetattr(slave)
     latest_marker=legacy_state_path.with_suffix('.latest')
     previous_id=latest_marker.read_text().strip()
@@ -648,6 +652,35 @@ try:
     send(b'\n')
     assert process.wait(timeout=3)==0
     result['preferences_survive_real_restart'] = True
+
+    # Exercise a terminal without Kitty graphics, including the round trip through Node.
+    for key in ('GHOSTTY_RESOURCES_DIR', 'KITTY_WINDOW_ID', 'WEZTERM_PANE', 'TERM_PROGRAM'):
+        env.pop(key, None)
+    os.close(master)
+    os.close(slave)
+    master, slave = open_terminal()
+    env['TERM'] = 'xterm-256color'
+    at = len(transcript)
+    process = subprocess.Popen([str(binary)], cwd=repo, env=env, stdin=slave, stdout=slave,
+                               stderr=slave, preexec_fn=controlling_terminal)
+    wait_for(lambda: b'local-ui-test-model' in transcript[at:])
+    send(b'plain draft')
+    wait_for(lambda: b'plain draft' in plain(transcript[at:]))
+    assert save_lifecycle('plain_draft')['compatibility_renderers'] == 0
+    send(b'\x1bOQ')  # F2 opens Settings.
+    wait_for(lambda: b'Choose a category' in plain(transcript[at:]))
+    assert save_lifecycle('plain_settings')['compatibility_renderers'] == 1
+    close = len(transcript)
+    send(b'\x1b')
+    wait_for(lambda: b'plain draft' in plain(transcript[close:]))
+    assert save_lifecycle('plain_restored')['compatibility_renderers'] == 0
+    assert b'\x1b_G' not in transcript[at:] and b'Native UI restored' not in transcript[at:]
+    assert len(requests) == request_count
+    send(b'\x15')
+    paste('/exit')
+    send(b'\r')
+    assert process.wait(timeout=3) == 0
+    result['plain_terminal_loads_node_only_for_settings'] = True
 finally:
     (args.output/'terminal.ansi').write_bytes(transcript)
     (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n')

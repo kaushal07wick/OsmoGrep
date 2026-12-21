@@ -61,6 +61,12 @@ for (const theme of ['dark', 'light']) {
   add(theme + '-thinking-reduced', {...working, preferences:{reduce_motion:true}, runElapsed:69000, transparentInput:true});
 }
 assert.equal(cases.length,76);
+setCapabilities({images:null,trueColor:true,hyperlinks:false});
+for (const test of cases) {
+  const plain = render(test.view);
+  assert.equal(plain.images.length, 0);
+  test.plain_sha256 = digest(plain.rows.join('\n'));
+}
 writeFileSync(new URL('../fixtures/native-bootstrap.json',import.meta.url),JSON.stringify(cases,null,2)+'\n');
 console.log(`Recorded ${cases.length} approved native frames.`);
 

@@ -36,6 +36,8 @@ fn editor_notice(text: &str) -> bool {
 
 #[derive(Default)]
 pub(super) struct Bootstrap {
+    pub(super) artwork: crate::ui::art::Artwork,
+    plain: bool,
     paper: Option<((u16, u16, bool), Preview)>,
     mark: Option<((String, bool), Preview)>,
 }
@@ -132,6 +134,13 @@ fn accent_color(accent: &str, light: bool) -> String {
 }
 
 impl Bootstrap {
+    pub(super) fn new(graphics: bool) -> Self {
+        Self {
+            plain: !graphics,
+            ..Self::default()
+        }
+    }
+
     pub fn try_render(
         &mut self,
         state: &AgentState,
@@ -322,22 +331,7 @@ impl Bootstrap {
         if running {
             let y = composer_y - 4;
             let (label, time) = chat::activity(v, reduced);
-            for (i, message) in [
-                String::new(),
-                format!("{accent}{label}"),
-                format!("{dim}{time}"),
-            ]
-            .iter()
-            .enumerate()
-            {
-                canvas.put(
-                    y + i,
-                    &format!("        {message}{RESET}"),
-                    gutter + pad,
-                    transcript_width,
-                );
-            }
-            native_art.push(crate::ui::art::Request {
+            let orb = crate::ui::art::Request {
                 id: std::process::id().wrapping_mul(128).wrapping_add(125),
                 kind: crate::ui::art::Kind::Orb,
                 x: (gutter + pad) as u16,
@@ -349,7 +343,32 @@ impl Bootstrap {
                 reduced,
                 scene: Default::default(),
                 bright: false,
-            });
+            };
+            let dots = if self.plain {
+                Some(self.artwork.orb_rows(&orb))
+            } else {
+                native_art.push(orb);
+                None
+            };
+            for (i, message) in [
+                String::new(),
+                format!("{accent}{label}"),
+                format!("{dim}{time}"),
+            ]
+            .iter()
+            .enumerate()
+            {
+                let icon = dots.as_ref().map_or_else(
+                    || "      ".to_owned(),
+                    |rows| format!("{dim}{}{RESET}", rows[i]),
+                );
+                canvas.put(
+                    y + i,
+                    &format!("{icon}  {message}{RESET}"),
+                    gutter + pad,
+                    transcript_width,
+                );
+            }
         }
         let elapsed = if reduced {
             10_000
@@ -374,7 +393,7 @@ impl Bootstrap {
                 width: columns as u16,
                 height: rows as u16,
             };
-            native_art.push(crate::ui::art::Request {
+            let intro = crate::ui::art::Request {
                 id: std::process::id().wrapping_mul(128).wrapping_add(127),
                 kind: crate::ui::art::Kind::Intro,
                 x: area.x,
@@ -386,13 +405,28 @@ impl Bootstrap {
                 scene: serde_json::from_value(v["introScene"].clone()).unwrap_or_default(),
                 bright: v["introBright"] == true,
                 reduced: false,
-            });
+            };
+            if self.plain {
+                for (i, line) in self.artwork.intro_rows(&intro).iter().enumerate() {
+                    canvas.put(usize::from(area.y) + i, line, usize::from(area.x), columns);
+                }
+            } else {
+                native_art.push(intro);
+            }
             artwork = Some(area);
         }
+        let default_background = !self.plain || v["transparentInput"] == true;
         for y in composer_y..composer_y + composer_height {
             canvas.put(
                 y,
-                &paper_row("", n, y - composer_y, composer_height, light),
+                &paper_row(
+                    "",
+                    n,
+                    y - composer_y,
+                    composer_height,
+                    light,
+                    default_background,
+                ),
                 gutter,
                 n,
             );
@@ -442,7 +476,14 @@ impl Bootstrap {
             );
             canvas.put(
                 text_y + i,
-                &paper_row(&content, n, text_y + i - composer_y, composer_height, light),
+                &paper_row(
+                    &content,
+                    n,
+                    text_y + i - composer_y,
+                    composer_height,
+                    light,
+                    default_background,
+                ),
                 gutter,
                 n,
             );
@@ -503,7 +544,11 @@ impl Bootstrap {
             };
             let reserve = if n >= 60 { width(&right) + 3 } else { 0 };
             let provider = text(v, "provider").to_lowercase();
-            let mark = marks().get(&provider);
+            let mark = if self.plain {
+                None
+            } else {
+                marks().get(&provider)
+            };
             let (left, items) = status_layout(
                 v,
                 n.saturating_sub(pad * 2 + reserve).max(1),
@@ -572,13 +617,18 @@ impl Bootstrap {
                 canvas.rows[status_y].push_str(&right);
             }
         }
-        if v["transparentInput"] == true {
+        if self.plain || v["transparentInput"] == true {
             self.paper = None;
         } else {
             images.insert(0, self.paper(&input, light)?);
         }
-        // This path runs only on graphics terminals. Keep the surface below the PNG clear.
-        let root = "\x1b[49m";
+        let root = if default_background {
+            "\x1b[49m"
+        } else if light {
+            "\x1b[48;2;250;250;250m"
+        } else {
+            "\x1b[48;2;0;0;0m"
+        };
         let restore = format!("{RESET}{root}{foreground}");
         let rows = canvas
             .rows

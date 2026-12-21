@@ -245,7 +245,37 @@ fn life() -> Vec<Vec<[u8; 2]>> {
 
 const SEGMENTS: usize = 384;
 const SAMPLES: usize = 144;
-const POINTS: usize = SEGMENTS * SAMPLES;
+// Braille uses the same mesh at one third of the samples on each axis.
+const BRAILLE_BITS: [[u8; 2]; 4] = [[1, 8], [2, 16], [4, 32], [64, 128]];
+
+fn braille(mask: u8) -> char {
+    char::from_u32(0x2800 + u32::from(mask)).unwrap()
+}
+
+struct Ink {
+    neutral: [f64; 3],
+    orange: [f64; 3],
+    gain: f64,
+    phase: f64,
+    morphing: bool,
+}
+
+impl Ink {
+    fn warmth(&self, dot: Dot, x: f64, y: f64) -> f64 {
+        if self.morphing {
+            return f64::from(u8::from(matches!(dot, Dot::Orange)));
+        }
+        let delta = y.atan2(x) - self.phase;
+        (1.0 - delta.sin().atan2(delta.cos()).abs() / 0.32)
+            .max(0.0)
+            .powf(0.4)
+    }
+
+    fn color(&self, warm: f64) -> ([f64; 3], f64) {
+        let rgb = std::array::from_fn(|c| self.neutral[c] * (1.0 - warm) + self.orange[c] * warm);
+        (rgb, (self.gain + warm * 0.24).min(1.0))
+    }
+}
 
 // Store the ring and its cross section separately instead of 55,296 expanded vertices.
 struct Segment {
@@ -305,14 +335,14 @@ impl Artwork {
         }
     }
 
-    fn prepare(&mut self, scene: Scene, morphing: bool) {
+    fn prepare(&mut self, scene: Scene, morphing: bool, points: usize) {
         if !morphing {
             self.noise = Vec::new();
             self.geometry = Geometry::None;
             return;
         }
-        if self.noise.is_empty() {
-            self.noise = (0..POINTS)
+        if self.noise.len() != points {
+            self.noise = (0..points)
                 .map(|i| fract((i as f64 * 127.1 + 311.7).sin() * 43758.5453) as f32)
                 .collect();
         }
@@ -328,7 +358,7 @@ impl Artwork {
     }
 
     fn target(&self, i: usize, seconds: f64) -> [f32; 6] {
-        let count = POINTS as f64;
+        let count = self.noise.len() as f64;
         let (q, n) = (i as f64 / count, self.noise[i] as f64);
         let (x, y, z, shade, warm, alpha) = match self.scene {
             Scene::Horizon if q < 0.73 => {
@@ -420,25 +450,24 @@ impl Artwork {
         ]
     }
 
-    fn intro(&mut self, request: &Request) -> Result<Vec<u8>, png::EncodingError> {
-        let (width, height) = (
-            usize::from(request.width) * 12,
-            usize::from(request.height) * 24,
-        );
-        let stride = width / 2;
-        let samples = stride * (height / 2);
+    fn raster(&mut self, request: &Request, text: bool) -> Ink {
+        let detail = if text { 1 } else { 6 };
+        let width = usize::from(request.width) * 2 * detail;
+        let height = usize::from(request.height) * 4 * detail;
+        let step = if text { 3 } else { 1 };
+        let points = SEGMENTS * SAMPLES / (step * step);
+        let stride = if text { width } else { width / 2 };
+        let samples = stride * if text { height } else { height / 2 };
         if self.size != (width, height) {
             self.depth = Vec::new();
             self.dots = vec![Dot::Empty; samples];
-            // A row of dots and a transparent spacer row are enough to stream the PNG.
-            self.rgba = vec![0; width * 2 * 4];
             self.size = (width, height);
             self.settled = false;
         }
         let t = (request.elapsed as f64 / 10_000.0).clamp(0.0, 1.0);
         let morph = smooth(0.12, 0.38, t) * (1.0 - smooth(0.64, 0.94, t));
         if request.elapsed < 10_000 || !self.settled {
-            self.prepare(request.scene, morph > 0.0);
+            self.prepare(request.scene, morph > 0.0, points);
             self.depth.resize(samples, f32::NEG_INFINITY);
             self.depth.fill(f32::NEG_INFINITY);
             self.dots.fill(Dot::Empty);
@@ -459,9 +488,10 @@ impl Artwork {
             let curl = 0.18 * (PI * morph).sin() * (PI * t).sin();
             let mix = |a: f32, b: f32| f64::from(a) * (1.0 - morph) + f64::from(b) * morph;
             let (ring, profile) = (&*RING, &*PROFILE);
-            for i in 0..POINTS {
-                let segment = &ring[i / SAMPLES];
-                let (cos, z, shade) = profile[i % SAMPLES];
+            let per_segment = SAMPLES / step;
+            for i in 0..points {
+                let segment = &ring[i / per_segment * step];
+                let (cos, z, shade) = profile[i % per_segment * step];
                 let r = segment.center + segment.radius * cos;
                 let (rx, ry) = (segment.cos * r, segment.sin * r);
                 let target = if morph > 0.0 {
@@ -492,29 +522,41 @@ impl Artwork {
                 if alpha < 0.05 {
                     continue;
                 }
-                // Only the even x/y sample of each projected 2x2 square reaches the PNG.
-                let x = (px + 1).div_euclid(2) as usize;
-                let y = (py + 1).div_euclid(2) as usize;
-                if x >= stride || y >= height / 2 {
-                    continue;
-                }
-                let at = y * stride + x;
-                if rotated_z <= f64::from(self.depth[at]) {
-                    continue;
-                }
-                self.depth[at] = rotated_z as f32;
                 let illumination = (mix(shade, target[3]) * alpha) as f32;
-                let threshold = (BAYER[(y % 4) * 4 + x % 4] as f32 + 0.5) / 16.0;
-                // Even a discarded foreground sample occludes dots behind it.
-                self.dots[at] = if illumination <= threshold {
-                    Dot::Empty
-                } else if morph > 0.0
-                    && mix(u8::from(pixel(rx, ry) == b'a') as f32, target[4]) > 0.45
-                {
-                    Dot::Orange
-                } else {
-                    Dot::Neutral
+                let mut plot = |x: usize, y: usize| {
+                    let at = y * stride + x;
+                    if rotated_z <= f64::from(self.depth[at]) {
+                        return;
+                    }
+                    self.depth[at] = rotated_z as f32;
+                    let threshold = (BAYER[(y % 4) * 4 + x % 4] as f32 + 0.5) / 16.0;
+                    // Even a discarded foreground sample occludes dots behind it.
+                    self.dots[at] = if illumination <= threshold {
+                        Dot::Empty
+                    } else if morph > 0.0
+                        && mix(u8::from(pixel(rx, ry) == b'a') as f32, target[4]) > 0.45
+                    {
+                        Dot::Orange
+                    } else {
+                        Dot::Neutral
+                    };
                 };
+                if text {
+                    for y in py..=py + 1 {
+                        for x in px..=px + 1 {
+                            if (x as usize) < width && (y as usize) < height {
+                                plot(x as usize, y as usize);
+                            }
+                        }
+                    }
+                } else {
+                    // Only the even x/y sample of each projected 2x2 square reaches the PNG.
+                    let x = (px + 1).div_euclid(2) as usize;
+                    let y = (py + 1).div_euclid(2) as usize;
+                    if x < stride && y < height / 2 {
+                        plot(x, y);
+                    }
+                }
             }
             self.settled = request.elapsed >= 10_000;
             if self.settled {
@@ -535,6 +577,72 @@ impl Artwork {
         } else {
             ([205.0, 198.0, 185.0], [255.0, 110.0, 24.0])
         };
+        Ink {
+            neutral,
+            orange,
+            gain,
+            phase,
+            morphing: morph > 0.0,
+        }
+    }
+
+    pub(super) fn intro_rows(&mut self, request: &Request) -> Vec<String> {
+        use std::fmt::Write;
+        let ink = self.raster(request, true);
+        let (width, height) = self.size;
+        let mut rows = Vec::with_capacity(height / 4);
+        for y in (0..height).step_by(4) {
+            let mut line = String::new();
+            let mut last = None;
+            for x in (0..width).step_by(2) {
+                let mut mask = 0u8;
+                let mut warmth = 0.0;
+                for (dy, bits) in BRAILLE_BITS.iter().enumerate() {
+                    for (dx, bit) in bits.iter().enumerate() {
+                        let dot = self.dots[(y + dy) * width + x + dx];
+                        if !matches!(dot, Dot::Empty) {
+                            mask |= bit;
+                            warmth += ink.warmth(
+                                dot,
+                                (x + dx) as f64 - width as f64 / 2.0,
+                                (y + dy) as f64 - height as f64 / 2.0,
+                            );
+                        }
+                    }
+                }
+                if mask == 0 {
+                    line.push(' ');
+                    continue;
+                }
+                let (rgb, level) = ink.color(warmth / f64::from(mask.count_ones()));
+                // A terminal glyph has a solid foreground, unlike a PNG dot.
+                let color = rgb.map(|v| {
+                    let c = if request.light {
+                        250.0 - (250.0 - v) * level
+                    } else {
+                        v * level
+                    };
+                    c.round() as u8
+                });
+                if last != Some(color) {
+                    let [r, g, b] = color;
+                    write!(line, "\x1b[38;2;{r};{g};{b}m").unwrap();
+                    last = Some(color);
+                }
+                line.push(braille(mask));
+            }
+            line.push_str("\x1b[0m");
+            rows.push(line);
+        }
+        rows
+    }
+
+    fn intro(&mut self, request: &Request) -> Result<Vec<u8>, png::EncodingError> {
+        let ink = self.raster(request, false);
+        let (width, height) = self.size;
+        let stride = width / 2;
+        // A row of dots and a transparent spacer row are enough to stream the PNG.
+        self.rgba.resize(width * 2 * 4, 0);
         let mut png = Vec::new();
         let mut writer = png_encoder(&mut png, width as u32, height as u32, png::ColorType::Rgba)
             .write_header()?;
@@ -546,22 +654,15 @@ impl Artwork {
                 if matches!(dot, Dot::Empty) {
                     continue;
                 }
-                let warm = if morph > 0.0 {
-                    f64::from(u8::from(matches!(dot, Dot::Orange)))
-                } else {
-                    let delta = (y as f64 - height as f64 / 2.0)
-                        .atan2(x as f64 - width as f64 / 2.0)
-                        - phase;
-                    (1.0 - delta.sin().atan2(delta.cos()).abs() / 0.32)
-                        .max(0.0)
-                        .powf(0.4)
-                };
-                let level = (gain + warm * 0.24).min(1.0);
+                let warm = ink.warmth(
+                    dot,
+                    x as f64 - width as f64 / 2.0,
+                    y as f64 - height as f64 / 2.0,
+                );
+                let (rgb, level) = ink.color(warm);
                 // Dithering selects the dots. The terminal applies their opacity once.
                 let dot = &mut self.rgba[x * 4..][..4];
-                for c in 0..3 {
-                    dot[c] = (neutral[c] * (1.0 - warm) + orange[c] * warm).round() as u8;
-                }
+                dot[..3].copy_from_slice(&rgb.map(|c| c.round() as u8));
                 dot[3] = (level * 255.0).round() as u8;
             }
             stream.write_all(&self.rgba)?;
@@ -623,6 +724,19 @@ impl Artwork {
                 self.rgba[at..at + 4].copy_from_slice(&dot);
             }
         }
+    }
+
+    pub(super) fn orb_rows(&mut self, request: &Request) -> [String; 3] {
+        self.orb(request);
+        let mut masks = [[0u8; 6]; 3];
+        for y in (0..36).step_by(2) {
+            for x in (0..36).step_by(2) {
+                if self.rgba[(y * 36 + x) * 4 + 3] != 0 {
+                    masks[y / 12][x / 6] |= BRAILLE_BITS[y / 3 % 4][x / 3 % 2];
+                }
+            }
+        }
+        masks.map(|row| row.into_iter().map(braille).collect())
     }
 
     pub fn image(&mut self, request: &Request) -> Result<Arc<String>, String> {
@@ -717,6 +831,7 @@ mod tests {
     struct Case {
         request: Request,
         rgba_sha256: String,
+        text_sha256: String,
     }
 
     fn retained(art: &Artwork) -> usize {
@@ -736,6 +851,26 @@ mod tests {
                         + states.iter().map(|s| s.capacity() * 2).sum::<usize>()
                 }
             }
+    }
+
+    #[test]
+    fn text_art_matches_the_original_renderer() {
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../terminal-ui/fixtures/native-art.json"))
+                .unwrap();
+        let mut art = Artwork::default();
+        for case in cases {
+            let rows = match case.request.kind {
+                Kind::Intro => art.intro_rows(&case.request).join("\n"),
+                Kind::Orb => art.orb_rows(&case.request).join("\n"),
+            };
+            assert_eq!(
+                hex::encode(Sha256::digest(rows)),
+                case.text_sha256,
+                "{:?}",
+                case.request
+            );
+        }
     }
 
     #[test]

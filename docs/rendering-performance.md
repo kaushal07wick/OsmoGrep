@@ -32,11 +32,13 @@ OsmoGrep writes text and Kitty graphics to a terminal. Ghostty owns font shaping
 the GPU and PTY parsing; copying its GPU renderer or PTY read loop into this TUI
 would solve a different problem.
 
-On graphics terminals, Rust draws startup, draft editing, simple questions,
+On both graphics and text terminals, Rust draws startup, draft editing, simple questions,
 streaming text, the activity orb, completion times, and the Sessions list
 and preview. Sessions draws from the same workbench data as the TypeScript
 renderer and releases the Node process when it takes over. Markdown, links,
 selection, tools, complex graphemes and other panels can still start Node.
+Text terminals use the same projection for Braille artwork and colored cells
+for the input bar. Returning to a supported view after a turn releases Node.
 The limits decide which renderer runs. They never truncate the transcript.
 
 Startup draws before registering with the team mailbox. Registration still

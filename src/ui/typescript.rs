@@ -242,7 +242,6 @@ struct NodeRenderer {
     frames: Receiver<Result<String, String>>,
     directory: PathBuf,
     session: String,
-    overlay: bool,
 }
 
 impl NodeRenderer {
@@ -341,7 +340,6 @@ impl NodeRenderer {
             frames,
             directory,
             session,
-            overlay: false,
         })
     }
 }
@@ -375,17 +373,20 @@ pub struct TypeScriptUi {
     last_tail_activity: Option<(usize, usize, usize, usize)>,
     requested_size: (u16, u16),
     requested_scroll: (bool, usize),
-    artwork: super::art::Artwork,
 }
 
 impl TypeScriptUi {
     pub fn start() -> Result<Self, String> {
         let tmux_graphics = super::terminal::tmux_graphics_enabled();
+        let multiplexed = std::env::var_os("TMUX").is_some()
+            || std::env::var("TERM")
+                .is_ok_and(|term| term.starts_with("screen") || term.starts_with("tmux"));
+        let graphics = tmux_graphics || (!multiplexed && super::terminal::kitty_terminal());
         Ok(Self {
             tmux_graphics,
             pane_origin: (0, 0),
             node: None,
-            bootstrap: bootstrap::Bootstrap::default(),
+            bootstrap: bootstrap::Bootstrap::new(graphics),
             sequence: 0,
             previous: Vec::new(),
             images: Vec::new(),
@@ -402,7 +403,6 @@ impl TypeScriptUi {
             requested_size: (0, 0),
             requested_scroll: (true, usize::MAX),
             animation_interval_ms: None,
-            artwork: super::art::Artwork::default(),
         })
     }
 
@@ -730,21 +730,12 @@ impl TypeScriptUi {
         let can_start_native = self.node.as_ref().is_none_or(|node| {
             node.session != state.session.id
                 || self.pending_since.is_none()
-                    && (node.overlay
-                        || bootstrap::sessions_visible(state)
-                        || state.logs.iter().next().is_none() && state.ui.input.is_empty())
-        }) && std::env::var("OSMOGREP_UI").as_deref() != Ok("typescript")
-            && if std::env::var_os("TMUX").is_some()
-                || std::env::var("TERM")
-                    .is_ok_and(|term| term.starts_with("screen") || term.starts_with("tmux"))
-            {
-                self.tmux_graphics
-            } else {
-                super::terminal::kitty_terminal()
-            };
+                    // Keep an in-flight rich reply on one renderer until it settles.
+                    && (!state.ui.agent_running || bootstrap::sessions_visible(state))
+        }) && std::env::var("OSMOGREP_UI").as_deref() != Ok("typescript");
         let native = if can_start_native {
             if !state.ui.input.is_empty() || self.size != (width, height) {
-                self.artwork.clear();
+                self.bootstrap.artwork.clear();
             }
             self.bootstrap.try_render(
                 state,
@@ -766,7 +757,7 @@ impl TypeScriptUi {
             (frame, started)
         } else {
             if self.node.is_none() {
-                self.artwork.clear();
+                self.bootstrap.artwork.clear();
                 self.node = Some(NodeRenderer::start(
                     state.session.id.clone(),
                     self.tmux_graphics,
@@ -812,7 +803,6 @@ impl TypeScriptUi {
                 snapshot["nativePaper"] = json!(true);
                 snapshot["copiedCode"] = json!(self.copied_code);
                 let node = self.node.as_mut().unwrap();
-                node.overlay = state.ui.panel.is_some() || state.ui.experience.is_some();
                 node.input.try_send(snapshot).map_err(|e| e.to_string())?;
                 self.pending_since = Some(Instant::now());
             }
@@ -929,14 +919,16 @@ impl TypeScriptUi {
             frame.images.insert(0, paper);
         }
         if frame.native_art.is_empty() {
-            self.artwork.clear();
+            if frame.artwork.is_none() || self.node.is_some() {
+                self.bootstrap.artwork.clear();
+            }
         } else {
             for art in &frame.native_art {
                 frame.images.push(Preview {
                     id: art.id,
                     x: art.x,
                     y: art.y,
-                    sequence: self.artwork.image(art)?,
+                    sequence: self.bootstrap.artwork.image(art)?,
                     placement: None,
                 });
             }
