@@ -1,5 +1,8 @@
 //! Native rasterization of the approved artwork. Dimensions and retained buffers are bounded.
-use std::f64::consts::{PI, TAU};
+use std::{
+    f64::consts::{PI, TAU},
+    sync::LazyLock,
+};
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Deserialize;
@@ -97,15 +100,20 @@ enum Geometry {
     Lorenz([Vec<[f32; 3]>; 2]),
 }
 
+#[derive(Clone, Copy)]
+enum Dot {
+    Empty,
+    Neutral,
+    Orange,
+}
+
 #[derive(Default)]
 pub(super) struct Artwork {
-    mesh: Vec<[f32; 6]>,
     noise: Vec<f32>,
     geometry: Geometry,
     scene: Scene,
     depth: Vec<f32>,
-    shade: Vec<f32>,
-    orange: Vec<u8>,
+    dots: Vec<Dot>,
     rgba: Vec<u8>,
     size: (usize, usize),
     settled: bool,
@@ -232,46 +240,63 @@ fn life() -> Vec<Vec<[u8; 2]>> {
     states
 }
 
+const SEGMENTS: usize = 384;
+const SAMPLES: usize = 144;
+const POINTS: usize = SEGMENTS * SAMPLES;
+
+// Store the ring and its cross section separately instead of 55,296 expanded vertices.
+struct Segment {
+    cos: f64,
+    sin: f64,
+    center: f64,
+    radius: f64,
+}
+
+static RING: LazyLock<[Segment; SEGMENTS]> = LazyLock::new(|| {
+    std::array::from_fn(|u| {
+        let angle = u as f64 / SEGMENTS as f64 * TAU;
+        let (cos, sin) = (angle.cos(), angle.sin());
+        let (mut inner, mut outer): (f64, f64) = (1.5, 0.0);
+        for i in 0..256 {
+            let r = i as f64 / 256.0 * 1.5;
+            if pixel(cos * r, sin * r) != b'.' {
+                inner = inner.min(r);
+                outer = r;
+            }
+        }
+        Segment {
+            cos,
+            sin,
+            center: (outer + inner) / 2.0,
+            radius: (outer - inner) / 2.0,
+        }
+    })
+});
+
+static PROFILE: LazyLock<[(f64, f32, f32); SAMPLES]> = LazyLock::new(|| {
+    std::array::from_fn(|v| {
+        let b = v as f64 / SAMPLES as f64 * TAU;
+        (
+            b.cos(),
+            (0.16 * b.sin()) as f32,
+            (0.35 + 0.5 * b.sin().max(0.0)) as f32,
+        )
+    })
+});
+
 impl Artwork {
     pub fn clear(&mut self) {
         *self = Self::default();
     }
 
     fn prepare(&mut self, scene: Scene, morphing: bool) {
-        if self.mesh.is_empty() {
-            self.mesh = Vec::with_capacity(384 * 144);
-            for u in 0..384 {
-                let a = u as f64 / 384.0 * TAU;
-                let (ca, sa) = (a.cos(), a.sin());
-                let (mut inner, mut outer): (f64, f64) = (1.5, 0.0);
-                for i in 0..256 {
-                    let r = i as f64 / 256.0 * 1.5;
-                    if pixel(ca * r, sa * r) != b'.' {
-                        inner = inner.min(r);
-                        outer = r;
-                    }
-                }
-                for v in 0..144 {
-                    let b = v as f64 / 144.0 * TAU;
-                    let r = (outer + inner) / 2.0 + (outer - inner) / 2.0 * b.cos();
-                    self.mesh.push([
-                        (ca * r) as f32,
-                        (sa * r) as f32,
-                        (0.16 * b.sin()) as f32,
-                        (0.35 + 0.5 * b.sin().max(0.0)) as f32,
-                        f32::from(u8::from(pixel(ca * r, sa * r) == b'a')),
-                        1.0,
-                    ]);
-                }
-            }
-        }
         if !morphing {
             self.noise = Vec::new();
             self.geometry = Geometry::None;
             return;
         }
         if self.noise.is_empty() {
-            self.noise = (0..self.mesh.len())
+            self.noise = (0..POINTS)
                 .map(|i| fract((i as f64 * 127.1 + 311.7).sin() * 43758.5453) as f32)
                 .collect();
         }
@@ -287,7 +312,7 @@ impl Artwork {
     }
 
     fn target(&self, i: usize, seconds: f64) -> [f32; 6] {
-        let count = self.mesh.len() as f64;
+        let count = POINTS as f64;
         let (q, n) = (i as f64 / count, self.noise[i] as f64);
         let (x, y, z, shade, warm, alpha) = match self.scene {
             Scene::Horizon if q < 0.73 => {
@@ -384,16 +409,12 @@ impl Artwork {
             usize::from(request.width) * 12,
             usize::from(request.height) * 24,
         );
-        let size = width * height;
+        let stride = width / 2;
+        let samples = stride * (height / 2);
         if self.size != (width, height) {
             self.depth = Vec::new();
-            self.shade = Vec::new();
-            self.orange = Vec::new();
-            self.rgba = Vec::new();
-            self.depth = vec![f32::NEG_INFINITY; size];
-            self.shade = vec![0.0; size];
-            self.orange = vec![0; size];
-            self.rgba = vec![0; size * 4];
+            self.dots = vec![Dot::Empty; samples];
+            self.rgba = vec![0; width * height * 4];
             self.size = (width, height);
             self.settled = false;
         }
@@ -401,15 +422,9 @@ impl Artwork {
         let morph = smooth(0.12, 0.38, t) * (1.0 - smooth(0.64, 0.94, t));
         if request.elapsed < 10_000 || !self.settled {
             self.prepare(request.scene, morph > 0.0);
-            if self.depth.len() != size {
-                self.depth = vec![f32::NEG_INFINITY; size];
-            }
-            if self.orange.len() != size {
-                self.orange = vec![0; size];
-            }
+            self.depth.resize(samples, f32::NEG_INFINITY);
             self.depth.fill(f32::NEG_INFINITY);
-            self.shade.fill(0.0);
-            self.orange.fill(0);
+            self.dots.fill(Dot::Empty);
             let turns = smooth(0.07, 0.38, t) + smooth(0.64, 0.95, t);
             let yaw = if turns == 2.0 { 0.0 } else { TAU * turns };
             let pitch = 0.15 * yaw.sin()
@@ -425,19 +440,30 @@ impl Artwork {
                 * (1.0 + 0.025 * (TAU * t).sin() * morph)
                 * (width as f64 / 2.7).min(height as f64 / 2.5);
             let curl = 0.18 * (PI * morph).sin() * (PI * t).sin();
-            for i in 0..self.mesh.len() {
-                let points = self.mesh[i];
+            let mix = |a: f32, b: f32| f64::from(a) * (1.0 - morph) + f64::from(b) * morph;
+            let (ring, profile) = (&*RING, &*PROFILE);
+            for i in 0..POINTS {
+                let segment = &ring[i / SAMPLES];
+                let (cos, z, shade) = profile[i % SAMPLES];
+                let r = segment.center + segment.radius * cos;
+                let (rx, ry) = (segment.cos * r, segment.sin * r);
                 let target = if morph > 0.0 {
                     self.target(i, request.elapsed as f64 / 1000.0)
                 } else {
-                    points
+                    [0.0; 6]
                 };
-                let angle = curl * (i as f64 * 2.399963).sin();
-                let mx = f64::from(points[0]) * (1.0 - morph) + f64::from(target[0]) * morph;
-                let my = f64::from(points[1]) * (1.0 - morph) + f64::from(target[1]) * morph;
-                let x = mx * angle.cos() - my * angle.sin();
-                let y = mx * angle.sin() + my * angle.cos();
-                let z = f64::from(points[2]) * (1.0 - morph) + f64::from(target[2]) * morph;
+                let mx = mix(rx as f32, target[0]);
+                let my = mix(ry as f32, target[1]);
+                let (x, y) = if curl == 0.0 {
+                    (mx, my)
+                } else {
+                    let angle = curl * (i as f64 * 2.399963).sin();
+                    (
+                        mx * angle.cos() - my * angle.sin(),
+                        mx * angle.sin() + my * angle.cos(),
+                    )
+                };
+                let z = mix(z, target[2]);
                 let xx = x * cy + z * sy;
                 let zz = z * cy - x * sy;
                 let yy = y * cx - zz * sx;
@@ -445,36 +471,38 @@ impl Artwork {
                 let perspective = 4.0 / (4.0 - rotated_z);
                 let px = (width as f64 / 2.0 + xx * scale * perspective).floor() as i64;
                 let py = (height as f64 / 2.0 + yy * scale * perspective).floor() as i64;
-                let alpha = 1.0 - morph + f64::from(target[5]) * morph;
+                let alpha = mix(1.0, target[5]);
                 if alpha < 0.05 {
                     continue;
                 }
-                let illumination =
-                    (f64::from(points[3]) * (1.0 - morph) + f64::from(target[3]) * morph) * alpha;
-                for dy in 0..2 {
-                    for dx in 0..2 {
-                        let (ax, ay) = (px + dx, py + dy);
-                        if ax < 0 || ay < 0 || ax >= width as i64 || ay >= height as i64 {
-                            continue;
-                        }
-                        let at = ay as usize * width + ax as usize;
-                        if rotated_z > f64::from(self.depth[at]) {
-                            self.depth[at] = rotated_z as f32;
-                            self.shade[at] = illumination as f32;
-                            self.orange[at] = u8::from(
-                                f64::from(points[4]) * (1.0 - morph) + f64::from(target[4]) * morph
-                                    > 0.45,
-                            );
-                        }
-                    }
+                // Only the even x/y sample of each projected 2x2 square reaches the PNG.
+                let x = (px + 1).div_euclid(2) as usize;
+                let y = (py + 1).div_euclid(2) as usize;
+                if x >= stride || y >= height / 2 {
+                    continue;
                 }
+                let at = y * stride + x;
+                if rotated_z <= f64::from(self.depth[at]) {
+                    continue;
+                }
+                self.depth[at] = rotated_z as f32;
+                let illumination = (mix(shade, target[3]) * alpha) as f32;
+                let threshold = (BAYER[(y % 4) * 4 + x % 4] as f32 + 0.5) / 16.0;
+                // Even a discarded foreground sample occludes dots behind it.
+                self.dots[at] = if illumination <= threshold {
+                    Dot::Empty
+                } else if morph > 0.0
+                    && mix(u8::from(pixel(rx, ry) == b'a') as f32, target[4]) > 0.45
+                {
+                    Dot::Orange
+                } else {
+                    Dot::Neutral
+                };
             }
             self.settled = request.elapsed >= 10_000;
             if self.settled {
-                self.mesh = Vec::new();
                 self.noise = Vec::new();
                 self.depth = Vec::new();
-                self.orange = Vec::new();
                 self.geometry = Geometry::None;
             }
         }
@@ -494,13 +522,12 @@ impl Artwork {
         for y in (0..height).step_by(2) {
             for x in (0..width).step_by(2) {
                 let at = y * width + x;
-                if f64::from(self.shade[at])
-                    <= (BAYER[(y / 2 % 4) * 4 + x / 2 % 4] as f64 + 0.5) / 16.0
-                {
+                let dot = self.dots[(y / 2) * stride + x / 2];
+                if matches!(dot, Dot::Empty) {
                     continue;
                 }
                 let warm = if morph > 0.0 {
-                    f64::from(self.orange[at])
+                    f64::from(u8::from(matches!(dot, Dot::Orange)))
                 } else {
                     let delta = (y as f64 - height as f64 / 2.0)
                         .atan2(x as f64 - width as f64 / 2.0)
@@ -680,11 +707,9 @@ mod tests {
     }
 
     fn retained(art: &Artwork) -> usize {
-        art.mesh.capacity() * std::mem::size_of::<[f32; 6]>()
-            + art.noise.capacity() * 4
+        art.noise.capacity() * 4
             + art.depth.capacity() * 4
-            + art.shade.capacity() * 4
-            + art.orange.capacity()
+            + art.dots.capacity() * std::mem::size_of::<Dot>()
             + art.rgba.capacity()
             + art.last.as_ref().map_or(0, |(_, value)| value.capacity())
             + match &art.geometry {
@@ -719,13 +744,13 @@ mod tests {
                 case.request
             );
             assert!(
-                retained(&art) <= 10 * 1024 * 1024,
+                retained(&art) <= 4 * 1024 * 1024,
                 "Native artwork buffers exceeded their budget: {}",
                 retained(&art)
             );
             if case.request.kind == Kind::Intro && case.request.elapsed >= 10_000 {
                 assert!(
-                    retained(&art) < 4 * 1024 * 1024,
+                    retained(&art) < 2 * 1024 * 1024,
                     "Settled artwork retained discarded scene geometry"
                 );
             }
