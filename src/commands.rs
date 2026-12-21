@@ -485,7 +485,7 @@ fn help(state: &mut AgentState) {
 fn clear_logs(state: &mut AgentState) {
     state.logs.clear();
     state.ui.diff_active = false;
-    state.ui.diff_snapshot.clear();
+    state.ui.set_diff_snapshot(Vec::new());
     state.ui.transcript_selection = None;
     state.ui.exec_scroll = usize::MAX;
     state.ui.exec_scroll_max = usize::MAX;
@@ -930,7 +930,7 @@ fn undo_last_change(state: &mut AgentState) {
     }
 
     state.ui.diff_active = true;
-    state.ui.diff_snapshot = vec![last.clone()];
+    state.ui.set_diff_snapshot(vec![last.clone()]);
     log(
         state,
         LogLevel::Success,
@@ -946,13 +946,13 @@ fn show_session_diff(state: &mut AgentState) {
     }
 
     state.ui.diff_active = true;
-    state.ui.diff_snapshot = state.session_changes.clone();
+    state.ui.set_diff_snapshot(state.session_changes.clone());
     log(
         state,
         LogLevel::Info,
         format!(
             "Showing {} session change(s).",
-            state.ui.diff_snapshot.len()
+            state.ui.diff_snapshot().len()
         ),
     );
 }
@@ -2742,7 +2742,7 @@ mod tests {
             after: "print('hello')\n".into(),
         };
         state.ui.diff_active = true;
-        state.ui.diff_snapshot.push(change.clone());
+        state.ui.set_diff_snapshot(vec![change.clone()]);
         state.session_changes.push(change.clone());
         state.undo_stack.push(change);
         state
@@ -2762,7 +2762,7 @@ mod tests {
         clear_logs(&mut state);
 
         assert!(!state.ui.diff_active);
-        assert!(state.ui.diff_snapshot.is_empty());
+        assert!(state.ui.diff_snapshot().is_empty());
         assert!(state.ui.transcript_selection.is_none());
         assert!(state.ui.follow_tail);
         assert_eq!(state.ui.exec_scroll, usize::MAX);
@@ -2777,7 +2777,7 @@ mod tests {
 
         super::show_session_diff(&mut state);
         assert!(state.ui.diff_active);
-        assert_eq!(state.ui.diff_snapshot[0].after, "print('hello')\n");
+        assert_eq!(state.ui.diff_snapshot()[0].after, "print('hello')\n");
     }
 
     #[test]

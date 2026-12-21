@@ -1,3 +1,4 @@
+import { TranscriptWindow } from './history.ts';
 import {sourceLinks} from './source-links.ts';
 import {workspaceFrame,type WorkspaceView} from './experience.ts';
 import {type AccountIdentity} from './account.ts';
@@ -9,7 +10,7 @@ import { introFrame, introPng, releaseIntro } from './intro.ts';
 import { drawPanel, permissionLines, updateLines, type ReleaseView, type PanelView } from './panels.ts';
 import type {Scene} from './scenes.ts';
 import {statusLayout,activity,type StatusEntry} from './chrome.ts';
-import {diffLines,toolRows,highlightTranscript,selectedTranscript,type TranscriptSelection,type FileDiff} from './transcript.ts';
+import {diffLines,toolRows,highlightTranscript,type TranscriptSelection,type FileDiff} from './transcript.ts';
 import {webLinks} from './links.ts';
 import {paperRow,paperColors,paperGraphic} from './paper.ts';
 import {orb,activityInfo,completionLine} from './activity.ts';
@@ -106,7 +107,42 @@ function inputLines(text: string, cursor: number, width: number) {
   return { lines, ranges, position };
 }
 
-export function render(v: View): Rendered {
+export type Snapshot = Omit<View, 'logs' | 'diffs'> & {
+  logs?: View['logs'];
+  appendLogs?: View['logs'];
+  logCount?: number;
+  diffs?: View['diffs'];
+};
+
+export function createRenderer(): (v: Snapshot) => Rendered {
+  let logs: View['logs'] = [], diffs: View['diffs'] = [], account: View['account'] = null;
+  const history = new TranscriptWindow();
+  return v => {
+    if (v.logs) logs = v.logs.slice();
+    if (v.appendLogs) {
+      const keep = (v.logCount ?? 0) - v.appendLogs.length;
+      if (keep <= 0 || keep > logs.length) throw new Error('Invalid transcript delta');
+      if (keep < logs.length) logs = logs.slice(-keep);
+      logs.push(...v.appendLogs);
+    }
+    if (v.diffs) diffs = v.diffs;
+    if (diffs.length && (v.diffs || v.logs || v.appendLogs)) {
+      // The ring can shift anchors without changing any diff body.
+      const next = diffs.map(diff => {
+        if (diff.preview || diff.streaming) return diff;
+        const marker = '└ edited ' + diff.file;
+        const index = logs.findLastIndex(log => log.kind !== 'Peer' && log.text.trim() === marker);
+        const afterLog = index < 0 ? null : index;
+        return afterLog === diff.afterLog ? diff : {...diff, afterLog};
+      });
+      if (next.some((diff, i) => diff !== diffs[i])) diffs = next;
+    }
+    if ('account' in v) account = v.account;
+    return render({ ...v, logs, diffs, account }, history);
+  };
+}
+
+export function render(v: View, history = new TranscriptWindow()): Rendered {
   const w = Math.max(1, Math.min(1000, v.width)), h = Math.max(1, Math.min(500, v.height));
   const gutter = w >= 40 ? 1 : 0, width = Math.max(1, w - gutter * 2);
   const light = v.theme === 'light';
@@ -203,78 +239,83 @@ export function render(v: View): Rendered {
   const approvalRows=v.approval?permissionLines(v.approval.tool,v.approval.args,v.approval.selected??0,width,accent,light,h<32):v.release?updateLines(v.release,width,accent,light,h<40):[];
   const approvalHeight=Math.min(approvalRows.length,Math.max(0,Math.max(0,execution.height-3)));
   execution.height=Math.max(0,execution.height-(approvalHeight?approvalHeight+1:0));
-  const transcript: string[] = [];
-  const insertedDiffs=new Set<FileDiff>();
-  const codeCopies:CodeCopy[]=[];
-  const expandActions: {row:number;label:string;start:number}[] = [];
-  const expandAction = (hidden?: number, start = transcript.length) => {
-    const label = v.expandTools ? 'Show less' : hidden == null ? 'Show more' : `Show more · ${hidden} more lines`;
-    expandActions.push({row:transcript.length,label,start});
-    transcript.push(accent + '  ' + label + reset);
-  };
-  const appendMarkdown = (text: string, fold = true) => {
-    const from=transcript.length;
-    const block = cachedCodeBlocks(text,Math.max(1,width-pad*2),light,text=>markdown(text,width-pad*2),v.copiedCode,accent,paperGraphics);
-    const large = fold && block.rows.length > 32;
-    const shown = large && !v.expandTools ? block.rows.slice(0,32) : block.rows;
-    codeCopies.push(...block.copies.filter(copy => copy.row < shown.length).map(copy => ({
-      ...copy,row:copy.row+transcript.length,height:Math.min(copy.height,shown.length-copy.row),
-    })));
-    transcript.push(...shown);
-    if (large) expandAction(block.rows.length - 32,from);
-  };
-  const appendDiff = (diff: FileDiff) => {
-    const from=transcript.length,rows=diffLines(diff,Math.max(1,width-pad*2),light,!!v.expandTools);
-    transcript.push(...rows);
-    if (/^Show (more|less)$/.test(stripTerminalSequences(rows.at(-1)??'').trim())) {
-      transcript.pop();
-      expandAction(undefined,from);
-    }
-  };
-  const logRows:number[]=[];
-  let paragraph: string[] = [];
-  const flush = () => { if (paragraph.length) { appendMarkdown(paragraph.join('\n')); paragraph = []; } };
-  for (let i = 0; i < v.logs.length; i++) {
-    logRows[i]=transcript.length;
-    const firstLog=i;
-    const entry = v.logs[i]!; const text = clean(entry.text);
-    if (entry.kind === 'Peer') {
-      continue;
-    } else if (v.streaming && i >= (v.streamingStart??0)) {
-      paragraph.push(stripTerminalSequences(entry.text));
-    } else if (text.startsWith('USER|')) {
-      flush(); logRows[i]=transcript.length; let command = text.slice(5), prefix = '❯ ';
-      if (v.logs[i + 1]?.text === 'SHELL : $ ' + command) { i++; prefix = '$ '; }
-      transcript.push('', ...wrapTextWithAnsi(accent + prefix + reset + fg + bold(command) + reset, Math.max(1, width - pad * 2)), '');
-    } else if (text.startsWith('· Finished in ')) {
-      flush();transcript.push('',dim+(completionLine(text,Math.max(1,width-pad*2))??text)+reset);
-    } else if (text.trimStart().startsWith('└ ')) {
-      flush();const results=[text];
+  const style = JSON.stringify([width, light, accent, paperGraphics, v.expandTools]);
+  const layoutTurn = (first: number, end: number, tail: boolean) => {
+    const transcript: string[] = [];
+    const codeCopies:CodeCopy[]=[];
+    const expandActions: {row:number;label:string;start:number}[] = [];
+    const expandAction = (hidden?: number, start = transcript.length) => {
+      const label = v.expandTools ? 'Show less' : hidden == null ? 'Show more' : `Show more · ${hidden} more lines`;
+      expandActions.push({row:transcript.length,label,start});
+      transcript.push(accent + '  ' + label + reset);
+    };
+    const appendMarkdown = (text: string, fold = true) => {
       const from=transcript.length;
-      while(v.logs[i+1]?.text.trimStart().startsWith('└ '))results.push(clean(v.logs[++i]!.text));
-      const output = toolRows(results, Math.max(1, width-pad*2), dim, !!v.expandTools);
-      transcript.push(...output.rows);
-      if (output.count > 3) expandAction(output.count - 3, from);
-    } else if (text.startsWith('● ') || text.trimStart().startsWith('└ ') || text.startsWith('· ') || entry.level !== 'Info') {
-      flush();
-      const color = entry.level === 'Error' ? rgb(230, 100, 100) : entry.level === 'Warn' ? rgb(225, 185, 75) : text.startsWith('● ') ? accent : dim;
-      transcript.push(...wrapTextWithAnsi(color + text + reset, Math.max(1, width - pad * 2)));
-    } else { paragraph.push(stripTerminalSequences(entry.text).replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g,'')); }
-    for(const diff of v.diffs)if(diff.afterLog!=null&&diff.afterLog>=firstLog&&diff.afterLog<=i){
-      flush();appendDiff(diff);insertedDiffs.add(diff);
+      const block = cachedCodeBlocks(text,Math.max(1,width-pad*2),light,text=>markdown(text,width-pad*2),v.copiedCode,accent,paperGraphics);
+      const large = fold && block.rows.length > 32;
+      const shown = large && !v.expandTools ? block.rows.slice(0,32) : block.rows;
+      codeCopies.push(...block.copies.filter(copy => copy.row < shown.length).map(copy => ({
+        ...copy,row:copy.row+transcript.length,height:Math.min(copy.height,shown.length-copy.row),
+      })));
+      transcript.push(...shown);
+      if (large) expandAction(block.rows.length - 32,from);
+    };
+    const appendDiff = (diff: FileDiff) => {
+      const from=transcript.length,rows=diffLines(diff,Math.max(1,width-pad*2),light,!!v.expandTools);
+      transcript.push(...rows);
+      if (/^Show (more|less)$/.test(stripTerminalSequences(rows.at(-1)??'').trim())) {
+        transcript.pop();
+        expandAction(undefined,from);
+      }
+    };
+    const logRows:number[]=[];
+    let paragraph: string[] = [];
+    const flush = () => { if (paragraph.length) { appendMarkdown(paragraph.join('\n')); paragraph = []; } };
+    for (let i = first; i < end; i++) {
+      logRows[i-first]=transcript.length;
+      const firstLog=i;
+      const entry = v.logs[i]!; const text = clean(entry.text);
+      if (entry.kind === 'Peer') {
+        continue;
+      } else if (v.streaming && i >= (v.streamingStart??0)) {
+        paragraph.push(stripTerminalSequences(entry.text));
+      } else if (text.startsWith('USER|')) {
+        flush(); logRows[i-first]=transcript.length; let command = text.slice(5), prefix = '❯ ';
+        if (i + 1 < end && v.logs[i + 1]?.text === 'SHELL : $ ' + command) { i++; prefix = '$ '; }
+        transcript.push('', ...wrapTextWithAnsi(accent + prefix + reset + fg + bold(command) + reset, Math.max(1, width - pad * 2)), '');
+      } else if (text.startsWith('· Finished in ')) {
+        flush();transcript.push('',dim+(completionLine(text,Math.max(1,width-pad*2))??text)+reset);
+      } else if (text.trimStart().startsWith('└ ')) {
+        flush();const results=[text];
+        const from=transcript.length;
+        while(i + 1 < end && v.logs[i+1]?.text.trimStart().startsWith('└ '))results.push(clean(v.logs[++i]!.text));
+        const output = toolRows(results, Math.max(1, width-pad*2), dim, !!v.expandTools);
+        transcript.push(...output.rows);
+        if (output.count > 3) expandAction(output.count - 3, from);
+      } else if (text.startsWith('● ') || text.trimStart().startsWith('└ ') || text.startsWith('· ') || entry.level !== 'Info') {
+        flush();
+        const color = entry.level === 'Error' ? rgb(230, 100, 100) : entry.level === 'Warn' ? rgb(225, 185, 75) : text.startsWith('● ') ? accent : dim;
+        transcript.push(...wrapTextWithAnsi(color + text + reset, Math.max(1, width - pad * 2)));
+      } else { paragraph.push(stripTerminalSequences(entry.text).replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g,'')); }
+      for(const diff of v.diffs)if(diff.afterLog!=null&&diff.afterLog>=firstLog&&diff.afterLog<=i){
+        flush();appendDiff(diff);
+      }
     }
-  }
-  if(v.streaming||v.stream){
-    appendMarkdown([...paragraph,v.stream+'▍'].join('\n'),false);
-    paragraph=[];
-  } else flush();
-  for(const diff of v.diffs)if(!insertedDiffs.has(diff))appendDiff(diff);
-  if (v.plan.length) transcript.push('', ...v.plan.map(p => `${p.done ? '✓' : p.active ? '›' : '·'} ${clean(p.text)}`));
-  const contentHeight=Math.max(0,execution.height-(v.expandTools&&expandActions.length?1:0));
-  const maxScroll = Math.max(0, transcript.length - contentHeight);
-  const jump=v.jumpLog==null?null:logRows[Math.min(v.jumpLog,logRows.length-1)]??0;
-  const start = jump!=null?Math.min(maxScroll,jump):v.followTail ? maxScroll : Math.max(0,Math.min(maxScroll,v.scrollTop??maxScroll-v.scroll));
-  transcript.slice(start, start + contentHeight).forEach((line, i) => {
+    if(tail && (v.streaming || v.stream)){
+      appendMarkdown([...paragraph,v.stream+'▍'].join('\n'),false);
+      paragraph=[];
+    } else flush();
+    if (tail) {
+      for (const diff of v.diffs) {
+        if (diff.afterLog == null || !v.logs[diff.afterLog] || v.logs[diff.afterLog]?.kind === 'Peer') appendDiff(diff);
+      }
+    }
+    if (tail && v.plan.length) transcript.push('', ...v.plan.map(p => `${p.done ? '✓' : p.active ? '›' : '·'} ${clean(p.text)}`));
+    return { rows: transcript, logRows, codeCopies, expandActions };
+  };
+  const {rows: visibleRows, length, codeCopies, expandActions, selectionText, contentHeight, maxScroll, start} =
+    history.read(v, execution.height, style, layoutTurn);
+  visibleRows.forEach((line, i) => {
     const sources=sourceLinks(line,light);
     const marked=webLinks(sources.text,light);
     put(execution.y+i,highlightTranscript(marked.text,start+i,v.transcriptSelection,light),gutter+pad,width-pad*2);
@@ -313,7 +354,7 @@ export function render(v: View): Rendered {
 
   let artwork: Rect | null = null;
   const introElapsed = v.preferences?.reduce_motion ? introDuration : v.introElapsed ?? v.elapsed;
-  if (!conversationStarted && v.preferences?.ambient_art!==false && !v.panel && !value && !v.masked && !transcript.length && !v.running && !v.permission && !v.update && !v.workspaceStatus && !v.voice && !v.commands.length
+  if (!conversationStarted && v.preferences?.ambient_art!==false && !v.panel && !value && !v.masked && !length && !v.running && !v.permission && !v.update && !v.workspaceStatus && !v.voice && !v.commands.length
     && width >= 36 && execution.height >= 16) {
     const clearance=Math.max(3,Math.min(6,Math.floor(execution.height*.15)));
     const height = Math.min(26, execution.height-clearance-1), columns = Math.min(56, height*2, width-6);
@@ -480,8 +521,8 @@ export function render(v: View): Rendered {
     cursor: { x: Math.min(w - 1, gutter + pad + 2 + input.position.x), y: Math.min(h - 1, textY + input.position.y - topLine) },
     ...(showPaper && v.nativePaper ? { paperLight: light } : {}),
     images, controls, ...(nativeArt.length?{nativeArt}:{}),
-    transcript:{x:gutter+pad,y:execution.y,width:Math.max(1,width-pad*2),height:execution.height,start,maxScroll,scrollbar,lineWidths:transcript.slice(start,start+contentHeight).map(line=>Math.min(Math.max(1,width-pad*2),visibleWidth(line)))},
-    jumpedLog:jump!=null?v.jumpLog??undefined:undefined,
-    selectionText:selectedTranscript(transcript,v.transcriptSelection),
+    transcript:{x:gutter+pad,y:execution.y,width:Math.max(1,width-pad*2),height:execution.height,start,maxScroll,scrollbar,lineWidths:visibleRows.map(line=>Math.min(Math.max(1,width-pad*2),visibleWidth(line)))},
+    jumpedLog:v.jumpLog??undefined,
+    selectionText,
   };
 }

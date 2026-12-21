@@ -539,10 +539,10 @@ fn execution_lines(state: &AgentState, width: u16) -> Vec<Line<'static>> {
         }
     }
 
-    if state.ui.diff_active && !state.ui.diff_snapshot.is_empty() {
+    if state.ui.diff_active && !state.ui.diff_snapshot().is_empty() {
         let rendered_diffs: Vec<_> = state
             .ui
-            .diff_snapshot
+            .diff_snapshot()
             .iter()
             .map(|snap| {
                 crate::ui::diff::Diff::from_texts(
@@ -559,7 +559,7 @@ fn execution_lines(state: &AgentState, width: u16) -> Vec<Line<'static>> {
         lines.push(Line::from(""));
         lines.push(Line::from(vec![
             Span::styled(
-                format!("Changes ({})", state.ui.diff_snapshot.len()),
+                format!("Changes ({})", state.ui.diff_snapshot().len()),
                 Style::default().fg(p.fg_main).add_modifier(Modifier::BOLD),
             ),
             Span::raw("  "),
@@ -582,7 +582,7 @@ fn execution_lines(state: &AgentState, width: u16) -> Vec<Line<'static>> {
 
         for (idx, diff) in rendered_diffs.iter().enumerate() {
             lines.extend(crate::ui::diff::render_diff(diff, width));
-            if idx + 1 < state.ui.diff_snapshot.len() {
+            if idx + 1 < state.ui.diff_snapshot().len() {
                 lines.push(Line::from(Span::styled(
                     "─".repeat(width.saturating_sub(1) as usize),
                     Style::default().fg(Color::Rgb(70, 70, 70)),

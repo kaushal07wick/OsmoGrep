@@ -517,6 +517,16 @@ try:
     assert save_lifecycle('code_visible')['compatibility_renderers'] == 1
     wait_for(lambda: lifecycle_sample()['compatibility_renderers'] == 0)
     assert save_lifecycle('code_idle')['compatibility_renderers'] == 0
+    typed = len(transcript)
+    send(b'draft')
+    wait_for(lambda:b'draft' in plain(transcript[typed:]))
+    assert b'\x1b_G' not in transcript[typed:], 'typing must leave Kitty placements intact'
+    assert save_lifecycle('typing_over_code')['compatibility_renderers'] == 0
+    erased = len(transcript)
+    send(b'\x7f' * 5)
+    wait_for(lambda:b'explain this codebase' in plain(transcript[erased:]))
+    assert lifecycle_sample()['compatibility_renderers'] == 0
+    result['native_typing_over_rich_history']=True
     hover = len(transcript)
     send(b'\x1b[<35;159;1M')
     wait_for(lambda: ' ‹ '.encode() in transcript[hover:])

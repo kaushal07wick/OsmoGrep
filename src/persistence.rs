@@ -412,7 +412,7 @@ pub fn new_session(state: &mut AgentState) -> Result<(), String> {
     state.ui.reviewed_hunks.clear();
     state.ui.experience = None;
     state.ui.diff_active = false;
-    state.ui.diff_snapshot.clear();
+    state.ui.set_diff_snapshot(Vec::new());
     state.usage.prompt_tokens = 0;
     state.usage.completion_tokens = 0;
     save(state)

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setCapabilities, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
-import { clean, render, type View } from './renderer.ts';
+import { clean, render, createRenderer, type View } from './renderer.ts';
 import { introDuration, websiteMark } from './brand.ts';
 import { siteLogo } from './site-art.ts';
 import { introFrame, introPng } from './intro.ts';
@@ -363,4 +363,56 @@ test('source errors offer guarded actions and search jumps acknowledge their log
  const jumped=render({...fixture(),followTail:false,logs:Array.from({length:80},(_,i)=>({text:`USER|request ${i}`,level:'Info'})),jumpLog:10});
  assert.equal(jumped.jumpedLog,10);assert.ok(jumped.transcript!.start<jumped.transcript!.maxScroll);
  const error=render({...fixture(),logs:[{text:'src/main.rs:24:3: error: invalid type',level:'Error'}]});assert.ok(error.controls?.some(c=>c.id==='source'&&JSON.parse(c.label!).path==='src/main.rs'));
+});
+
+test('revision snapshots retain unchanged content and clear it on explicit empty updates',()=>{
+ const renderNext=createRenderer();
+ const full={...fixture(),logs:[{text:'cached response',level:'Info'}],diffs:[]};
+ assert.match(renderNext(full).rows.map(stripTerminalSequences).join('\n'),/cached response/);
+ const {logs,diffs,...metadata}=full;
+ assert.match(renderNext({...metadata,input:'typing'} as View).rows.map(stripTerminalSequences).join('\n'),/cached response/);
+ assert.doesNotMatch(renderNext({...full,logs:[]}).rows.map(stripTerminalSequences).join('\n'),/cached response/);
+});
+
+test('revision snapshots retain the signed-in identity and clear it on logout',()=>{
+ const renderNext=createRenderer();
+ const full={...fixture(),account:{id:'fixture',name:'Fixture Account',avatar:null}};
+ assert.match(renderNext(full).rows.map(stripTerminalSequences).join('\n'),/Fixture Account/);
+ const {account,...metadata}=full;
+ assert.match(renderNext(metadata).rows.map(stripTerminalSequences).join('\n'),/Fixture Account/);
+ assert.doesNotMatch(renderNext({...full,account:null}).rows.map(stripTerminalSequences).join('\n'),/Fixture Account/);
+});
+
+test('incremental history matches full frames through appends, scroll, selections and rollover', () => {
+  const next = createRenderer();
+  const line = (text: string) => ({text, level: 'Info'});
+  const logs = Array.from({length: 24}, (_, i) => [
+    line('USER|task ' + i), line('\x60\x60\x60ts\nconst n = ' + i + ';\n\x60\x60\x60'), line('· Finished in 3s')
+  ]).flat();
+  const full = {...fixture(), userTurns: 24, width: 72, height: 18, logs};
+  const {logs: _, diffs, ...meta} = full;
+  assert.deepEqual(next(full), render(full));
+  const frames: Partial<View>[] = [
+    {followTail: false, scroll: 20}, {jumpLog: 3}, {followTail: false, scrollTop: 1},
+    {transcriptSelection: [[55, 4], [1, 2]]}, {width: 42, theme: 'light'},
+    {expandTools: true}, {copiedCode: 'const n = 23;'}, {streaming: true, streamingStart: logs.length, stream: 'pending'},
+  ];
+  for (const change of frames) assert.deepEqual(next({...meta, ...change}), render({...full, ...change}));
+  const added = [line('USER|another task'), line('working')];
+  const rolled = logs.slice(added.length).concat(added);
+  assert.deepEqual(next({...meta, appendLogs: added, logCount: logs.length}), render({...full, logs: rolled}));
+  assert.deepEqual(next({...meta, followTail:false, scrollTop:0}), render({...full, logs:rolled, followTail:false, scrollTop:0}));
+  assert.throws(() => next({...meta, appendLogs: added, logCount: 5000}), /Invalid transcript delta/);
+});
+
+test('a later edit marker positions the retained diff and a clear removes its anchor', () => {
+  const next = createRenderer();
+  const diff = {file: 'a.rs', lines: [{text:'new line', kind:'Added', newLine:1}]};
+  const full = {...fixture(), logs:[{text:'USER|start',level:'Info'}], diffs:[diff]};
+  const {logs, diffs, ...meta} = full;
+  next(full);
+  const added = [{text:'└ edited a.rs', level:'Info'}, {text:'response',level:'Info'}];
+  assert.deepEqual(next({...meta, appendLogs:added, logCount:3}),
+    render({...full, logs:[...logs,...added], diffs:[{...diff,afterLog:1}]}));
+  assert.deepEqual(next({...meta, logs:[]}), render({...full,logs:[]}));
 });

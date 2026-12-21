@@ -15,7 +15,7 @@ pub enum InputMode {
     ApiKey,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum LogLevel {
     Info,
     Success,
@@ -23,21 +23,23 @@ pub enum LogLevel {
     Error,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 pub struct LogLine {
     pub kind: LogKind,
     pub level: LogLevel,
     pub text: String,
+    #[serde(skip)]
     pub at: Instant,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum LogKind {
     Output,
     Peer,
 }
 
 pub struct LogBuffer {
+    revision: u64,
     logs: VecDeque<LogLine>,
 }
 
@@ -45,10 +47,12 @@ impl LogBuffer {
     pub fn new() -> Self {
         Self {
             logs: VecDeque::with_capacity(MAX_LOGS),
+            revision: 0,
         }
     }
 
     pub fn clear(&mut self) {
+        self.revision = self.revision.wrapping_add(1);
         self.logs.clear();
     }
 
@@ -61,6 +65,7 @@ impl LogBuffer {
     }
 
     fn push_kind(&mut self, level: LogLevel, text: String, kind: LogKind) {
+        self.revision = self.revision.wrapping_add(1);
         if self.logs.len() >= MAX_LOGS {
             self.logs.pop_front();
         }
@@ -73,7 +78,11 @@ impl LogBuffer {
         });
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = &LogLine> {
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = &LogLine> + ExactSizeIterator {
         self.logs.iter()
     }
 }
@@ -132,7 +141,8 @@ pub struct UiState {
     pub hint: Option<String>,
     pub autocomplete: Option<String>,
     pub diff_active: bool,
-    pub diff_snapshot: Vec<DiffSnapshot>,
+    diff_snapshot: Vec<DiffSnapshot>,
+    diff_revision: u64,
     pub command_items: Vec<CommandItem>,
     pub command_selected: usize,
     pub last_activity: Instant,
@@ -215,6 +225,7 @@ impl Default for UiState {
             autocomplete: None,
             diff_active: false,
             diff_snapshot: Vec::new(),
+            diff_revision: 0,
             command_items: Vec::new(),
             command_selected: 0,
             last_activity: Instant::now(),
@@ -473,15 +484,28 @@ pub struct PlanItem {
     pub active: bool,
 }
 
+impl UiState {
+    pub fn diff_snapshot(&self) -> &[DiffSnapshot] {
+        &self.diff_snapshot
+    }
+    pub fn diff_revision(&self) -> u64 {
+        self.diff_revision
+    }
+    pub fn set_diff_snapshot(&mut self, diffs: Vec<DiffSnapshot>) {
+        self.diff_snapshot = diffs;
+        self.diff_revision = self.diff_revision.wrapping_add(1);
+    }
+}
+
 impl AgentState {
     pub fn discard_diff_preview(&mut self) {
         if self
             .ui
-            .diff_snapshot
+            .diff_snapshot()
             .iter()
             .any(|diff| diff.tool.starts_with("preview:"))
         {
-            self.ui.diff_snapshot.clear();
+            self.ui.set_diff_snapshot(Vec::new());
             self.ui.diff_active = false;
         }
     }

@@ -8,7 +8,7 @@ use std::{
     time::Duration,
 };
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Identity {
     pub id: String,
     pub name: String,

@@ -19,6 +19,7 @@ pub struct TuiRuntime {
     files: super::files::Viewer,
     frame: FrameClock,
     dirty: bool,
+    input_revision: Option<u64>,
     input_rect: Rect,
     exec_rect: Rect,
     typescript: Option<super::typescript::TypeScriptUi>,
@@ -47,6 +48,7 @@ impl Default for TuiRuntime {
             files: super::files::Viewer::default(),
             frame: FrameClock::default(),
             dirty: true,
+            input_revision: None,
             input_rect: Rect::default(),
             exec_rect: Rect::default(),
             typescript,
@@ -94,6 +96,21 @@ impl TuiRuntime {
                 ui.draw_files(&mut self.files, state.theme)?;
                 self.frame.mark_drawn(now);
                 return Ok(());
+            }
+        }
+        if let Some(revision) = self.input_revision.take() {
+            if !files_dirty
+                && !self.files.focused()
+                && revision == state.logs.revision()
+                && editable_chat(state)
+            {
+                if let Some(ui) = &mut self.typescript {
+                    if ui.draw_input(state, self.input_rect)? {
+                        self.dirty = false;
+                        self.frame.mark_drawn(now);
+                        return Ok(());
+                    }
+                }
             }
         }
         self.dirty |= files_dirty;
@@ -201,6 +218,7 @@ impl TuiRuntime {
     }
 
     pub fn mark_dirty(&mut self) {
+        self.input_revision = None;
         self.dirty = true;
         self.revision = self.revision.wrapping_add(1);
     }
@@ -210,7 +228,7 @@ impl TuiRuntime {
         event: &crossterm::event::Event,
         state: &mut AgentState,
     ) -> bool {
-        use crossterm::event::{Event, MouseEventKind};
+        use crossterm::event::{Event, KeyCode, KeyModifiers, MouseEventKind};
         // Motion reports arrive for the whole screen. Only crossing the arrow changes the UI.
         if let Event::Mouse(mouse) = event {
             if mouse.kind == MouseEventKind::Moved {
@@ -225,9 +243,56 @@ impl TuiRuntime {
             }
             return true;
         }
+        // Only coalesce edits if no other event is waiting for a full frame.
+        let edit = match event {
+            Event::Key(key) => {
+                (key.modifiers - KeyModifiers::SHIFT).is_empty()
+                    && matches!(
+                        super::keymap::resolve(&state.preferences, *key),
+                        super::keymap::Resolved::Unchanged
+                    )
+                    && matches!(
+                        key.code,
+                        KeyCode::Char(_)
+                            | KeyCode::Backspace
+                            | KeyCode::Delete
+                            | KeyCode::Left
+                            | KeyCode::Right
+                            | KeyCode::Home
+                            | KeyCode::End
+                    )
+            }
+            Event::Paste(_) => true,
+            _ => false,
+        };
+        let revision = state.logs.revision();
+        let input_only = edit
+            && (!self.dirty || self.input_revision == Some(revision))
+            && !self.animating
+            && self.request_revision.is_none()
+            && editable_chat(state);
         self.mark_dirty();
+        self.input_revision = input_only.then_some(revision);
         self.typescript
             .as_mut()
             .is_some_and(|ui| ui.handle_visual_event(event, state, &mut self.files))
     }
+}
+
+fn editable_chat(state: &AgentState) -> bool {
+    let ui = &state.ui;
+    ui.user_turns > 0
+        && !ui.agent_running
+        && !ui.streaming_active
+        && ui.input_mode == crate::state::InputMode::AgentText
+        && ui.panel.is_none()
+        && ui.experience.is_none()
+        && ui.pending_permission.is_none()
+        && ui.pending_update.is_none()
+        && ui.transcript_selection.is_none()
+        && ui.command_items.is_empty()
+        && ui.attachments.is_empty()
+        && ui.references.is_empty()
+        && !state.voice.enabled
+        && !state.voice.connected
 }

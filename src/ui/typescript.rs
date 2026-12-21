@@ -241,7 +241,7 @@ struct NodeRenderer {
     input: SyncSender<Value>,
     frames: Receiver<Result<String, String>>,
     directory: PathBuf,
-    session: String,
+    snapshot: SnapshotCache,
 }
 
 impl NodeRenderer {
@@ -342,7 +342,10 @@ impl NodeRenderer {
             input: requests,
             frames,
             directory,
-            session,
+            snapshot: SnapshotCache {
+                session,
+                ..Default::default()
+            },
         })
     }
 }
@@ -353,6 +356,14 @@ impl Drop for NodeRenderer {
         let _ = self.child.wait();
         let _ = fs::remove_dir_all(&self.directory);
     }
+}
+
+#[derive(Default)]
+struct SnapshotCache {
+    account: Option<Option<crate::account::Identity>>,
+    session: String,
+    logs_revision: Option<u64>,
+    diff_key: Option<(u64, bool, bool)>,
 }
 
 pub struct TypeScriptUi {
@@ -719,6 +730,37 @@ impl TypeScriptUi {
         result
     }
 
+    pub(super) fn draw_input(&mut self, state: &mut AgentState, area: Rect) -> io::Result<bool> {
+        if self.previous.is_empty()
+            || self.transcript.is_none()
+            || std::env::var("OSMOGREP_UI").as_deref() == Ok("typescript")
+        {
+            return Ok(false);
+        }
+        let started = Instant::now();
+        let Some((rows, cursor)) = self.bootstrap.input_patch(state, self.size, area) else {
+            return Ok(false);
+        };
+        // Each padded row covers the chat width only. Leave images, hit targets and the file pane intact.
+        let mut output = io::stdout().lock();
+        output.write_all(b"\x1b[?2026h\x1b[?25l")?;
+        for (y, row) in (area.y..area.bottom()).zip(rows) {
+            let previous = &mut self.previous[y as usize];
+            if *previous != row {
+                queue!(output, MoveTo(0, y), Print("\x1b[0m"), Print(&row))?;
+                *previous = row;
+            }
+        }
+        queue!(
+            output,
+            MoveTo(cursor.x, cursor.y),
+            Print("\x1b[0m\x1b[?25h\x1b[?2026l")
+        )?;
+        output.flush()?;
+        state.ui.timing.render(started.elapsed());
+        Ok(true)
+    }
+
     pub(super) fn release_renderer(&mut self) {
         // The last frame and its click targets stay in Rust until the next draw.
         if self.pending_since.is_none() {
@@ -738,7 +780,7 @@ impl TypeScriptUi {
         let width = files.chat_width(width);
         let started = Instant::now();
         let can_start_native = self.node.as_ref().is_none_or(|node| {
-            node.session != state.session.id
+            node.snapshot.session != state.session.id
                 || self.pending_since.is_none()
                     // Keep an in-flight rich reply on one renderer until it settles.
                     && (!state.ui.agent_running || bootstrap::sessions_visible(state))
@@ -773,23 +815,29 @@ impl TypeScriptUi {
                     self.tmux_graphics,
                 )?);
             }
-            self.node
-                .as_mut()
-                .unwrap()
-                .session
-                .clone_from(&state.session.id);
             if self.pending_since.is_none() {
                 self.requested_size = (width, height);
                 self.requested_scroll = (state.ui.follow_tail, state.ui.exec_scroll);
                 self.sequence += 1;
-                let mut snapshot = view(state, model, self.sequence, width, height);
+                let mut snapshot = view(
+                    state,
+                    model,
+                    self.sequence,
+                    width,
+                    height,
+                    &mut self.node.as_mut().unwrap().snapshot,
+                );
                 let activity = (
-                    state.logs.iter().count(),
-                    state.logs.iter().last().map_or(0, |log| log.text.len()),
+                    state.logs.iter().len(),
+                    state
+                        .logs
+                        .iter()
+                        .next_back()
+                        .map_or(0, |log| log.text.len()),
                     state.ui.streaming_transcript.len(),
                     state
                         .ui
-                        .diff_snapshot
+                        .diff_snapshot()
                         .last()
                         .map_or(0, |diff| diff.after.len()),
                 );
@@ -1107,7 +1155,20 @@ impl Drop for TypeScriptUi {
     }
 }
 
-fn view(state: &AgentState, model: &ModelConfig, id: u64, width: u16, height: u16) -> Value {
+fn view(
+    state: &AgentState,
+    model: &ModelConfig,
+    id: u64,
+    width: u16,
+    height: u16,
+    cache: &mut SnapshotCache,
+) -> Value {
+    if cache.session != state.session.id {
+        *cache = SnapshotCache {
+            session: state.session.id.clone(),
+            ..Default::default()
+        };
+    }
     let ui = &state.ui;
     let cursor = ui
         .input
@@ -1130,15 +1191,6 @@ fn view(state: &AgentState, model: &ModelConfig, id: u64, width: u16, height: u1
         .strip_prefix(dirs::home_dir().unwrap_or_default())
         .map(|p| format!("~/{}", p.display()))
         .unwrap_or_else(|_| state.repo_root.display().to_string());
-    let diffs: Vec<_> = if ui.diff_active {
-        ui.diff_snapshot.iter().map(|d| {
-        let diff = super::diff::Diff::from_texts(d.target.clone(), &d.before, &d.after, ui.expand_tools);
-        let after_log=if d.tool.starts_with("preview:") || d.tool.starts_with("live:"){None}else{state.logs.iter().enumerate().filter(|(_,line)|line.text.trim()==format!("└ edited {}",d.target)).map(|(index,_)|index).last()};
-        json!({ "file":diff.file,"added":diff.added,"removed":diff.removed,"preview":d.tool.starts_with("preview:"),"streaming":d.tool.starts_with("live:"),"afterLog":after_log, "lines":diff.lines.iter().map(|l| json!({"text":l.text,"kind":format!("{:?}",l.kind),"oldLine":l.old_lineno,"newLine":l.new_lineno})).collect::<Vec<_>>() })
-    }).collect()
-    } else {
-        Vec::new()
-    };
     let mut snapshot = json!({
         "id":id, "width":width, "height":height, "version":env!("CARGO_PKG_VERSION"),
         "wallTime":chrono::Utc::now().timestamp_millis(),
@@ -1147,8 +1199,7 @@ fn view(state: &AgentState, model: &ModelConfig, id: u64, width: u16, height: u1
         "theme":state.theme.as_str(), "accent":state.accent.as_str(), "density":state.density.as_str(), "session":state.session_name,
         "elapsed":state.started_at.elapsed().as_millis() as u64,
         "profile":state.permission_profile.as_str(), "autoApprove":ui.auto_approve, "planMode":state.plan_mode,
-        "logs":state.logs.iter().map(|l|json!({"text":l.text,"level":format!("{:?}",l.level),"kind":format!("{:?}",l.kind)})).collect::<Vec<_>>(),
-        "plan":state.plan_items, "diffs":diffs, "input":input, "cursor":cursor, "selection":selection,
+        "plan":state.plan_items, "input":input, "cursor":cursor, "selection":selection,
         "masked":ui.input_mode == InputMode::ApiKey, "inputMode":format!("{:?}",ui.input_mode),
         "attachments":ui.attachments.iter().filter(|a|ui.input.contains(&a.label)).map(|a|json!({"id":a.id,"label":a.label,"thumbnail":a.thumbnail,"width":a.width,"height":a.height})).collect::<Vec<_>>(),
         "running":ui.agent_running, "phase":ui.run_phase, "tool":ui.current_tool,
@@ -1160,16 +1211,70 @@ fn view(state: &AgentState, model: &ModelConfig, id: u64, width: u16, height: u1
         "commands":ui.command_items.iter().map(|c|json!({"cmd":c.cmd,"desc":c.desc})).collect::<Vec<_>>(),
         "selectedCommand":ui.command_selected, "tokens":state.usage.prompt_tokens+state.usage.completion_tokens,
     });
-    snapshot["account"] = json!(ui.account);
+    if cache.account.as_ref() != Some(&ui.account) {
+        snapshot["account"] = json!(ui.account);
+        cache.account = Some(ui.account.clone());
+    }
     snapshot["streaming"] = json!(ui.streaming_active);
-    let logs = snapshot["logs"].as_array().unwrap();
+    let visible = ui.pending_update.is_none()
+        && (ui.pending_permission.is_some() || (ui.panel.is_none() && ui.experience.is_none()));
+    if visible {
+        let revision = state.logs.revision();
+        if cache.logs_revision != Some(revision) {
+            let count = state.logs.iter().len();
+            // Clear also advances the revision, so a surviving prefix proves no clear occurred.
+            let added = cache
+                .logs_revision
+                .and_then(|previous| revision.checked_sub(previous))
+                .and_then(|n| usize::try_from(n).ok())
+                .filter(|&n| n < count);
+            let skip = count - added.unwrap_or(count);
+            let field = if skip == 0 {
+                "logs"
+            } else {
+                snapshot["logCount"] = json!(count);
+                "appendLogs"
+            };
+            snapshot[field] = Value::Array(
+                state
+                    .logs
+                    .iter()
+                    .skip(skip)
+                    .map(|line| json!(line))
+                    .collect(),
+            );
+            cache.logs_revision = Some(revision);
+        }
+        let key = (ui.diff_revision(), ui.diff_active, ui.expand_tools);
+        if cache.diff_key != Some(key) {
+            let diffs = if ui.diff_active {
+                ui.diff_snapshot()
+            } else {
+                &[]
+            };
+            snapshot["diffs"] = Value::Array(diffs.iter().map(|d| {
+                let diff = super::diff::Diff::from_texts(d.target.clone(), &d.before, &d.after, ui.expand_tools);
+                json!({
+                    "file":diff.file, "added":diff.added, "removed":diff.removed,
+                    "preview":d.tool.starts_with("preview:"), "streaming":d.tool.starts_with("live:"),
+                    "lines":diff.lines.iter().map(|l|json!({
+                        "text":l.text,"kind":format!("{:?}",l.kind),
+                        "oldLine":l.old_lineno,"newLine":l.new_lineno
+                    })).collect::<Vec<_>>()
+                })
+            }).collect());
+            cache.diff_key = Some(key);
+        }
+    }
     snapshot["streamingStart"] = json!(if ui.streaming_lines_logged == 0 {
-        logs.len()
+        state.logs.iter().len()
     } else {
-        logs.iter()
+        state
+            .logs
+            .iter()
             .enumerate()
             .rev()
-            .filter(|(_, log)| log["kind"] != "Peer")
+            .filter(|(_, log)| log.kind != crate::state::LogKind::Peer)
             .nth(ui.streaming_lines_logged - 1)
             .map(|(index, _)| index)
             .unwrap_or(0)
@@ -1240,6 +1345,88 @@ mod tests {
             decoded,
             include_bytes!("../../terminal-ui/bundle/renderer.mjs").as_slice()
         );
+    }
+
+    #[test]
+    fn unchanged_frames_reuse_heavy_fields_and_hidden_panels_defer_them() {
+        let mut state = crate::init_state();
+        state.ui.account = Some(crate::account::Identity {
+            id: "fixture".into(),
+            name: "Fixture".into(),
+            username: None,
+            workspace: None,
+            avatar: Some("x".repeat(30000)),
+        });
+        state
+            .logs
+            .push(crate::state::LogLevel::Info, "output".repeat(20000));
+        state.ui.diff_active = true;
+        state.ui.set_diff_snapshot(vec![crate::state::DiffSnapshot {
+            tool: "edit_file".into(),
+            target: "a.rs".into(),
+            before: "before".repeat(1000),
+            after: "after".repeat(1000),
+        }]);
+        let model = crate::agent::ModelConfig::default();
+        let mut cache = super::SnapshotCache::default();
+        let first = super::view(&state, &model, 1, 160, 44, &mut cache);
+        assert!(first["logs"].is_array() && first["diffs"].is_array());
+        state.ui.input = "typing should not rebuild diffs".into();
+        let next = super::view(&state, &model, 2, 160, 44, &mut cache);
+        assert!(next.get("logs").is_none() && next.get("diffs").is_none());
+        assert!(
+            serde_json::to_vec(&next).unwrap().len() * 10
+                < serde_json::to_vec(&first).unwrap().len(),
+            "unchanged frames should send metadata rather than the transcript"
+        );
+        state
+            .logs
+            .push(crate::state::LogLevel::Info, "└ edited a.rs");
+        let appended = super::view(&state, &model, 3, 160, 44, &mut cache);
+        assert!(appended.get("logs").is_none() && appended.get("diffs").is_none());
+        assert_eq!(
+            appended["appendLogs"],
+            serde_json::json!([{"text":"└ edited a.rs","level":"Info","kind":"Output"}])
+        );
+        assert_eq!(appended["logCount"], 2);
+        super::super::experience::open(&mut state, super::super::experience::Page::Queue);
+        state.logs.clear();
+        state.ui.set_diff_snapshot(vec![]);
+        let hidden = super::view(&state, &model, 4, 160, 44, &mut cache);
+        assert!(hidden.get("logs").is_none() && hidden.get("diffs").is_none());
+        state.ui.experience = None;
+        let visible = super::view(&state, &model, 5, 160, 44, &mut cache);
+        assert_eq!(visible["logs"], serde_json::json!([]));
+        assert_eq!(visible["diffs"], serde_json::json!([]));
+        state.ui.account = None;
+        let signed_out = super::view(&state, &model, 6, 160, 44, &mut cache);
+        assert!(signed_out
+            .get("account")
+            .is_some_and(serde_json::Value::is_null));
+    }
+
+    #[test]
+    fn rolling_logs_send_only_the_tail_and_reset_after_clear_or_session_change() {
+        use crate::state::{LogLevel, MAX_LOGS};
+        let mut state = crate::init_state();
+        let model = crate::agent::ModelConfig::default();
+        let mut cache = super::SnapshotCache::default();
+        for i in 0..MAX_LOGS {
+            state.logs.push(LogLevel::Info, i.to_string());
+        }
+        super::view(&state, &model, 1, 80, 24, &mut cache);
+        state.logs.push_peer("new".into());
+        let next = super::view(&state, &model, 2, 80, 24, &mut cache);
+        assert_eq!(next["logCount"], MAX_LOGS);
+        assert_eq!(next["appendLogs"][0]["kind"], "Peer");
+        state.logs.clear();
+        state.logs.push(LogLevel::Info, "fresh");
+        let next = super::view(&state, &model, 3, 80, 24, &mut cache);
+        assert_eq!(next["logs"][0]["text"], "fresh");
+        state.session.id = "another".into();
+        let next = super::view(&state, &model, 4, 80, 24, &mut cache);
+        assert_eq!(next["logs"][0]["text"], "fresh");
+        assert!(next["diffs"].is_array());
     }
 
     #[test]
@@ -1469,22 +1656,51 @@ mod tests {
         state.ui.streaming_lines_logged = 2;
         state.ui.streaming_buffer = "first line\nsecond line\ntail".into();
         state.ui.copy_notice = Some(("hi 🦀".chars().count(), Instant::now()));
-        let snapshot = view(&state, &ModelConfig::default(), 1, 160, 44);
+        let snapshot = view(
+            &state,
+            &ModelConfig::default(),
+            1,
+            160,
+            44,
+            &mut super::SnapshotCache::default(),
+        );
         assert_eq!(snapshot["streamingStart"], 1);
         assert_eq!(snapshot["streaming"], true);
         assert_eq!(snapshot["stream"], "tail");
         assert_eq!(snapshot["copyNotice"]["characters"], 4);
         state.ui.copy_notice = Some((4, Instant::now() - Duration::from_secs(3)));
-        assert!(view(&state, &ModelConfig::default(), 2, 160, 44)["copyNotice"].is_null());
+        assert!(view(
+            &state,
+            &ModelConfig::default(),
+            2,
+            160,
+            44,
+            &mut super::SnapshotCache::default()
+        )["copyNotice"]
+            .is_null());
     }
     #[test]
     fn inactive_voice_status_is_not_sent_to_the_renderer() {
         let mut state = crate::init_state();
         state.voice.visible = true;
-        let frame = view(&state, &ModelConfig::default(), 1, 160, 44);
+        let frame = view(
+            &state,
+            &ModelConfig::default(),
+            1,
+            160,
+            44,
+            &mut super::SnapshotCache::default(),
+        );
         assert!(frame["voice"].is_null());
         state.voice.enabled = true;
-        assert!(view(&state, &ModelConfig::default(), 2, 160, 44)["voice"]
+        assert!(view(
+            &state,
+            &ModelConfig::default(),
+            2,
+            160,
+            44,
+            &mut super::SnapshotCache::default()
+        )["voice"]
             .as_str()
             .unwrap()
             .contains("connecting"));
@@ -1500,7 +1716,14 @@ mod tests {
             base_url: Some("https://private.example".into()),
             ..ModelConfig::default()
         };
-        let frame = view(&state, &model, 1, 160, 44);
+        let frame = view(
+            &state,
+            &model,
+            1,
+            160,
+            44,
+            &mut super::SnapshotCache::default(),
+        );
         assert_eq!(frame["input"], "•".repeat(state.ui.input.chars().count()));
         assert!(!frame.to_string().contains("sk-example-secret"));
         assert!(!frame.to_string().contains("private.example"));

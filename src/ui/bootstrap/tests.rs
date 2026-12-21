@@ -264,3 +264,36 @@ fn sessions_match_the_bundled_ui_including_animation_and_actions() {
     panel.rows[0].label = "malicious\x1b[2J".into();
     assert!(sessions::render(&panel, 1, 120, 36, false, "orange", false).is_none());
 }
+
+#[test]
+fn incremental_input_matches_the_full_frame_and_defers_layout_changes() {
+    use crate::state::{UiAccent, UiTheme};
+    let mut state = crate::init_state();
+    state.ui.user_turns = 1;
+    state.accent = UiAccent::Blue;
+    let model = ModelConfig::default();
+    for graphics in [false, true] {
+        let mut renderer = Bootstrap::new(graphics);
+        for theme in [UiTheme::Light, UiTheme::Dark] {
+            state.theme = theme;
+            for value in ["", "a界🙂", "first\nsecond", &"wrap ".repeat(80)] {
+                state.ui.input = value.into();
+                state.ui.input_cursor = value.len();
+                state.ui.input_selection_anchor = Some(0);
+                let frame = renderer
+                    .try_render(&state, &model, 1, 80, 24, &mut IntroInteraction::default())
+                    .unwrap()
+                    .unwrap();
+                let area = frame.input.rect();
+                let (rows, cursor) = renderer.input_patch(&state, (80, 24), area).unwrap();
+                assert_eq!(rows, frame.rows[area.y as usize..area.bottom() as usize]);
+                assert_eq!((cursor.x, cursor.y), (frame.cursor.x, frame.cursor.y));
+                let mut wrong_size = area;
+                wrong_size.height -= 1;
+                assert!(renderer.input_patch(&state, (80, 24), wrong_size).is_none());
+                state.ui.input = "\x1b[2J".into();
+                assert!(renderer.input_patch(&state, (80, 24), area).is_none());
+            }
+        }
+    }
+}

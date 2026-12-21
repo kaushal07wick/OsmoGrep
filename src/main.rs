@@ -2036,12 +2036,12 @@ fn run_tui(
                                 runtime.mark_dirty();
                                 state.ui.diff_active = true;
                                 state.ui.active_edit_target = Some(path.clone());
-                                state.ui.diff_snapshot = vec![DiffSnapshot {
+                                state.ui.set_diff_snapshot(vec![DiffSnapshot {
                                     tool: format!("live:{delta_kind}"),
                                     target: path,
                                     before: String::new(),
                                     after: text,
-                                }];
+                                }]);
                             }
 
                             AgentEvent::EditComplete {
@@ -2123,9 +2123,9 @@ fn run_tui(
                                 state.session_changes.push(snap.clone());
                                 state.undo_stack.push(snap.clone());
                                 state.ui.diff_active = true;
-                                state.ui.diff_snapshot = vec![snap];
+                                state.ui.set_diff_snapshot(vec![snap]);
                                 state.ui.active_edit_target =
-                                    state.ui.diff_snapshot.first().map(|d| d.target.clone());
+                                    state.ui.diff_snapshot().first().map(|d| d.target.clone());
                                 persistence::save_or_log(&mut state);
                             }
 
@@ -2137,12 +2137,12 @@ fn run_tui(
                             } => {
                                 runtime.mark_dirty();
                                 state.ui.diff_active = true;
-                                state.ui.diff_snapshot = vec![DiffSnapshot {
+                                state.ui.set_diff_snapshot(vec![DiffSnapshot {
                                     tool: format!("preview:{tool}"),
                                     target,
                                     before,
                                     after,
-                                }];
+                                }]);
                             }
 
                             AgentEvent::OutputText(text) => {

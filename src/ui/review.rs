@@ -137,7 +137,7 @@ pub fn revert(state: &mut AgentState, hunk: &Hunk) -> Result<(), String> {
         before: hunk.after.to_string(),
         after: restored,
     });
-    state.ui.diff_snapshot.clear();
+    state.ui.set_diff_snapshot(Vec::new());
     state.ui.diff_active = false;
     state.ui.reviewed_hunks.remove(&hunk.id);
     crate::persistence::save(state)

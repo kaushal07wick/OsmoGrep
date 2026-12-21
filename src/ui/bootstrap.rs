@@ -54,7 +54,7 @@ pub(super) fn eligible(state: &AgentState) -> bool {
     let ui = &state.ui;
     // shortcut: other surfaces retain the compatibility renderer until their native port is complete.
     let chat = ui.user_turns > 0;
-    state.logs.iter().take(129).count() <= 128
+    state.logs.iter().len() <= 128
         && state.logs.iter().all(|log| {
             log.kind == LogKind::Output
                 && log.level == LogLevel::Info
@@ -90,7 +90,7 @@ pub(super) fn eligible(state: &AgentState) -> bool {
         && ui.references.is_empty()
         && ui.queued_agent_prompts.is_empty()
         && ui.workspace_status.is_none()
-        && (!ui.diff_active || ui.diff_snapshot.is_empty())
+        && (!ui.diff_active || ui.diff_snapshot().is_empty())
         && !state.voice.enabled
         && !state.voice.connected
         && ui
@@ -133,7 +133,193 @@ fn accent_color(accent: &str, light: bool) -> String {
     })
 }
 
+struct Composer {
+    canvas: Canvas,
+    cursor: Point,
+    pad: usize,
+    text_width: usize,
+}
+
+fn composer(
+    v: &Value,
+    w: usize,
+    h: usize,
+    light: bool,
+    accent: &str,
+    default_background: bool,
+) -> Composer {
+    let gutter = usize::from(w >= 40);
+    let n = (w - gutter * 2).max(1);
+    let pad = if n >= 40 {
+        2
+    } else if n >= 20 {
+        1
+    } else {
+        0
+    };
+    let text_width = n.saturating_sub(pad * 2 + 2).max(1);
+    let value = text(v, "input").replace('\t', "    ");
+    let cursor = number(v, "cursor").min(value.chars().count());
+    let (lines, ranges, position) = input_lines(&value, cursor, text_width);
+    let visible = lines.len().min((h / 3).clamp(1, 8));
+    let vertical = usize::from(h >= 8);
+    let composer_height = h.min(visible + vertical * 2);
+
+    let mut canvas = Canvas {
+        rows: vec![String::new(); composer_height],
+        width: w,
+    };
+    for y in (0..vertical).chain(composer_height - vertical..composer_height) {
+        canvas.put(
+            y,
+            &paper_row("", n, y, composer_height, light, default_background),
+            gutter,
+            n,
+        );
+    }
+    let top = position.1.saturating_sub(visible - 1);
+    let text_y = vertical;
+    for i in 0..visible {
+        if text_y + i >= composer_height - vertical {
+            break;
+        }
+        let index = top + i;
+        let line = lines.get(index).map(String::as_str).unwrap_or("");
+        let start = ranges.get(index).map_or(0, |range| range[0]);
+        let mut styled = String::new();
+        for (offset, c) in line.chars().enumerate() {
+            let selected = v["selection"].as_array().is_some_and(|s| {
+                start + offset >= s[0].as_u64().unwrap_or(0) as usize
+                    && start + offset < s[1].as_u64().unwrap_or(0) as usize
+            });
+            if selected {
+                styled.push_str("\x1b[7m");
+            }
+            styled.push(c);
+            if selected {
+                styled.push_str("\x1b[27m");
+            }
+        }
+        let ink = if light {
+            fg([48, 46, 40])
+        } else {
+            fg([223, 218, 205])
+        };
+        if value.is_empty() {
+            styled = format!(
+                "{}Try \"explain this codebase\"{ink}",
+                if light {
+                    fg([121, 115, 102])
+                } else {
+                    fg([142, 139, 125])
+                }
+            );
+        }
+        let content = format!(
+            "{}{accent}{}{ink}{styled}",
+            " ".repeat(pad),
+            if index == 0 { "❯ " } else { "  " }
+        );
+        canvas.put(
+            text_y + i,
+            &paper_row(
+                &content,
+                n,
+                text_y + i,
+                composer_height,
+                light,
+                default_background,
+            ),
+            gutter,
+            n,
+        );
+    }
+
+    Composer {
+        canvas,
+        pad,
+        text_width,
+        cursor: Point {
+            x: (gutter + pad + 2 + position.0).min(w - 1) as u16,
+            y: (text_y + position.1 - top).min(h - 1) as u16,
+        },
+    }
+}
+
+fn foreground_color(light: bool) -> String {
+    if light {
+        fg([35, 35, 35])
+    } else {
+        fg([255, 255, 255])
+    }
+}
+
+fn finish_rows(canvas: Canvas, light: bool, default_background: bool) -> Vec<String> {
+    let w = canvas.width;
+    let foreground = foreground_color(light);
+    let root = if default_background {
+        "\x1b[49m"
+    } else if light {
+        "\x1b[48;2;250;250;250m"
+    } else {
+        "\x1b[48;2;0;0;0m"
+    };
+    let restore = format!("{RESET}{root}{foreground}");
+    canvas
+        .rows
+        .into_iter()
+        .map(|row| {
+            let row = clip(&row, w, "");
+            format!(
+                "{root}{foreground}{}{}{RESET}",
+                row.replace(RESET, &restore),
+                " ".repeat(w.saturating_sub(width(&row)))
+            )
+        })
+        .collect()
+}
+
 impl Bootstrap {
+    pub(super) fn input_patch(
+        &self,
+        state: &AgentState,
+        size: (u16, u16),
+        area: ratatui::layout::Rect,
+    ) -> Option<(Vec<String>, Point)> {
+        let ui = &state.ui;
+        let (w, h) = size;
+        if !(20..=1000).contains(&w)
+            || !(8..=500).contains(&h)
+            || ui.input.len() > 32 * 1024
+            || !safe(&ui.input)
+        {
+            return None;
+        }
+        let light = state.theme == crate::state::UiTheme::Light;
+        let default_background = !self.plain || super::super::terminal::transparent_input();
+        let input = json!({
+            "input":ui.input,
+            "cursor":ui.input.get(..ui.input_cursor)?.chars().count(),
+            "selection":state.input_selection().map(|r|[ui.input[..r.start].chars().count(),ui.input[..r.end].chars().count()]),
+        });
+        let mut patch = composer(
+            &input,
+            w as usize,
+            h as usize,
+            light,
+            &accent_color(state.accent.as_str(), light),
+            default_background,
+        );
+        if patch.canvas.rows.len() != area.height as usize {
+            return None;
+        }
+        patch.cursor.y += area.y;
+        Some((
+            finish_rows(patch.canvas, light, default_background),
+            patch.cursor,
+        ))
+    }
+
     pub(super) fn new(graphics: bool) -> Self {
         Self {
             plain: !graphics,
@@ -213,11 +399,7 @@ impl Bootstrap {
         let gutter = usize::from(w >= 40);
         let n = (w - gutter * 2).max(1);
         let light = text(v, "theme") == "light";
-        let foreground = if light {
-            fg([35, 35, 35])
-        } else {
-            fg([255, 255, 255])
-        };
+        let foreground = foreground_color(light);
         let dim = if light {
             fg([95, 95, 95])
         } else {
@@ -276,20 +458,10 @@ impl Bootstrap {
             canvas.put(header_y, &header[0], gutter, n);
             canvas.put(header_y + 1, &header[2], gutter, n);
         }
-        let pad = if n >= 40 {
-            2
-        } else if n >= 20 {
-            1
-        } else {
-            0
-        };
-        let text_width = n.saturating_sub(pad * 2 + 2).max(1);
-        let value = text(v, "input").replace('\t', "    ");
-        let cursor = number(v, "cursor").min(value.chars().count());
-        let (lines, ranges, position) = input_lines(&value, cursor, text_width);
-        let visible = lines.len().min((h / 3).clamp(1, 8));
-        let vertical = usize::from(h >= 8);
-        let composer_height = h.min(visible + vertical * 2);
+        let default_background = !self.plain || v["transparentInput"] == true;
+        let composer = composer(v, w, h, light, &accent, default_background);
+        let pad = composer.pad;
+        let composer_height = composer.canvas.rows.len();
         let footer = if h > composer_height + header_height + header_y + 1 {
             2
         } else {
@@ -380,7 +552,7 @@ impl Bootstrap {
             && rows.is_empty()
             && !running
             && number(v, "userTurns") == 0
-            && value.is_empty()
+            && text(v, "input").is_empty()
             && n >= 36
             && execution.height >= 16
         {
@@ -415,78 +587,8 @@ impl Bootstrap {
             }
             artwork = Some(area);
         }
-        let default_background = !self.plain || v["transparentInput"] == true;
-        for y in composer_y..composer_y + composer_height {
-            canvas.put(
-                y,
-                &paper_row(
-                    "",
-                    n,
-                    y - composer_y,
-                    composer_height,
-                    light,
-                    default_background,
-                ),
-                gutter,
-                n,
-            );
-        }
-        let top = position.1.saturating_sub(visible - 1);
-        let text_y = composer_y + vertical;
-        for i in 0..visible {
-            if text_y + i >= composer_y + composer_height - vertical {
-                break;
-            }
-            let index = top + i;
-            let line = lines.get(index).map(String::as_str).unwrap_or("");
-            let start = ranges.get(index).map_or(0, |range| range[0]);
-            let mut styled = String::new();
-            for (offset, c) in line.chars().enumerate() {
-                let selected = v["selection"].as_array().is_some_and(|s| {
-                    start + offset >= s[0].as_u64().unwrap_or(0) as usize
-                        && start + offset < s[1].as_u64().unwrap_or(0) as usize
-                });
-                if selected {
-                    styled.push_str("\x1b[7m");
-                }
-                styled.push(c);
-                if selected {
-                    styled.push_str("\x1b[27m");
-                }
-            }
-            let ink = if light {
-                fg([48, 46, 40])
-            } else {
-                fg([223, 218, 205])
-            };
-            if value.is_empty() {
-                styled = format!(
-                    "{}Try \"explain this codebase\"{ink}",
-                    if light {
-                        fg([121, 115, 102])
-                    } else {
-                        fg([142, 139, 125])
-                    }
-                );
-            }
-            let content = format!(
-                "{}{accent}{}{ink}{styled}",
-                " ".repeat(pad),
-                if index == 0 { "❯ " } else { "  " }
-            );
-            canvas.put(
-                text_y + i,
-                &paper_row(
-                    &content,
-                    n,
-                    text_y + i - composer_y,
-                    composer_height,
-                    light,
-                    default_background,
-                ),
-                gutter,
-                n,
-            );
+        for (i, row) in composer.canvas.rows.into_iter().enumerate() {
+            canvas.rows[composer_y + i] = row;
         }
         let mut controls = Vec::new();
         if footer > 0 {
@@ -622,31 +724,12 @@ impl Bootstrap {
         } else {
             images.insert(0, self.paper(&input, light)?);
         }
-        let root = if default_background {
-            "\x1b[49m"
-        } else if light {
-            "\x1b[48;2;250;250;250m"
-        } else {
-            "\x1b[48;2;0;0;0m"
-        };
-        let restore = format!("{RESET}{root}{foreground}");
-        let rows = canvas
-            .rows
-            .into_iter()
-            .map(|row| {
-                let row = clip(&row, w, "");
-                format!(
-                    "{root}{foreground}{}{}{RESET}",
-                    row.replace(RESET, &restore),
-                    " ".repeat(w.saturating_sub(width(&row)))
-                )
-            })
-            .collect();
+        let rows = finish_rows(canvas, light, default_background);
         Ok(Some(Frame {
             id: number(v, "id") as u64,
             rows,
             input,
-            editor_width: text_width as u16,
+            editor_width: composer.text_width as u16,
             animate: running || artwork.is_some() && !reduced,
             animation_interval_ms: if artwork.is_some() && elapsed >= 10_000 {
                 Some(125)
@@ -657,8 +740,8 @@ impl Bootstrap {
             native_art,
             paper_light: None,
             cursor: Point {
-                x: (gutter + pad + 2 + position.0).min(w - 1) as u16,
-                y: (text_y + position.1 - top).min(h - 1) as u16,
+                x: composer.cursor.x,
+                y: composer.cursor.y + composer_y as u16,
             },
             cursor_visible: None,
             images,
