@@ -76,6 +76,18 @@ impl TuiRuntime {
             self.last_size = size;
             self.mark_dirty();
         }
+        // A native edit can leave a warm renderer idle, with no IPC to reveal a crash.
+        if self.request_revision.is_none()
+            && self
+                .typescript
+                .as_mut()
+                .is_some_and(|ui| ui.renderer_exited())
+        {
+            self.typescript = None;
+            self.renderer_error = Some("terminal renderer exited".into());
+            self.animating = false;
+            self.mark_dirty();
+        }
         let files_dirty = self.files.poll(state, size);
         let settled = !self.dirty && !self.animating && self.request_revision.is_none();
         if settled
@@ -246,7 +258,9 @@ impl TuiRuntime {
         // Only coalesce edits if no other event is waiting for a full frame.
         let edit = match event {
             Event::Key(key) => {
-                (key.modifiers - KeyModifiers::SHIFT).is_empty()
+                // End on an empty draft returns the transcript to live output.
+                (key.code != KeyCode::End || !state.ui.input.is_empty())
+                    && (key.modifiers - KeyModifiers::SHIFT).is_empty()
                     && matches!(
                         super::keymap::resolve(&state.preferences, *key),
                         super::keymap::Resolved::Unchanged
@@ -294,4 +308,28 @@ fn editable_chat(state: &AgentState) -> bool {
         && !ui.has_draft_attachments()
         && !state.voice.enabled
         && !state.voice.connected
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+
+    #[test]
+    fn draft_edits_never_replace_a_pending_transcript_redraw() {
+        let mut runtime = TuiRuntime {
+            dirty: false,
+            ..Default::default()
+        };
+        let mut state = crate::init_state();
+        state.ui.user_turns = 1;
+        state.ui.follow_tail = false;
+        let key = |code| Event::Key(KeyEvent::new(code, KeyModifiers::NONE));
+        runtime.handle_visual_event(&key(KeyCode::Char('a')), &mut state);
+        assert!(runtime.input_revision.is_some());
+        runtime.handle_visual_event(&key(KeyCode::End), &mut state);
+        assert!(runtime.input_revision.is_none());
+        runtime.handle_visual_event(&key(KeyCode::Char('b')), &mut state);
+        assert!(runtime.input_revision.is_none());
+    }
 }

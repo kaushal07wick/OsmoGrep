@@ -761,6 +761,12 @@ impl TypeScriptUi {
         Ok(true)
     }
 
+    pub(super) fn renderer_exited(&mut self) -> bool {
+        self.node
+            .as_mut()
+            .is_some_and(|node| matches!(node.child.try_wait(), Ok(Some(_))))
+    }
+
     pub(super) fn release_renderer(&mut self) {
         // The last frame and its click targets stay in Rust until the next draw.
         if self.pending_since.is_none() {
