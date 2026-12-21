@@ -7,7 +7,6 @@ use crossterm::{
     execute,
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
-use ratatui::{backend::CrosstermBackend, Terminal};
 
 pub(crate) fn kitty_terminal() -> bool {
     std::env::var_os("GHOSTTY_RESOURCES_DIR").is_some()
@@ -177,6 +176,10 @@ pub struct TerminalSession {
 }
 
 impl TerminalSession {
+    pub fn restore(mut self) -> io::Result<()> {
+        self.restore_with(io::stdout())
+    }
+
     fn restore_with<W: io::Write>(&mut self, mut writer: W) -> io::Result<()> {
         if !self.active {
             return Ok(());
@@ -250,15 +253,6 @@ pub fn setup_terminal() -> Result<TerminalSession, Box<dyn Error>> {
     }
 
     Ok(TerminalSession { active: true })
-}
-
-pub fn teardown_terminal(
-    terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
-    terminal_session: &mut TerminalSession,
-) -> Result<(), Box<dyn Error>> {
-    terminal.show_cursor()?;
-    terminal_session.restore_with(terminal.backend_mut())?;
-    Ok(())
 }
 
 fn mouse_capture_enabled() -> bool {

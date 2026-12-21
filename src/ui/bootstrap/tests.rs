@@ -169,3 +169,86 @@ fn rich_and_plain_frames_share_the_texture_when_the_composer_moves() {
     let light = renderer.paper(&area, true).unwrap();
     assert_ne!(light.sequence, first.sequence);
 }
+
+#[test]
+fn sessions_match_the_bundled_ui_including_animation_and_actions() {
+    if !std::process::Command::new("node")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| {
+            crate::diagnostics::node_supported(&String::from_utf8_lossy(&output.stdout))
+        })
+    {
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "Node.js 22.19+ is required in CI"
+        );
+        return;
+    }
+    let node = super::super::NodeRenderer::start("sessions-test".into(), false).unwrap();
+    let mut state = crate::init_state();
+    crate::ui::workbench::open(&mut state, 10, None);
+    assert!(sessions_visible(&state));
+    state.ui.team.peers = ["working", "ready", "needs_you"]
+        .iter()
+        .enumerate()
+        .map(|(i, status)| crate::team::Presence {
+            id: i.to_string(),
+            session: format!("session-{i}"),
+            project: "demo".into(),
+            workspace: "/home/example/project".into(),
+            title: format!("Session {i} · dashboard 界"),
+            model: "demo".into(),
+            provider: "local".into(),
+            status: status.to_string(),
+            detail: String::new(),
+            updated: 0,
+            online: true,
+            enabled: true,
+            pinned: false,
+            role: "Agent A".into(),
+        })
+        .collect();
+    let mut panel = crate::ui::workbench::view(&state).unwrap();
+    panel.selected = 1;
+    panel.preview = vec!["Review 完成".into(), "More details".into()];
+    for (w, h) in [(1, 1), (28, 9), (62, 16), (84, 22), (126, 38)] {
+        for step in 0..6 {
+            panel.elapsed = step * 55;
+            panel.previewing = step == 5;
+            panel.editing = step == 3;
+            panel.edit_label = "Name".into();
+            panel.query = if panel.editing {
+                "Test".into()
+            } else {
+                String::new()
+            };
+            let light = step % 2 == 0;
+            let reduced = step == 1;
+            let actual = sessions::render(&panel, 1, w, h, light, "orange", reduced).unwrap();
+            node.input
+                .send(json!({
+                    "id": 1, "width": w, "height": h, "panel": panel,
+                    "theme": if light { "light" } else { "dark" },
+                    "accent": "orange", "preferences": { "reduce_motion": reduced }
+                }))
+                .unwrap();
+            let result = node
+                .frames
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .unwrap()
+                .unwrap();
+            let expected: Frame = serde_json::from_str(&result).unwrap();
+            for (i, (a, b)) in actual.rows.iter().zip(&expected.rows).enumerate() {
+                assert_eq!(a, b, "{w}x{h} step {step} row {i}");
+            }
+            assert_eq!(
+                serde_json::to_value(actual).unwrap(),
+                serde_json::to_value(expected).unwrap()
+            );
+        }
+    }
+    panel.previewing = false;
+    panel.rows[0].label = "malicious\x1b[2J".into();
+    assert!(sessions::render(&panel, 1, 120, 36, false, "orange", false).is_none());
+}

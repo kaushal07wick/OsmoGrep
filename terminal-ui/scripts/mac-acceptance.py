@@ -278,7 +278,7 @@ try:
     at=len(transcript)
     send(b'\x13')
     wait_for(lambda:b'Sessions' in plain(transcript[at:]))
-    assert save_lifecycle('session_overlay')['compatibility_renderers']==1
+    assert save_lifecycle('session_overlay')['compatibility_renderers']==0, 'Sessions must open without Node'
     at=len(transcript)
     send(b'\x1b')
     wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]))
@@ -310,9 +310,10 @@ try:
     at=len(transcript)
     paste('keep center draft');send(b'\x13')  # Ctrl+S: works with Ghostty's unchanged Command+Left binding
     wait_for(lambda:b'Sessions' in plain(transcript[at:]) and b'Inactive' in plain(transcript[at:]))
-    assert save_lifecycle('sessions')['compatibility_renderers']==1, 'rich views must hand off to the full renderer'
+    assert save_lifecycle('sessions')['compatibility_renderers']==0, 'Sessions must release an existing renderer'
     send(b'\x1bOP')  # F1 preview of the current session
     wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]) and b'esc sessions' in plain(transcript[at:]))
+    assert save_lifecycle('session_preview')['compatibility_renderers']==0
     restored=len(transcript)
     send(b'\x1b');send(b'\x1b')
     wait_for(lambda:b'keep center draft' in plain(transcript[restored:]))
@@ -322,6 +323,7 @@ try:
     result['session_center_live_preview_preserves_draft_and_ownership']=True
     at=len(transcript);paste('/settings');send(b'\r')
     wait_for(lambda:b'Choose a category' in plain(transcript[at:]) and b'Keyboard' in plain(transcript[at:]))
+    assert save_lifecycle('settings')['compatibility_renderers']==1, 'rich views still use the full renderer'
     paste('Permissions');send(b'\r')
     wait_for(lambda:b'esc categories' in plain(transcript[at:]) and b'Ask for approval' in plain(transcript[at:]))
     at=len(transcript);send(b'\x1b')

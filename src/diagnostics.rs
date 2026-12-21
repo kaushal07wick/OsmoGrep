@@ -263,7 +263,7 @@ fn probe(report: &mut Scan, id: &str, title: &str, program: &str, args: &[&str],
         ),
     }
 }
-fn node_supported(version: &str) -> bool {
+pub(crate) fn node_supported(version: &str) -> bool {
     let mut parts = version
         .trim()
         .trim_start_matches('v')

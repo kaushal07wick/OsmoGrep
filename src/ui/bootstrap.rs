@@ -16,6 +16,8 @@ mod chat;
 mod chrome;
 #[path = "bootstrap/graphics.rs"]
 mod graphics;
+#[path = "bootstrap/sessions.rs"]
+mod sessions;
 use chrome::{clip, fg, input_lines, paper_row, status_layout, website_mark, width, Canvas};
 use graphics::marks;
 
@@ -36,6 +38,14 @@ fn editor_notice(text: &str) -> bool {
 pub(super) struct Bootstrap {
     paper: Option<((u16, u16, bool), Preview)>,
     mark: Option<((String, bool), Preview)>,
+}
+
+pub(super) fn sessions_visible(state: &AgentState) -> bool {
+    let ui = &state.ui;
+    ui.panel.as_ref().is_some_and(|panel| panel.section == 10)
+        && ui.pending_permission.is_none()
+        && ui.pending_update.is_none()
+        && ui.experience.is_none()
 }
 
 pub(super) fn eligible(state: &AgentState) -> bool {
@@ -106,6 +116,21 @@ fn safe(s: &str) -> bool {
     })
 }
 
+fn accent_color(accent: &str, light: bool) -> String {
+    fg(match (accent, light) {
+        ("blue", false) => [95, 175, 255],
+        ("green", false) => [70, 190, 120],
+        ("violet", false) => [185, 140, 255],
+        ("rose", false) => [255, 110, 145],
+        ("blue", true) => [20, 105, 210],
+        ("green", true) => [20, 135, 80],
+        ("violet", true) => [120, 85, 210],
+        ("rose", true) => [190, 55, 90],
+        (_, true) => [210, 105, 20],
+        _ => [235, 155, 105],
+    })
+}
+
 impl Bootstrap {
     pub fn try_render(
         &mut self,
@@ -116,6 +141,18 @@ impl Bootstrap {
         height: u16,
         intro: &mut IntroInteraction,
     ) -> Result<Option<Frame>, String> {
+        if sessions_visible(state) {
+            let panel = crate::ui::workbench::view(state).expect("active Sessions panel");
+            return Ok(sessions::render(
+                &panel,
+                id,
+                width,
+                height,
+                state.theme == crate::state::UiTheme::Light,
+                state.accent.as_str(),
+                state.preferences.reduce_motion,
+            ));
+        }
         if !eligible(state) {
             return Ok(None);
         }
@@ -177,18 +214,7 @@ impl Bootstrap {
         } else {
             fg([145, 145, 145])
         };
-        let accent = fg(match (text(v, "accent"), light) {
-            ("blue", false) => [95, 175, 255],
-            ("green", false) => [70, 190, 120],
-            ("violet", false) => [185, 140, 255],
-            ("rose", false) => [255, 110, 145],
-            ("blue", true) => [20, 105, 210],
-            ("green", true) => [20, 135, 80],
-            ("violet", true) => [120, 85, 210],
-            ("rose", true) => [190, 55, 90],
-            (_, true) => [210, 105, 20],
-            _ => [235, 155, 105],
-        });
+        let accent = accent_color(text(v, "accent"), light);
         let mut canvas = Canvas {
             rows: vec![String::new(); h],
             width: w,

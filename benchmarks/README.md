@@ -48,10 +48,13 @@ manually with an explicit baseline revision. No models or device images are used
 The uploaded `comparison.json` retains every report, both source revisions,
 binary hashes, hardware and Node version. It summarizes executable bytes,
 first-output time, Rust/Node process-tree RSS and input echo. Executable size
-excludes the installed Node runtime; this is not a standalone-package-size
-measurement. First output is not readiness to type, summed RSS is not unique
-physical memory, and three launches on shared CI hardware cannot establish a
-stable ranking against another harness. Never compare these numbers directly
+excludes the installed Node runtime. Each trial records the first 200 output
+bytes and the end of the first synchronized frame (`first_synchronized_frame_ms`).
+The latter is null if the terminal path emits no frame marker. Both timings end
+at the PTY and exclude physical display latency. The input probe still waits
+two seconds before typing. Summed RSS can count shared pages more than once,
+and three launches on shared CI hardware cannot establish a stable ranking
+against another harness. Never compare these numbers directly
 with another machine's published measurements.
 
 `terminal-ui/scripts/renderer-profile.mjs SOURCE_ROOT NEW_OUTPUT_DIR [BASELINE_DIR]` bundles

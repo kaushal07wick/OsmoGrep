@@ -1,4 +1,4 @@
-use std::{process::Command, time::Instant};
+use std::time::Instant;
 
 pub fn running_pulse(start: Option<Instant>) -> Option<String> {
     let start = start?;
@@ -34,17 +34,6 @@ pub fn elapsed_text(milliseconds: u64, precise: bool) -> String {
     } else {
         format!("{seconds}s")
     }
-}
-
-pub fn git_branch(repo_root: &std::path::Path) -> Option<String> {
-    let out = Command::new("git")
-        .args(["rev-parse", "--abbrev-ref", "HEAD"])
-        .current_dir(repo_root)
-        .output()
-        .ok()?;
-    String::from_utf8(out.stdout)
-        .ok()
-        .map(|s| s.trim().to_string())
 }
 
 /// Calculate how many lines the input will take when rendered

@@ -132,9 +132,10 @@ def metrics(binary, output, repetitions):
         child = subprocess.Popen([str(binary)], cwd=root, env=environment, stdin=slave, stdout=slave, stderr=slave, preexec_fn=terminal)
         os.close(slave)
         collected = bytearray()
-        first = None
+        first = first_frame = None
+        end_frame = b'\x1b[?2026l'
         def drain(seconds):
-            nonlocal first
+            nonlocal first, first_frame
             end = time.perf_counter()+seconds
             while time.perf_counter() < end:
                 if select.select([master], [], [], min(.01, max(0, end-time.perf_counter())))[0]:
@@ -144,7 +145,11 @@ def metrics(binary, output, repetitions):
                         break
                     if not data:
                         break
+                    offset = len(collected)
                     collected.extend(data)
+                    # The synchronized output marker can cross PTY read boundaries.
+                    if first_frame is None and collected.find(end_frame, max(0, offset-len(end_frame)+1)) >= 0:
+                        first_frame = (time.perf_counter()-started)*1000
                     if first is None and len(collected) >= 200:
                         first = (time.perf_counter()-started)*1000
                     if b'\x1b[6n' in data:
@@ -162,6 +167,7 @@ def metrics(binary, output, repetitions):
             if probe not in collected:
                 raise RuntimeError('First input was not visibly rendered within 10 seconds')
             measured['first_200_bytes_ms'] = first
+            measured['first_synchronized_frame_ms'] = first_frame
             measured['initial_input_echo_ms'] = (time.perf_counter()-begin)*1000
             measured['ready_to_accept_test_input_ms'] = (time.perf_counter()-started)*1000
             measured['readiness_note'] = 'Probe deliberately sent after 2 s; an upper bound, not the earliest possible readiness time'

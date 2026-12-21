@@ -2,7 +2,7 @@
 use std::{
     f64::consts::{PI, TAU},
     io::Write,
-    sync::LazyLock,
+    sync::{Arc, LazyLock},
 };
 
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -118,7 +118,7 @@ pub(super) struct Artwork {
     rgba: Vec<u8>,
     size: (usize, usize),
     settled: bool,
-    last: Option<(Request, String)>,
+    last: Option<(Request, Arc<String>)>,
 }
 
 fn smooth(a: f64, b: f64, t: f64) -> f64 {
@@ -289,7 +289,20 @@ static PROFILE: LazyLock<[(f64, f32, f32); SAMPLES]> = LazyLock::new(|| {
 
 impl Artwork {
     pub fn clear(&mut self) {
+        #[cfg(target_os = "macos")]
+        let finished_intro = self.size != (0, 0);
         *self = Self::default();
+        // Only after leaving the intro, give back the temporary raster and PNG pages.
+        #[cfg(target_os = "macos")]
+        if finished_intro {
+            unsafe extern "C" {
+                fn malloc_zone_pressure_relief(zone: *mut libc::c_void, goal: usize) -> usize;
+            }
+            // SAFETY: Darwin accepts a null zone for all zones and zero for unused pages.
+            unsafe {
+                malloc_zone_pressure_relief(std::ptr::null_mut(), 0);
+            }
+        }
     }
 
     fn prepare(&mut self, scene: Scene, morphing: bool) {
@@ -523,7 +536,8 @@ impl Artwork {
             ([205.0, 198.0, 185.0], [255.0, 110.0, 24.0])
         };
         let mut png = Vec::new();
-        let mut writer = png_writer(&mut png, width as u32, height as u32, png::ColorType::Rgba)?;
+        let mut writer = png_encoder(&mut png, width as u32, height as u32, png::ColorType::Rgba)
+            .write_header()?;
         let mut stream = writer.stream_writer()?;
         for y in (0..height).step_by(2) {
             self.rgba.fill(0);
@@ -611,7 +625,7 @@ impl Artwork {
         }
     }
 
-    pub fn image(&mut self, request: &Request) -> Result<String, String> {
+    pub fn image(&mut self, request: &Request) -> Result<Arc<String>, String> {
         if !request.valid(u16::MAX, u16::MAX) {
             return Err("Invalid native artwork dimensions".into());
         }
@@ -628,23 +642,15 @@ impl Artwork {
                 encode_png(&self.rgba, 36, 36, png::ColorType::Rgba)?
             }
         };
-        let sequence = kitty_graphic(&png, request.id, request.width, request.height);
+        let sequence = Arc::new(kitty_graphic(
+            &png,
+            request.id,
+            request.width,
+            request.height,
+        ));
         self.last = Some((key, sequence.clone()));
         Ok(sequence)
     }
-}
-
-pub(super) fn png_graphic(
-    pixels: &[u8],
-    width: u32,
-    height: u32,
-    id: u32,
-    columns: u16,
-    rows: u16,
-    color: png::ColorType,
-) -> Result<String, String> {
-    let png = encode_png(pixels, width, height, color)?;
-    Ok(kitty_graphic(&png, id, columns, rows))
 }
 
 pub(super) fn encode_png(
@@ -654,23 +660,24 @@ pub(super) fn encode_png(
     color: png::ColorType,
 ) -> Result<Vec<u8>, String> {
     let mut png = Vec::new();
-    png_writer(&mut png, width, height, color)
+    png_encoder(&mut png, width, height, color)
+        .write_header()
         .and_then(|mut writer| writer.write_image_data(pixels))
         .map_err(|e| e.to_string())?;
     Ok(png)
 }
 
-fn png_writer(
+pub(super) fn png_encoder(
     png: &mut Vec<u8>,
     width: u32,
     height: u32,
     color: png::ColorType,
-) -> Result<png::Writer<&mut Vec<u8>>, png::EncodingError> {
+) -> png::Encoder<'static, &mut Vec<u8>> {
     let mut encoder = png::Encoder::new(png, width, height);
     encoder.set_color(color);
     encoder.set_compression(png::Compression::Fast);
     encoder.set_filter(png::FilterType::NoFilter);
-    encoder.write_header()
+    encoder
 }
 
 pub(super) fn kitty_graphic(png: &[u8], id: u32, columns: u16, rows: u16) -> String {
@@ -868,7 +875,7 @@ mod tests {
             hex::encode(Sha256::digest(pixels.as_raw())),
             cases[0].rgba_sha256
         );
-        assert_eq!(art.image(&request).unwrap(), sequence);
+        assert!(Arc::ptr_eq(&art.image(&request).unwrap(), &sequence));
         request.elapsed = u64::MAX;
         assert!(art.image(&request).is_ok());
         request.reduced = true;

@@ -11,6 +11,8 @@ use crate::{
 use super::frame::FrameClock;
 
 pub struct TuiRuntime {
+    // Ratatui allocates two full cell grids. Only the fallback draws into them.
+    fallback: Option<Terminal<CrosstermBackend<io::Stdout>>>,
     files: super::files::Viewer,
     frame: FrameClock,
     dirty: bool,
@@ -38,6 +40,7 @@ impl Default for TuiRuntime {
                 }
             };
         Self {
+            fallback: None,
             files: super::files::Viewer::default(),
             frame: FrameClock::default(),
             dirty: true,
@@ -58,12 +61,12 @@ impl Default for TuiRuntime {
 impl TuiRuntime {
     pub fn draw_if_due(
         &mut self,
-        terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
         state: &mut AgentState,
         model: &ModelConfig,
     ) -> Result<(), Box<dyn Error>> {
         let now = std::time::Instant::now();
-        let size = terminal.size()?;
+        let (width, height) = crossterm::terminal::size()?;
+        let size = Rect::new(0, 0, width, height);
         if size != self.last_size {
             self.last_size = size;
             self.mark_dirty();
@@ -116,7 +119,6 @@ impl TuiRuntime {
         }
         if let Some(ui) = self.typescript.as_mut() {
             self.request_revision.get_or_insert(self.revision);
-            let size = terminal.size()?;
             match ui.draw(state, model, size.width, size.height, &mut self.files) {
                 Ok(Some((input, exec, editor_width, animate))) => {
                     self.input_rect = input;
@@ -137,11 +139,17 @@ impl TuiRuntime {
                     self.typescript = None;
                     self.renderer_error = Some(error);
                     self.animating = false;
-                    terminal.clear()?;
                 }
             }
         }
+        let terminal = match &mut self.fallback {
+            Some(terminal) => terminal,
+            None => self
+                .fallback
+                .insert(Terminal::new(CrosstermBackend::new(io::stdout()))?),
+        };
         if let Some(error) = self.renderer_error.take() {
+            terminal.clear()?;
             state.logs.push(
                 LogLevel::Warn,
                 format!("Native UI restored: {error}. OSMOGREP_UI=native selects it explicitly."),

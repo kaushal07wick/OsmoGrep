@@ -152,8 +152,12 @@ impl Store {
             .map_err(error)?
             .join(path.file_name().ok_or("Invalid team database path")?);
         let store = Self { path };
-        let conn = store.connection()?;
-        conn.execute_batch("PRAGMA journal_mode=WAL;
+        let mut conn = store.connection()?;
+        conn.execute_batch("PRAGMA journal_mode=WAL;")
+            .map_err(error)?;
+        // Commit the schema and any migration together, including on first launch.
+        let tx = conn.transaction().map_err(error)?;
+        tx.execute_batch("
           CREATE TABLE IF NOT EXISTS team_instances(id TEXT PRIMARY KEY, session TEXT NOT NULL, project TEXT NOT NULL, workspace TEXT NOT NULL, title TEXT NOT NULL, model TEXT NOT NULL, provider TEXT NOT NULL, status TEXT NOT NULL, detail TEXT NOT NULL, started INTEGER NOT NULL, activity INTEGER NOT NULL, updated INTEGER NOT NULL, enabled INTEGER NOT NULL, pid INTEGER NOT NULL);
           CREATE INDEX IF NOT EXISTS team_project ON team_instances(project,updated);
           CREATE INDEX IF NOT EXISTS team_session ON team_instances(session,updated);
@@ -165,7 +169,7 @@ impl Store {
           CREATE TABLE IF NOT EXISTS team_claims(workspace TEXT NOT NULL,path TEXT NOT NULL,owner TEXT NOT NULL,expires INTEGER NOT NULL,explicit INTEGER NOT NULL,PRIMARY KEY(workspace,path));
           CREATE TABLE IF NOT EXISTS team_pins(session TEXT PRIMARY KEY,pinned INTEGER NOT NULL);
           CREATE TABLE IF NOT EXISTS team_roles(project TEXT NOT NULL,session TEXT NOT NULL,role INTEGER NOT NULL,PRIMARY KEY(project,session));").map_err(error)?;
-        let has_activity: bool = conn
+        let has_activity: bool = tx
             .prepare("PRAGMA table_info(team_instances)")
             .map_err(error)?
             .query_map([], |r| r.get::<_, String>(1))
@@ -175,8 +179,9 @@ impl Store {
             .iter()
             .any(|s| s == "activity");
         if !has_activity {
-            conn.execute_batch("ALTER TABLE team_instances ADD COLUMN activity INTEGER NOT NULL DEFAULT 0; UPDATE team_instances SET activity=updated;").map_err(error)?;
+            tx.execute_batch("ALTER TABLE team_instances ADD COLUMN activity INTEGER NOT NULL DEFAULT 0; UPDATE team_instances SET activity=updated;").map_err(error)?;
         }
+        tx.commit().map_err(error)?;
         Ok(store)
     }
     fn connection(&self) -> Result<Connection, String> {
@@ -849,6 +854,29 @@ mod tests {
             .unwrap();
         (root, store, a, b)
     }
+    #[test]
+    fn interrupted_activity_migration_can_be_retried_without_losing_timestamps() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("team.sqlite3");
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch(
+            "
+            CREATE TABLE team_instances(project TEXT, session TEXT, updated INTEGER);
+            INSERT INTO team_instances VALUES('demo', 'session', 123);
+            CREATE TRIGGER interrupted BEFORE UPDATE ON team_instances
+            BEGIN SELECT RAISE(ABORT, 'interrupted'); END;
+        ",
+        )
+        .unwrap();
+        assert!(Store::at(path.clone()).is_err());
+        db.execute_batch("DROP TRIGGER interrupted").unwrap();
+        Store::at(path).unwrap();
+        let activity: i64 = db
+            .query_row("SELECT activity FROM team_instances", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(activity, 123);
+    }
+
     #[test]
     fn roles_resolve_open_sessions_and_retries_do_not_send_to_closed_ones() {
         let (root, store, a, b) = fixture();

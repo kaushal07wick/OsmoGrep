@@ -731,6 +731,7 @@ impl TypeScriptUi {
             node.session != state.session.id
                 || self.pending_since.is_none()
                     && (node.overlay
+                        || bootstrap::sessions_visible(state)
                         || state.logs.iter().next().is_none() && state.ui.input.is_empty())
         }) && std::env::var("OSMOGREP_UI").as_deref() != Ok("typescript")
             && if std::env::var_os("TMUX").is_some()
@@ -935,7 +936,7 @@ impl TypeScriptUi {
                     id: art.id,
                     x: art.x,
                     y: art.y,
-                    sequence: self.artwork.image(art)?.into(),
+                    sequence: self.artwork.image(art)?,
                     placement: None,
                 });
             }

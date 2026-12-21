@@ -62,7 +62,7 @@ use std::{
 
 use crossterm::event;
 
-use ratatui::{backend::CrosstermBackend, layout::Rect, Terminal};
+use ratatui::layout::Rect;
 
 use clap::{Args, Parser, Subcommand};
 use uuid::Uuid;
@@ -75,11 +75,7 @@ use crate::{
         log_user_input, update_streaming_log,
     },
     state::{AgentState, DiffSnapshot, InputMode, JobKind, JobStatus, LogLevel, PermissionProfile},
-    ui::{
-        main_ui::handle_event,
-        runtime::TuiRuntime,
-        terminal::{setup_terminal, teardown_terminal},
-    },
+    ui::{main_ui::handle_event, runtime::TuiRuntime, terminal::setup_terminal},
 };
 
 enum JobEvent {
@@ -1398,10 +1394,7 @@ fn run_tui(
     open_center: bool,
 ) -> Result<Option<state::SessionTarget>, Box<dyn Error>> {
     let restart_executable = std::env::current_exe()?;
-    let mut terminal_session = setup_terminal()?;
-
-    let backend = CrosstermBackend::new(io::stdout());
-    let mut terminal = Terminal::new(backend)?;
+    let terminal_session = setup_terminal()?;
 
     let first_setup = !persistence::session_dir().exists()
         && !persistence::config_dir().join("config.toml").exists();
@@ -1498,6 +1491,9 @@ fn run_tui(
     /* ---------- MAIN LOOP ---------- */
 
     let mut runtime = TuiRuntime::default();
+    // Present the first frame before mailbox registration and its Git lookup.
+    // Keep registration ahead of event handling so the first command can use Team.
+    runtime.draw_if_due(&mut state, agent.model_config())?;
 
     loop {
         if let Some(error) = state
@@ -1542,7 +1538,7 @@ fn run_tui(
         if workspace::poll(&mut state) {
             runtime.mark_dirty();
         }
-        runtime.draw_if_due(&mut terminal, &mut state, agent.model_config())?;
+        runtime.draw_if_due(&mut state, agent.model_config())?;
 
         if event::poll(runtime.poll_timeout(tui_live_activity(
             &state,
@@ -1752,7 +1748,8 @@ fn run_tui(
             loop {
                 match rx.try_recv() {
                     Ok(evt) => match evt {
-                        ContextEvent::Started => {
+                        ContextEvent::Started(branch) => {
+                            state.ui.repo_branch = branch;
                             runtime.mark_dirty();
                             state.ui.indexing = true;
                             state.ui.indexed = false;
@@ -2475,7 +2472,7 @@ fn run_tui(
     let managed_tmux = env_truthy("OSMOGREP_MANAGED_TMUX", false);
     let managed_session = std::env::var("OSMOGREP_NV_SESSION").ok();
     drop(runtime);
-    teardown_terminal(&mut terminal, &mut terminal_session)?;
+    terminal_session.restore()?;
 
     if restart_after_update {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -2536,7 +2533,6 @@ fn init_state() -> AgentState {
         .unwrap_or_else(|_| "mistralai/Voxtral-Mini-4B-Realtime-2602".into());
     let repo_root = std::env::current_dir().unwrap();
     let mut ui = crate::state::UiState::default();
-    ui.repo_branch = crate::ui::helper::git_branch(&repo_root);
     ui.account = crate::account::cached_identity();
 
     AgentState {

@@ -33,11 +33,18 @@ the GPU and PTY parsing; copying its GPU renderer or PTY read loop into this TUI
 would solve a different problem.
 
 On graphics terminals, Rust draws startup, draft editing, simple questions,
-streaming text, the activity orb and completion times. The native renderer
-accepts short, unwrapped plain text. If a turn needs Markdown, links, selection,
-tools, a panel or another unsupported feature, the full renderer takes over
-for that session. The limits decide which renderer runs. They never truncate
-the transcript.
+streaming text, the activity orb, completion times, and the Sessions list
+and preview. Sessions draws from the same workbench data as the TypeScript
+renderer and releases the Node process when it takes over. Markdown, links,
+selection, tools, complex graphemes and other panels can still start Node.
+The limits decide which renderer runs. They never truncate the transcript.
+
+Startup draws before registering with the team mailbox. Registration still
+finishes before input handling, and the index worker reports the branch.
+The Ratatui fallback allocates its screen buffers only when it takes over.
+The input texture stores one palette index per pixel because the same grain
+offset applies to all three channels. The fixture test checks the decoded
+RGB values against the original texture in both themes.
 
 Once chat settles, the file pane can repaint without sending a chat snapshot.
 Opening or closing the pane, changing focus and resizing still update the full
@@ -65,7 +72,7 @@ with the TypeScript renderer for startup and simple chat. Independent fixtures
 check animation pixels. End-to-end tests cover the intro, orange rotation, hover,
 replay, input, settings and scrolling. The macOS acceptance test checks
 that a simple reply leaves Node stopped, file navigation leaves chat graphics
-alone and opening Sessions starts the full renderer.
+alone, Sessions and preview stay native, and Settings starts the full renderer.
 
 ## Intro measurements on Apple M1 Pro
 
