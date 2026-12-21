@@ -43,7 +43,13 @@ fn arrow_hover_only_changes_at_the_edges_and_survives_opening() {
     assert!(files.handle(&click(139, 0), &state));
     draw(&mut files, &state, 140, 40);
     assert!(files.shown && files.arrow_hovered);
+    assert!(!files.needs_draw());
     assert!(files.hover(138, 1));
+    assert!(files.needs_draw() && !files.dirty);
+    files
+        .write(&mut Vec::new(), state.theme, false, false, (0, 0))
+        .unwrap();
+    assert!(!files.needs_draw());
     assert!(!files.hover(100, 10));
     assert!(files.hover(138, 0));
     assert!(files.handle(&click(137, 0), &state));

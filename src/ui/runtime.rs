@@ -10,6 +10,9 @@ use crate::{
 
 use super::frame::FrameClock;
 
+// Keep Node warm between keystrokes, but release it while the user reads.
+const RENDERER_IDLE_TIMEOUT: Duration = Duration::from_secs(5);
+
 pub struct TuiRuntime {
     // Ratatui allocates two full cell grids. Only the fallback draws into them.
     fallback: Option<Terminal<CrosstermBackend<io::Stdout>>>,
@@ -72,16 +75,21 @@ impl TuiRuntime {
             self.mark_dirty();
         }
         let files_dirty = self.files.poll(state, size);
-        if (!self.dirty && !files_dirty && !self.animating) || !self.frame.draw_due(now) {
+        let settled = !self.dirty && !self.animating && self.request_revision.is_none();
+        if settled
+            && self
+                .last_visual
+                .is_some_and(|last| now.duration_since(last) >= RENDERER_IDLE_TIMEOUT)
+        {
+            if let Some(ui) = &mut self.typescript {
+                ui.release_renderer();
+            }
+        }
+        if (settled && !files_dirty) || !self.frame.draw_due(now) {
             return Ok(());
         }
         // A settled chat needs no snapshot, renderer IPC or image updates for pane navigation.
-        if files_dirty
-            && !self.dirty
-            && !self.animating
-            && self.request_revision.is_none()
-            && self.cursor_theme == Some(state.theme)
-        {
+        if files_dirty && settled && self.cursor_theme == Some(state.theme) {
             if let Some(ui) = &self.typescript {
                 ui.draw_files(&mut self.files, state.theme)?;
                 self.frame.mark_drawn(now);
@@ -206,9 +214,7 @@ impl TuiRuntime {
         // Motion reports arrive for the whole screen. Only crossing the arrow changes the UI.
         if let Event::Mouse(mouse) = event {
             if mouse.kind == MouseEventKind::Moved {
-                if self.files.hover(mouse.column, mouse.row) {
-                    self.mark_dirty();
-                }
+                self.files.hover(mouse.column, mouse.row);
                 return true;
             }
         }

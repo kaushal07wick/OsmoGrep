@@ -25,6 +25,7 @@ pub(super) struct Viewer {
     root: PathBuf,
     shown: bool,
     arrow_hovered: bool,
+    arrow_dirty: bool,
     focused: bool,
     dir: PathBuf,
     entries: Vec<Entry>,
@@ -106,6 +107,7 @@ impl Viewer {
         let hovered = self.arrow().contains((column, row).into());
         let changed = hovered != self.arrow_hovered;
         self.arrow_hovered = hovered;
+        self.arrow_dirty |= changed;
         changed
     }
 
@@ -114,7 +116,7 @@ impl Viewer {
     }
 
     pub(super) fn needs_draw(&self) -> bool {
-        self.dirty
+        self.dirty || self.arrow_dirty
     }
 
     pub(super) fn chat_layout(&self) -> (bool, bool) {
@@ -241,7 +243,7 @@ impl Viewer {
                 self.dirty = true;
             }
         }
-        self.dirty
+        self.needs_draw()
     }
 
     fn open(&mut self, path: &Path, line: Option<usize>) -> Result<(), String> {
@@ -408,9 +410,7 @@ impl Viewer {
             Event::Mouse(mouse) => {
                 let point = (mouse.column, mouse.row).into();
                 let click = mouse.kind == MouseEventKind::Down(MouseButton::Left);
-                if self.hover(mouse.column, mouse.row) {
-                    self.dirty = true;
-                }
+                self.hover(mouse.column, mouse.row);
                 if !self.area.contains(point) {
                     if click && self.focused {
                         self.run(Action::Chat);

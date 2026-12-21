@@ -719,6 +719,13 @@ impl TypeScriptUi {
         result
     }
 
+    pub(super) fn release_renderer(&mut self) {
+        // The last frame and its click targets stay in Rust until the next draw.
+        if self.pending_since.is_none() {
+            self.node = None;
+        }
+    }
+
     pub fn draw(
         &mut self,
         state: &mut AgentState,

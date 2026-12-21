@@ -295,6 +295,7 @@ impl Viewer {
         self.hits.clear();
         self.graphic = None;
         self.dirty = false;
+        self.arrow_dirty = false;
         let a = self.area;
         if a.is_empty() {
             return;
@@ -569,6 +570,7 @@ impl Viewer {
                 ResetColor
             )?;
         }
+        self.arrow_dirty = false;
         if !self.dirty && !resized {
             return Ok(());
         }

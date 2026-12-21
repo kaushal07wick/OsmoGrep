@@ -514,9 +514,17 @@ try:
         if b' Copy' in token: target=(col+len(token[:token.index(b' Copy')].decode(errors='replace'))+1,row)
         col+=len(token.decode(errors='replace'))
     assert target,'code Copy target must be drawn'
+    assert save_lifecycle('code_visible')['compatibility_renderers'] == 1
+    wait_for(lambda: lifecycle_sample()['compatibility_renderers'] == 0)
+    assert save_lifecycle('code_idle')['compatibility_renderers'] == 0
+    hover = len(transcript)
+    send(b'\x1b[<35;159;1M')
+    wait_for(lambda: ' ‹ '.encode() in transcript[hover:])
+    assert lifecycle_sample()['compatibility_renderers'] == 0, 'arrow hover must stay native'
     send(f'\x1b[<0;{target[0]};{target[1]}M'.encode())
     expected=base64.b64encode(b'python hey_bro_triangle.py')
     wait_for(lambda:expected in transcript[at:] and b' Copied' in plain(transcript[at:]))
+    assert save_lifecycle('code_after_copy')['compatibility_renderers'] == 1
     result['highlighted_command_card_click_copies_only_code']=True
     # Ordinary Enter messages remain separate FIFO turns while a response streams.
     at=len(requests);paste('QUEUE_FIRST');send(b'\r');paste('QUEUE_SECOND');send(b'\r');paste('QUEUE_THIRD');send(b'\r')
@@ -670,6 +678,15 @@ try:
     send(b'\x1bOQ')  # F2 opens Settings.
     wait_for(lambda: b'Choose a category' in plain(transcript[at:]))
     assert save_lifecycle('plain_settings')['compatibility_renderers'] == 1
+    wait_for(lambda: lifecycle_sample()['compatibility_renderers'] == 0)
+    assert save_lifecycle('plain_settings_idle')['compatibility_renderers'] == 0
+    resume = len(transcript)
+    paste('Permissions')
+    send(b'\r')
+    wait_for(lambda: b'Ask for approval' in plain(transcript[resume:]))
+    assert save_lifecycle('plain_settings_resumed')['compatibility_renderers'] == 1
+    send(b'\x1b')
+    wait_for(lambda: b'Choose a category' in plain(transcript[resume:]))
     close = len(transcript)
     send(b'\x1b')
     wait_for(lambda: b'plain draft' in plain(transcript[close:]))

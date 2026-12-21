@@ -37,9 +37,15 @@ streaming text, the activity orb, completion times, and the Sessions list
 and preview. Sessions draws from the same workbench data as the TypeScript
 renderer and releases the Node process when it takes over. Markdown, links,
 selection, tools, complex graphemes and other panels can still start Node.
+The limits decide which renderer runs. They never truncate the transcript.
 Text terminals use the same projection for Braille artwork and colored cells
 for the input bar. Returning to a supported view after a turn releases Node.
-The limits decide which renderer runs. They never truncate the transcript.
+
+A static rich view releases Node after five seconds without a chat or panel
+redraw. Rust retains the screen, cursor and click targets. The next rich redraw
+starts a new renderer, so the first interaction after a pause can take longer.
+Pending frames and animations keep the renderer active. Native file navigation
+does not restart it when the chat layout stays the same.
 
 Startup draws before registering with the team mailbox. Registration still
 finishes before input handling, and the index worker reports the branch.
