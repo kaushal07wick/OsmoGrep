@@ -34,6 +34,25 @@ fn draw(files: &mut Viewer, state: &AgentState, width: u16, height: u16) -> Stri
 }
 
 #[test]
+fn arrow_hover_only_changes_at_the_edges_and_survives_opening() {
+    let (_temp, state, mut files) = setup();
+    assert!(!files.hover(136, 0));
+    assert!(files.hover(137, 0));
+    assert!(!files.hover(139, 0));
+    assert!(!files.shown);
+    assert!(files.handle(&click(139, 0), &state));
+    draw(&mut files, &state, 140, 40);
+    assert!(files.shown && files.arrow_hovered);
+    assert!(files.hover(138, 1));
+    assert!(!files.hover(100, 10));
+    assert!(files.hover(138, 0));
+    assert!(files.handle(&click(137, 0), &state));
+    draw(&mut files, &state, 110, 30);
+    assert!(!files.shown && !files.arrow_hovered);
+    assert_eq!(state.ui.input, "keep this draft");
+}
+
+#[test]
 fn click_to_browse_tabs_and_return_to_the_unchanged_draft() {
     let (_temp, state, mut files) = setup();
     let sub = state.repo_root.join("docs");

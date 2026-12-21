@@ -24,6 +24,7 @@ const MAX_TABS: usize = 8;
 pub(super) struct Viewer {
     root: PathBuf,
     shown: bool,
+    arrow_hovered: bool,
     focused: bool,
     dir: PathBuf,
     entries: Vec<Entry>,
@@ -95,6 +96,18 @@ fn layout(screen: Rect, shown: bool) -> Rect {
 }
 
 impl Viewer {
+    fn arrow(&self) -> Rect {
+        let width = self.area.width.min(3);
+        Rect::new(self.area.right() - width, 0, width, 1)
+    }
+
+    pub fn hover(&mut self, column: u16, row: u16) -> bool {
+        let hovered = self.arrow().contains((column, row).into());
+        let changed = hovered != self.arrow_hovered;
+        self.arrow_hovered = hovered;
+        changed
+    }
+
     pub fn focused(&self) -> bool {
         self.shown && !self.area.is_empty() && (self.focused || self.area.x == 0)
     }
@@ -187,6 +200,9 @@ impl Viewer {
             Rect::default()
         };
         if self.area != area {
+            if self.area.right() != area.right() {
+                self.arrow_hovered = false;
+            }
             self.area = area;
             self.hits.clear();
             self.dirty = true;
@@ -362,13 +378,14 @@ impl Viewer {
             Event::Mouse(mouse) => {
                 let point = (mouse.column, mouse.row).into();
                 let click = mouse.kind == MouseEventKind::Down(MouseButton::Left);
+                self.hover(mouse.column, mouse.row);
                 if !self.area.contains(point) {
                     if click && self.focused {
                         self.run(Action::Chat);
                     }
                     return false;
                 }
-                if click && !self.shown {
+                if click && self.arrow_hovered {
                     self.toggle();
                 } else if self.shown {
                     match mouse.kind {

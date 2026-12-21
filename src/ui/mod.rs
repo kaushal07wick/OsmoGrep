@@ -1,7 +1,7 @@
 //! ui/mod.rs
 mod art;
-mod files;
 pub mod diff;
+mod files;
 pub mod frame;
 pub mod helper;
 pub mod keymap;

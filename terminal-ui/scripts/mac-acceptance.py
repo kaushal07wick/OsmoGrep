@@ -109,6 +109,7 @@ fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',44,160,0,0))
 before = termios.tcgetattr(slave)
 test_home=repo/'test-home';test_home.mkdir()
 env = os.environ.copy()
+env.pop('NO_COLOR',None)  # This fixture checks truecolor styles in a simulated Ghostty terminal.
 env['OSMOGREP_TRANSPARENT_INPUT'] = '0'  # Exercise both paper themes regardless of the host backdrop.
 env['HOME']=str(test_home)
 env.update({'TERM':'xterm-ghostty','TERM_PROGRAM':'ghostty','COLORTERM':'truecolor',
@@ -227,7 +228,14 @@ try:
     first = len(transcript)
     drain(.7)
     assert startup_graphics(transcript[first:]), 'fine startup frames must use terminal graphics'
-    assert b'\x1b[?1002h' in transcript and b'\x1b[?1003h' not in transcript, 'idle artwork must request buttons, not hover events'
+    assert b'\x1b[?1003h' in transcript, 'the file arrow needs mouse motion reports'
+    at=len(transcript)
+    send(b'\x1b[<35;159;1M')
+    wait_for(lambda:b'\x1b[48;2;40;40;40m' + ' ‹ '.encode() in transcript[at:])
+    at=len(transcript)
+    send(b'\x1b[<35;159;2M')
+    wait_for(lambda:b'\x1b[49m' + ' ‹ '.encode() in transcript[at:])
+    result['file_arrow_hover_resets_on_leave']=True
     drain(10)
     assert len(set(startup_graphics(transcript)))>3, 'startup must advance through distinct morph poses automatically'
     settled = len(transcript)
@@ -303,7 +311,8 @@ try:
     result['settings_categories_without_hidden_tab_navigation']=True
     paste('/')
     wait_for(lambda: b'Commands' in transcript and b'move' in transcript)
-    assert b'\x1b[?1003h' not in transcript, 'selectors must capture buttons without hover tracking'
+    send(b'\x1b[<35;85;21M')
+    assert not requests, 'moving the pointer over a selector must not submit anything'
     send(b'\x1b[B' * 2)
     assert '›'.encode() in transcript
     send(b'\x1b[A' * 2)
@@ -554,6 +563,7 @@ try:
     send(b'\r')
     wait_for(lambda:b'OSMOGREP_UI_EXIT=0' in transcript)
     assert termios.tcgetattr(slave)[3]==before[3]
+    assert b'\x1b[?1003l' in transcript, 'the shell must not receive mouse motion reports'
     assert b'\x1b[?1049l' in transcript and b'\x1b[<1u' in transcript
     assert b'\x1b]112\x07' in transcript and b'\x1b[0 q' in transcript
     result['terminal_state_restored'] = True
@@ -570,12 +580,22 @@ try:
     previous_id=latest_marker.read_text().strip()
     previous_path=state_path.parent/(previous_id+'.json')
     previous_bytes=previous_path.read_bytes()
+    env['OSMOGREP_TRANSPARENT_INPUT']='1'
     request_count=len(requests)
     at=len(transcript)
     process = subprocess.Popen(['sh','-c',wrapper,'osmogrep-ui-check',str(binary)],cwd=repo,env=env,
                                stdin=slave,stdout=slave,stderr=slave,preexec_fn=controlling_terminal)
     wait_for(lambda:b'osmogrep' in transcript[at:] and b'local-ui-test-model' in transcript[at:])
     wait_for(lambda:latest_marker.read_text().strip()!=previous_id)
+    at=len(transcript)
+    send(b'\x1b[<35;159;1M')
+    wait_for(lambda:b'\x1b[49m' + '[‹]'.encode() in transcript[at:])
+    send(b'\x1b[<0;159;1M\x1b[<0;159;1m')
+    wait_for(lambda:b'\x1b[49m' + '[›]'.encode() in transcript[at:])
+    send(b'\x1b[<0;159;1M\x1b[<0;159;1m')
+    send(b'\x1b[<35;159;2M')
+    wait_for(lambda:b'\x1b[49m' + ' ‹ '.encode() in transcript[at:])
+    result['file_arrow_keeps_full_bleed_background']=True
     fresh_id=latest_marker.read_text().strip()
     fresh=json.loads((state_path.parent/(fresh_id+'.json')).read_text())
     assert len(fresh['conversation'])==1 and fresh['logs']==[]

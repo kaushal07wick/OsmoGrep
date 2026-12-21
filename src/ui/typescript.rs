@@ -10,8 +10,8 @@ use std::{
 
 use crossterm::{
     cursor::MoveTo,
-    event::{DisableMouseCapture, Event, KeyCode, KeyModifiers, MouseButton, MouseEventKind},
-    execute, queue,
+    event::{Event, KeyCode, KeyModifiers, MouseButton, MouseEventKind},
+    queue,
     style::Print,
     terminal::{Clear, ClearType},
 };
@@ -197,7 +197,6 @@ struct IntroInteraction {
     area: Option<Rect>,
     started: Option<std::time::Instant>,
     playing: bool,
-    capture: bool,
     variant: usize,
     bright: bool,
 }
@@ -207,7 +206,6 @@ impl Default for IntroInteraction {
             area: None,
             started: None,
             playing: false,
-            capture: false,
             variant: (uuid::Uuid::new_v4().as_bytes()[0] % 4) as usize,
             bright: false,
         }
@@ -947,20 +945,6 @@ impl TypeScriptUi {
                 .started
                 .is_some_and(|started| started.elapsed() < Duration::from_secs(10));
         self.animation_interval_ms = frame.animation_interval_ms;
-        let capture =
-            (frame.execution.height > 0 || self.intro.area.is_some() || !frame.controls.is_empty())
-                && super::terminal::artwork_mouse_enabled()
-                && !super::terminal::mouse_capture_enabled();
-        if capture != self.intro.capture {
-            if capture {
-                // Drag events support transcript selection; hover never affects artwork.
-                queue!(output, Print("\x1b[?1000h\x1b[?1002h\x1b[?1006h"))
-            } else {
-                queue!(output, DisableMouseCapture)
-            }
-            .map_err(|e| e.to_string())?;
-            self.intro.capture = capture;
-        }
         for old in &self.images {
             let retained = old.retained_in(&frame.images);
             let delete = if retained { "i" } else { "I" };
@@ -1097,9 +1081,6 @@ impl Drop for TypeScriptUi {
             );
         }
         let _ = io::stdout().flush();
-        if self.intro.capture {
-            let _ = execute!(io::stdout(), DisableMouseCapture);
-        }
     }
 }
 

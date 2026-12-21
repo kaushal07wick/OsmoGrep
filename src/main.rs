@@ -1559,7 +1559,6 @@ fn run_tui(
                     runtime.exec_rect(),
                 );
             }
-            runtime.mark_dirty();
         }
 
         if state.ui.open_session.is_some() {

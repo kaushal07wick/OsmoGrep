@@ -136,10 +136,6 @@ impl TuiRuntime {
             );
         }
 
-        use std::io::Write;
-        if super::terminal::artwork_mouse_enabled() {
-            io::stdout().write_all(b"\x1b[?1000h\x1b[?1002h\x1b[?1006h")?;
-        }
         state.ui.exec_scroll_max = usize::MAX;
         let (input, _, exec) = draw_with_files(terminal, state, Some(&mut self.files))?;
         self.animating = state
@@ -186,6 +182,17 @@ impl TuiRuntime {
         event: &crossterm::event::Event,
         state: &mut AgentState,
     ) -> bool {
+        use crossterm::event::{Event, MouseEventKind};
+        // Motion reports arrive for the whole screen. Only crossing the arrow changes the UI.
+        if let Event::Mouse(mouse) = event {
+            if mouse.kind == MouseEventKind::Moved {
+                if self.files.hover(mouse.column, mouse.row) {
+                    self.mark_dirty();
+                }
+                return true;
+            }
+        }
+        self.mark_dirty();
         if self.files.handle(event, state) {
             return true;
         }

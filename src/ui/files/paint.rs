@@ -3,7 +3,11 @@ use crate::{
     state::UiTheme,
     ui::{art, markdown::Markdown, terminal},
 };
-use crossterm::{cursor::MoveTo, queue, style::Print};
+use crossterm::{
+    cursor::MoveTo,
+    queue,
+    style::{Colored, Colors, Print, ResetColor, SetColors},
+};
 use ratatui::{
     backend::{Backend, CrosstermBackend},
     buffer::Buffer,
@@ -109,7 +113,6 @@ impl Viewer {
     fn title(&mut self, buf: &mut Buffer, ink: &Ink) {
         let a = self.area;
         let left = a.x + 2;
-        self.button(buf, a.right() - 3, 0, " › ", ink.muted, Action::Close);
         self.button(
             buf,
             left,
@@ -250,14 +253,12 @@ impl Viewer {
             return;
         }
         if !self.shown {
-            buf.set_string(a.x + 1, 0, "‹", ink.muted);
             return;
         }
         for y in a.top()..a.bottom() {
             buf.set_string(a.x, y, "│", ink.rule);
         }
         if a.width < 16 || a.height < 7 {
-            self.button(buf, a.right() - 3, 0, " › ", ink.muted, Action::Close);
             return;
         }
         self.title(buf, &ink);
@@ -447,8 +448,31 @@ impl Viewer {
         }
     }
 
+    fn arrow_style(&self, theme: UiTheme) -> (&'static str, Style) {
+        let ink = Ink::new(theme);
+        let label = if self.shown { " › " } else { " ‹ " };
+        if !self.arrow_hovered {
+            return (label, ink.muted.bg(Color::Reset));
+        }
+        if terminal::transparent_input() || Colored::ansi_color_disabled_memoized() {
+            return (
+                if self.shown { "[›]" } else { "[‹]" },
+                ink.accent.bg(Color::Reset),
+            );
+        }
+        let fill = match theme {
+            UiTheme::Dark => Color::Rgb(40, 40, 40),
+            UiTheme::Light => Color::Rgb(230, 230, 230),
+        };
+        (label, ink.accent.bg(fill))
+    }
+
     pub fn native(&mut self, buf: &mut Buffer, theme: UiTheme) {
         self.draw(buf, theme, false);
+        if !self.area.is_empty() {
+            let (label, style) = self.arrow_style(theme);
+            buf.set_string(self.arrow().x, 0, label, style);
+        }
     }
 
     pub fn write(
@@ -459,6 +483,20 @@ impl Viewer {
         tmux: bool,
         origin: (u16, u16),
     ) -> io::Result<()> {
+        // Keep the three cells independent of the document and its cached Kitty image.
+        if !self.area.is_empty() {
+            let (label, style) = self.arrow_style(theme);
+            queue!(
+                out,
+                MoveTo(self.arrow().x, 0),
+                SetColors(Colors::new(
+                    style.fg.unwrap_or_default().into(),
+                    style.bg.unwrap_or_default().into()
+                )),
+                Print(label),
+                ResetColor
+            )?;
+        }
         if !self.dirty && !resized && self.shown {
             return Ok(());
         }
@@ -470,19 +508,9 @@ impl Viewer {
             )?;
         }
         self.dirty = false;
-        if self.area.is_empty() {
+        if self.area.is_empty() || !self.shown {
             self.previous = None;
             return Ok(());
-        }
-        if !self.shown {
-            self.previous = None;
-            let color = if theme == UiTheme::Light {
-                "95;93;88"
-            } else {
-                "155;151;144"
-            };
-            queue!(out, MoveTo(self.area.x + 1, 0))?;
-            return write!(out, "\x1b[38;2;{color}m‹\x1b[0m");
         }
         let mut next = Buffer::empty(self.area);
         let kitty = if std::env::var_os("TMUX").is_some() {
