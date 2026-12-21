@@ -1,6 +1,7 @@
 //! Native rasterization of the approved artwork. Dimensions and retained buffers are bounded.
 use std::{
     f64::consts::{PI, TAU},
+    io::Write,
     sync::LazyLock,
 };
 
@@ -141,10 +142,12 @@ fn pixel(x: f64, y: f64) -> u8 {
 
 fn lorenz(delta: f64) -> Vec<[f32; 3]> {
     let (mut x, mut y, mut z) = (0.1 + delta, 0.0, 0.0);
-    let mut points = Vec::with_capacity(60_000);
+    // Ten seconds at 1,600 samples per second, starting at sample 18,000.
+    const LENGTH: usize = 18_000 + 10 * 1_600;
+    let mut points = Vec::with_capacity(LENGTH);
     let f = |a: f64, b: f64, c: f64| [10.0 * (b - a), a * (28.0 - c) - b, a * b - 8.0 * c / 3.0];
     let dt = 0.005;
-    for i in 0..65_000 {
+    for i in 0..5_000 + LENGTH {
         let a = f(x, y, z);
         let b = f(
             x + a[0] * dt / 2.0,
@@ -404,7 +407,7 @@ impl Artwork {
         ]
     }
 
-    fn intro(&mut self, request: &Request) {
+    fn intro(&mut self, request: &Request) -> Result<Vec<u8>, png::EncodingError> {
         let (width, height) = (
             usize::from(request.width) * 12,
             usize::from(request.height) * 24,
@@ -414,7 +417,8 @@ impl Artwork {
         if self.size != (width, height) {
             self.depth = Vec::new();
             self.dots = vec![Dot::Empty; samples];
-            self.rgba = vec![0; width * height * 4];
+            // A row of dots and a transparent spacer row are enough to stream the PNG.
+            self.rgba = vec![0; width * 2 * 4];
             self.size = (width, height);
             self.settled = false;
         }
@@ -506,7 +510,6 @@ impl Artwork {
                 self.geometry = Geometry::None;
             }
         }
-        self.rgba.fill(0);
         let gain = 0.66
             + if request.bright {
                 0.30 * (1.0 - smooth(0.82, 1.0, t))
@@ -519,9 +522,12 @@ impl Artwork {
         } else {
             ([205.0, 198.0, 185.0], [255.0, 110.0, 24.0])
         };
+        let mut png = Vec::new();
+        let mut writer = png_writer(&mut png, width as u32, height as u32, png::ColorType::Rgba)?;
+        let mut stream = writer.stream_writer()?;
         for y in (0..height).step_by(2) {
+            self.rgba.fill(0);
             for x in (0..width).step_by(2) {
-                let at = y * width + x;
                 let dot = self.dots[(y / 2) * stride + x / 2];
                 if matches!(dot, Dot::Empty) {
                     continue;
@@ -538,13 +544,17 @@ impl Artwork {
                 };
                 let level = (gain + warm * 0.24).min(1.0);
                 // Dithering selects the dots. The terminal applies their opacity once.
-                let dot = &mut self.rgba[at * 4..][..4];
+                let dot = &mut self.rgba[x * 4..][..4];
                 for c in 0..3 {
                     dot[c] = (neutral[c] * (1.0 - warm) + orange[c] * warm).round() as u8;
                 }
                 dot[3] = (level * 255.0).round() as u8;
             }
+            stream.write_all(&self.rgba)?;
         }
+        stream.finish()?;
+        writer.finish()?;
+        Ok(png)
     }
 
     fn orb(&mut self, request: &Request) {
@@ -611,26 +621,14 @@ impl Artwork {
                 return Ok(value.clone());
             }
         }
-        match request.kind {
-            Kind::Intro => self.intro(&key),
-            Kind::Orb => self.orb(&key),
-        }
-        let (w, h) = match request.kind {
-            Kind::Intro => (
-                u32::from(request.width) * 12,
-                u32::from(request.height) * 24,
-            ),
-            Kind::Orb => (36, 36),
+        let png = match request.kind {
+            Kind::Intro => self.intro(&key).map_err(|err| err.to_string())?,
+            Kind::Orb => {
+                self.orb(&key);
+                encode_png(&self.rgba, 36, 36, png::ColorType::Rgba)?
+            }
         };
-        let sequence = png_graphic(
-            &self.rgba,
-            w,
-            h,
-            request.id,
-            request.width,
-            request.height,
-            png::ColorType::Rgba,
-        )?;
+        let sequence = kitty_graphic(&png, request.id, request.width, request.height);
         self.last = Some((key, sequence.clone()));
         Ok(sequence)
     }
@@ -656,15 +654,23 @@ pub(super) fn encode_png(
     color: png::ColorType,
 ) -> Result<Vec<u8>, String> {
     let mut png = Vec::new();
-    let mut encoder = png::Encoder::new(&mut png, width, height);
-    encoder.set_color(color);
-    encoder.set_compression(png::Compression::Fast);
-    encoder.set_filter(png::FilterType::NoFilter);
-    encoder
-        .write_header()
+    png_writer(&mut png, width, height, color)
         .and_then(|mut writer| writer.write_image_data(pixels))
         .map_err(|e| e.to_string())?;
     Ok(png)
+}
+
+fn png_writer(
+    png: &mut Vec<u8>,
+    width: u32,
+    height: u32,
+    color: png::ColorType,
+) -> Result<png::Writer<&mut Vec<u8>>, png::EncodingError> {
+    let mut encoder = png::Encoder::new(png, width, height);
+    encoder.set_color(color);
+    encoder.set_compression(png::Compression::Fast);
+    encoder.set_filter(png::FilterType::NoFilter);
+    encoder.write_header()
 }
 
 pub(super) fn kitty_graphic(png: &[u8], id: u32, columns: u16, rows: u16) -> String {
@@ -733,24 +739,22 @@ mod tests {
         assert_eq!(cases.len(), 160);
         let mut art = Artwork::default();
         for case in &cases {
-            match case.request.kind {
-                Kind::Intro => art.intro(&case.request),
-                Kind::Orb => art.orb(&case.request),
-            }
+            let png = decode_kitty_png(&art.image(&case.request).unwrap());
+            let pixels = image::load_from_memory(&png).unwrap();
             assert_eq!(
-                hex::encode(Sha256::digest(&art.rgba)),
+                hex::encode(Sha256::digest(pixels.as_rgba8().unwrap().as_raw())),
                 case.rgba_sha256,
                 "{:?}",
                 case.request
             );
             assert!(
-                retained(&art) <= 4 * 1024 * 1024,
+                retained(&art) <= 2 * 1024 * 1024,
                 "Native artwork buffers exceeded their budget: {}",
                 retained(&art)
             );
             if case.request.kind == Kind::Intro && case.request.elapsed >= 10_000 {
                 assert!(
-                    retained(&art) < 2 * 1024 * 1024,
+                    retained(&art) < 512 * 1024,
                     "Settled artwork retained discarded scene geometry"
                 );
             }
@@ -771,8 +775,12 @@ mod tests {
                     && case.request.elapsed == 5000
             })
             .unwrap();
-        art.intro(&replay.request);
-        assert_eq!(hex::encode(Sha256::digest(&art.rgba)), replay.rgba_sha256);
+        let png = decode_kitty_png(&art.image(&replay.request).unwrap());
+        let pixels = image::load_from_memory(&png).unwrap();
+        assert_eq!(
+            hex::encode(Sha256::digest(pixels.as_rgba8().unwrap().as_raw())),
+            replay.rgba_sha256
+        );
         art.clear();
         assert_eq!(retained(&art), 0);
     }

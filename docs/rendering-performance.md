@@ -66,3 +66,26 @@ check animation pixels. End-to-end tests cover the intro, orange rotation, hover
 replay, input, settings and scrolling. The macOS acceptance test checks
 that a simple reply leaves Node stopped, file navigation leaves chat graphics
 alone and opening Sessions starts the full renderer.
+
+## Intro measurements on Apple M1 Pro
+
+The intro keeps one depth sample per visible dot. Two scanlines of straight
+RGBA feed the PNG encoder at a time. The orb still uses its 36 × 36 buffer.
+The tests decode the outgoing PNGs and compare 160 pixel hashes. They limit
+the artwork's retained buffers to 2 MiB during the intro and 512 KiB once
+settled. Encoder scratch space and the rest of the CLI are measured separately.
+
+A standalone release-mode test compared the artwork module from `7228d6e`
+with this implementation on the same Mac. Each run generated 100 frames per
+scene at 52 × 26 cells, advancing 110 ms per frame from zero, across Horizon,
+Interference, Life and Lorenz. Three interleaved runs per version produced
+the following medians.
+
+| Measure for 400 frames | Before | After |
+| --- | ---: | ---: |
+| Terminal image bytes | 23,967,689 | 6,490,904 |
+| Peak RSS of the standalone renderer | 11.59 MiB | 4.77 MiB |
+| User CPU time | 1.74 s | 1.73 s |
+
+CPU times overlapped across runs. These figures exclude the terminal emulator,
+chat, model calls and display latency.
