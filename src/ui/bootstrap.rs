@@ -1,4 +1,4 @@
-//! The approved empty-session view, drawn without starting a JavaScript runtime.
+//! Native startup and plain chat. Rich views use the compatibility renderer.
 use std::collections::BTreeMap;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -10,6 +10,8 @@ use crate::{
     state::{AgentState, InputMode, LogKind, LogLevel},
 };
 
+#[path = "bootstrap/chat.rs"]
+mod chat;
 #[path = "bootstrap/chrome.rs"]
 mod chrome;
 #[path = "bootstrap/graphics.rs"]
@@ -39,21 +41,34 @@ pub(super) struct Bootstrap {
 pub(super) fn eligible(state: &AgentState) -> bool {
     let ui = &state.ui;
     // shortcut: other surfaces retain the compatibility renderer until their native port is complete.
-    state.logs.iter().all(|log| {
-        log.kind == LogKind::Output && log.level == LogLevel::Info && editor_notice(&log.text)
-    }) && state.plan_items.is_empty()
-        && ui.user_turns == 0
-        && !state
-            .conversation
-            .messages
-            .iter()
-            .any(|m| m["role"] == "user")
+    let chat = ui.user_turns > 0;
+    state.logs.iter().take(129).count() <= 128
+        && state.logs.iter().all(|log| {
+            log.kind == LogKind::Output
+                && log.level == LogLevel::Info
+                && log.text.len() <= 4096
+                && (chat || editor_notice(&log.text))
+        })
+        && state.plan_items.is_empty()
+        && (chat
+            || !state
+                .conversation
+                .messages
+                .iter()
+                .any(|m| m["role"] == "user"))
         && ui.input_mode == InputMode::AgentText
         && ui.follow_tail
         && ui.transcript_selection.is_none()
         && ui.jump_log.is_none()
-        && !ui.agent_running
-        && !ui.streaming_active
+        && (!ui.agent_running
+            || (chat
+                && ui.current_tool.is_none()
+                && ui.input.is_empty()
+                && ui
+                    .run_phase
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c == '_')))
+        && (!ui.streaming_active || (chat && ui.streaming_buffer.len() <= 4096))
         && ui.panel.is_none()
         && ui.experience.is_none()
         && ui.pending_update.is_none()
@@ -77,6 +92,18 @@ fn text<'a>(v: &'a Value, key: &str) -> &'a str {
 }
 fn number(v: &Value, key: &str) -> usize {
     v[key].as_u64().unwrap_or(0) as usize
+}
+
+fn safe(s: &str) -> bool {
+    s.chars().all(|c| {
+        (!c.is_control() || matches!(c, '\n' | '\t'))
+            && !matches!(
+                c,
+                '\u{200d}' | '\u{fe0e}' | '\u{fe0f}' | '\u{2028}' | '\u{2029}'
+                    | '\u{1f1e6}'..='\u{1f1ff}' | '\u{1f3fb}'..='\u{1f3ff}'
+                    | '\u{e0020}'..='\u{e007f}'
+            )
+    })
 }
 
 impl Bootstrap {
@@ -107,6 +134,10 @@ impl Bootstrap {
             "theme":state.theme.as_str(),"accent":state.accent.as_str(),"density":state.density.as_str(),
             "transparentInput":super::super::terminal::transparent_input(),
             "input":ui.input,"cursor":ui.input.char_indices().take_while(|(at,_)|*at<ui.input_cursor.min(ui.input.len())).count(),
+            "userTurns":ui.user_turns, "elapsed":state.started_at.elapsed().as_millis() as u64,
+            "running":ui.agent_running, "phase":ui.run_phase, "streaming":ui.streaming_active,
+            "stream":if ui.streaming_active {ui.streaming_buffer.rsplit('\n').next().unwrap_or("")} else {""},
+            "runElapsed":ui.run_started_at.map(|t|t.elapsed().as_millis() as u64).unwrap_or(0),
             "logs":state.logs.iter().map(|log|json!({"text":log.text,"level":"Info","kind":"Output"})).collect::<Vec<_>>(),
             "selection":state.input_selection().map(|r|[ui.input[..r.start].chars().count(),ui.input[..r.end].chars().count()]),
             "account":ui.account.as_ref().map(|a|json!({"name":a.name})),
@@ -119,17 +150,6 @@ impl Bootstrap {
     }
 
     pub(super) fn render(&mut self, v: &Value) -> Result<Option<Frame>, String> {
-        let safe = |s: &str| {
-            s.chars().all(|c| {
-                (!c.is_control() || matches!(c, '\n' | '\t'))
-                    && !matches!(
-                        c,
-                        '\u{200d}' | '\u{fe0e}' | '\u{fe0f}' | '\u{2028}' | '\u{2029}'
-                            | '\u{1f1e6}'..='\u{1f1ff}' | '\u{1f3fb}'..='\u{1f3ff}'
-                            | '\u{e0020}'..='\u{e007f}'
-                    )
-            })
-        };
         if [
             text(v, "input"),
             text(v, "cwd"),
@@ -178,14 +198,21 @@ impl Bootstrap {
             rows: vec![String::new(); h],
             width: w,
         };
-        let header_y = if h < 15 || text(v, "density") == "compact" {
+        let running = v["running"] == true;
+        if running && (h < 24 || n < 40) {
+            return Ok(None);
+        }
+        let hide_header = number(v, "userTurns") >= 2;
+        let header_y = if hide_header || h < 15 || text(v, "density") == "compact" {
             0
         } else if text(v, "density") == "spacious" {
             2
         } else {
             1
         };
-        let header_height = if h >= 15 && text(v, "density") != "compact" {
+        let header_height = if hide_header {
+            0
+        } else if h >= 15 && text(v, "density") != "compact" {
             if text(v, "density") == "spacious" {
                 5
             } else {
@@ -249,40 +276,60 @@ impl Bootstrap {
             x: gutter as u16,
             y: (header_y + header_height) as u16,
             width: n as u16,
-            height: composer_y.saturating_sub(header_y + header_height + 1) as u16,
+            height: composer_y
+                .saturating_sub(header_y + header_height + if running { 4 } else { 1 })
+                as u16,
         };
         let mut images = Vec::new();
         let mut native_art = Vec::new();
-        let notices: Vec<_> = v["logs"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|log| text(log, "text"))
-            .collect();
         let transcript_width = n.saturating_sub(pad * 2).max(1);
-        if notices
-            .iter()
-            .any(|line| !editor_notice(line) || width(line) > transcript_width)
-        {
+        let Some(rows) = chat::rows(v, transcript_width, &foreground, &dim, &accent) else {
             return Ok(None);
-        }
-        let max_scroll = notices.len().saturating_sub(execution.height as usize);
+        };
+        let max_scroll = rows.len().saturating_sub(execution.height as usize);
         let mut line_widths = Vec::new();
-        for (i, line) in notices
-            .iter()
-            .skip(max_scroll)
-            .take(execution.height as usize)
-            .enumerate()
-        {
+        for (i, line) in rows.iter().skip(max_scroll).enumerate() {
             canvas.put(
                 execution.y as usize + i,
-                &format!("{dim}{line}{RESET}"),
+                line,
                 gutter + pad,
                 transcript_width,
             );
             line_widths.push(width(line));
         }
         let reduced = v["preferences"]["reduce_motion"] == true;
+        if running {
+            let y = composer_y - 4;
+            let (label, time) = chat::activity(v, reduced);
+            for (i, message) in [
+                String::new(),
+                format!("{accent}{label}"),
+                format!("{dim}{time}"),
+            ]
+            .iter()
+            .enumerate()
+            {
+                canvas.put(
+                    y + i,
+                    &format!("        {message}{RESET}"),
+                    gutter + pad,
+                    transcript_width,
+                );
+            }
+            native_art.push(crate::ui::art::Request {
+                id: std::process::id().wrapping_mul(128).wrapping_add(125),
+                kind: crate::ui::art::Kind::Orb,
+                x: (gutter + pad) as u16,
+                y: y as u16,
+                width: 6,
+                height: 3,
+                elapsed: number(v, "runElapsed") as u64,
+                light,
+                reduced,
+                scene: Default::default(),
+                bright: false,
+            });
+        }
         let elapsed = if reduced {
             10_000
         } else {
@@ -290,7 +337,9 @@ impl Bootstrap {
         };
         let mut artwork = None;
         if v["preferences"]["ambient_art"] != false
-            && notices.is_empty()
+            && rows.is_empty()
+            && !running
+            && number(v, "userTurns") == 0
             && value.is_empty()
             && n >= 36
             && execution.height >= 16
@@ -394,16 +443,43 @@ impl Bootstrap {
             } else {
                 fallback
             };
-            let hint = if sessions == "⌘←" {
-                if n >= 90 {
-                    format!("⌘← / {fallback}")
-                } else {
-                    fallback.into()
-                }
+            let show_hints = !running
+                && number(v, "elapsed") >= 120_000
+                && v["logs"].as_array().is_some_and(|logs| {
+                    logs.iter()
+                        .any(|log| text(log, "text").starts_with("USER|"))
+                });
+            let status_y = h - if show_hints { 2 } else { 1 };
+            if show_hints {
+                let keys = v["shortcuts"]["keymap"]
+                    .as_str()
+                    .unwrap_or("f8")
+                    .to_uppercase();
+                canvas.put(
+                    h - 1,
+                    &format!(
+                        "{}{dim}{sessions} / {fallback} sessions · {keys} shortcuts{RESET}",
+                        " ".repeat(pad)
+                    ),
+                    gutter,
+                    n,
+                );
+            }
+            let right = if running {
+                let queue = v["shortcuts"]["queue"].as_str().unwrap_or("tab");
+                format!("{dim}{queue} queue{RESET}")
             } else {
-                sessions
+                let hint = if sessions == "⌘←" {
+                    if n >= 90 {
+                        format!("⌘← / {fallback}")
+                    } else {
+                        fallback.into()
+                    }
+                } else {
+                    sessions
+                };
+                format!("{dim}{hint} sessions{RESET}")
             };
-            let right = format!("{dim}{hint} sessions{RESET}");
             let reserve = if n >= 60 { width(&right) + 3 } else { 0 };
             let provider = text(v, "provider").to_lowercase();
             let mark = marks().get(&provider);
@@ -414,7 +490,7 @@ impl Bootstrap {
             );
             let left = format!("{dim}{left}{RESET}");
             canvas.put(
-                h - 1,
+                status_y,
                 &format!("{}{left}", " ".repeat(pad)),
                 gutter,
                 n.saturating_sub(pad).max(1),
@@ -427,7 +503,7 @@ impl Bootstrap {
                         label: None,
                         area: Region {
                             x: (gutter + pad + x) as u16,
-                            y: (h - 1) as u16,
+                            y: (status_y) as u16,
                             width: *cells as u16,
                             height: 1,
                         },
@@ -460,18 +536,18 @@ impl Bootstrap {
                     }
                     let mut image = self.mark.as_ref().unwrap().1.clone();
                     image.x = (gutter + pad + x) as u16;
-                    image.y = (h - 1) as u16;
+                    image.y = (status_y) as u16;
                     images.push(image);
                 }
             }
             if reserve > 0 {
-                canvas.rows[h - 1].push_str(
+                canvas.rows[status_y].push_str(
                     &" ".repeat(
                         n.saturating_sub(pad * 2 + width(&left) + width(&right))
                             .max(1),
                     ),
                 );
-                canvas.rows[h - 1].push_str(&right);
+                canvas.rows[status_y].push_str(&right);
             }
         }
         if v["transparentInput"] == true {
@@ -502,7 +578,7 @@ impl Bootstrap {
             rows,
             input,
             editor_width: text_width as u16,
-            animate: artwork.is_some() && !reduced,
+            animate: running || artwork.is_some() && !reduced,
             animation_interval_ms: if artwork.is_some() && elapsed >= 10_000 {
                 Some(125)
             } else {

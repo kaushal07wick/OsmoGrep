@@ -697,6 +697,19 @@ impl TypeScriptUi {
         self.intro.handle_event(event)
     }
 
+    pub(super) fn draw_files(
+        &self,
+        files: &mut super::files::Viewer,
+        theme: crate::state::UiTheme,
+    ) -> io::Result<()> {
+        let mut out = io::stdout().lock();
+        out.write_all(b"\x1b[?2026h\x1b7")?;
+        let result = files.write(&mut out, theme, false, self.tmux_graphics, self.pane_origin);
+        out.write_all(b"\x1b8\x1b[?2026l")?;
+        out.flush()?;
+        result
+    }
+
     pub fn draw(
         &mut self,
         state: &mut AgentState,

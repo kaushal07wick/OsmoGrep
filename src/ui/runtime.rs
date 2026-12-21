@@ -68,13 +68,25 @@ impl TuiRuntime {
             self.last_size = size;
             self.mark_dirty();
         }
-        if self.files.poll(state, size) {
-            self.dirty = true;
-        }
-        state.ui.presentation_model = Some(model.clone());
-        if (!self.dirty && !self.animating) || !self.frame.draw_due(now) {
+        let files_dirty = self.files.poll(state, size);
+        if (!self.dirty && !files_dirty && !self.animating) || !self.frame.draw_due(now) {
             return Ok(());
         }
+        // A settled chat needs no snapshot, renderer IPC or image updates for pane navigation.
+        if files_dirty
+            && !self.dirty
+            && !self.animating
+            && self.request_revision.is_none()
+            && self.cursor_theme == Some(state.theme)
+        {
+            if let Some(ui) = &self.typescript {
+                ui.draw_files(&mut self.files, state.theme)?;
+                self.frame.mark_drawn(now);
+                return Ok(());
+            }
+        }
+        self.dirty |= files_dirty;
+        state.ui.presentation_model = Some(model.clone());
         let animation_interval = self
             .typescript
             .as_ref()
@@ -159,7 +171,7 @@ impl TuiRuntime {
     pub fn poll_timeout(&self, live_activity: bool) -> Duration {
         self.frame.poll_timeout(
             std::time::Instant::now(),
-            self.dirty,
+            self.dirty || self.files.needs_draw(),
             live_activity || self.animating,
         )
     }
@@ -192,10 +204,14 @@ impl TuiRuntime {
                 return true;
             }
         }
-        self.mark_dirty();
+        let layout = self.files.chat_layout();
         if self.files.handle(event, state) {
+            if layout != self.files.chat_layout() {
+                self.mark_dirty();
+            }
             return true;
         }
+        self.mark_dirty();
         self.typescript
             .as_mut()
             .is_some_and(|ui| ui.handle_visual_event(event, state, &mut self.files))

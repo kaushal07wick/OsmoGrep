@@ -16,7 +16,7 @@ fn native_startup_matches_approved_frames_and_texture_pixels() {
         "../../../terminal-ui/fixtures/native-bootstrap.json"
     ))
     .unwrap();
-    assert_eq!(cases.len(), 62);
+    assert_eq!(cases.len(), 76);
     let mut renderer = Bootstrap::default();
     for case in cases {
         let mut frame = renderer.render(&case.view).unwrap().unwrap();
@@ -119,4 +119,35 @@ fn native_startup_falls_back_without_dropping_user_content() {
             "complex input must retain the approved grapheme renderer: {input}"
         );
     }
+}
+
+#[test]
+fn plain_chat_defers_formatting_links_wrapping_and_selection_to_full_renderer() {
+    let mut renderer = Bootstrap::default();
+    let mut v = json!({
+        "width": 80, "height": 24, "userTurns": 1, "transparentInput": true,
+        "logs": [{"text":"USER|hello"}, {"text":"Hey there!"}]
+    });
+    assert!(renderer.render(&v).unwrap().is_some());
+    for rich in [
+        "**bold**",
+        "src/main.rs",
+        "demo.html",
+        "https://example.org",
+        "\x1b[2J",
+        "👩‍💻",
+        "This message needs to wrap. ".repeat(4).trim_end(),
+    ] {
+        v["logs"][1]["text"] = json!(rich);
+        assert!(renderer.render(&v).unwrap().is_none(), "{rich}");
+    }
+    let mut state = crate::init_state();
+    state.ui.user_turns = 1;
+    state.logs.push(LogLevel::Info, "USER|hello");
+    assert!(eligible(&state));
+    state.ui.follow_tail = false;
+    assert!(!eligible(&state));
+    state.ui.follow_tail = true;
+    state.logs.push_peer("New teammate message".into());
+    assert!(!eligible(&state));
 }

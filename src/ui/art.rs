@@ -618,6 +618,16 @@ pub(super) fn png_graphic(
     rows: u16,
     color: png::ColorType,
 ) -> Result<String, String> {
+    let png = encode_png(pixels, width, height, color)?;
+    Ok(kitty_graphic(&png, id, columns, rows))
+}
+
+pub(super) fn encode_png(
+    pixels: &[u8],
+    width: u32,
+    height: u32,
+    color: png::ColorType,
+) -> Result<Vec<u8>, String> {
     let mut png = Vec::new();
     let mut encoder = png::Encoder::new(&mut png, width, height);
     encoder.set_color(color);
@@ -627,26 +637,35 @@ pub(super) fn png_graphic(
         .write_header()
         .and_then(|mut writer| writer.write_image_data(pixels))
         .map_err(|e| e.to_string())?;
-    Ok(kitty_graphic(&png, id, columns, rows))
+    Ok(png)
 }
 
 pub(super) fn kitty_graphic(png: &[u8], id: u32, columns: u16, rows: u16) -> String {
-    let encoded = STANDARD.encode(png);
-    let mut sequence = String::with_capacity(encoded.len() + encoded.len() / 4096 * 30 + 100);
-    for (i, chunk) in encoded.as_bytes().chunks(4096).enumerate() {
-        let more = usize::from((i + 1) * 4096 < encoded.len());
+    let header = format!("a=T,f=100,i={id},c={columns},r={rows},C=1,q=2");
+    kitty_chunks(png, &header).collect()
+}
+
+// 3072 raw bytes produce one 4096-byte Kitty payload without intermediate padding.
+pub(super) fn kitty_chunks<'a>(
+    png: &'a [u8],
+    header: &'a str,
+) -> impl Iterator<Item = String> + 'a {
+    png.chunks(3072).enumerate().map(move |(i, chunk)| {
+        let mut sequence = String::with_capacity(chunk.len().div_ceil(3) * 4 + 96);
+        sequence.push_str("\x1b_G");
         if i == 0 {
-            sequence.push_str(&format!(
-                "\x1b_Ga=T,f=100,i={id},c={columns},r={rows},C=1,q=2,m={more};"
-            ));
-        } else {
-            sequence.push_str(&format!("\x1b_Gm={more};"));
+            sequence.push_str(header);
+            sequence.push(',');
         }
-        // Base64 output is ASCII, including each independently chunked slice.
-        sequence.push_str(std::str::from_utf8(chunk).expect("base64 is ASCII"));
+        sequence.push_str(if (i + 1) * 3072 < png.len() {
+            "m=1;"
+        } else {
+            "m=0;"
+        });
+        STANDARD.encode_string(chunk, &mut sequence);
         sequence.push_str("\x1b\\");
-    }
-    sequence
+        sequence
+    })
 }
 
 #[cfg(test)]

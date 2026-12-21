@@ -46,8 +46,22 @@ for(const theme of ['dark','light']){
  add(`${theme}-no-art`,{theme,preferences:{status_fields:[],ambient_art:false,reduce_motion:false}});
  for(const width of [32,160])for(const count of [1,3,80])add(`${theme}-editor-notices-${width}-${count}`,{theme,width,logs:Array.from({length:count},(_,i)=>({level:'Info',kind:'Output',text:i%2?'· Selected input.':'· Cleared input.'}))});
 }
-assert.equal(cases.length,62);
+const log = text => ({level:'Info', kind:'Output', text});
+for (const theme of ['dark', 'light']) {
+  const chat = {theme, width: 84, height: 28, userTurns: 1, conversationStarted: true};
+  const prompt = ['· Cleared input.', 'USER|hello!'].map(log);
+  const working = {...chat, logs: prompt, running:true, phase:'thinking', runElapsed:7300};
+  const reply = [...prompt, log('Hey 👋'), log('How can I help today?'), log('· Finished in 79.4s')];
+  add(theme + '-starting', {...working, phase:'starting', runElapsed:40});
+  add(theme + '-thinking', working);
+  add(theme + '-stream', {...working, streaming:true, streamingStart:prompt.length, stream:'The answer is'});
+  add(theme + '-stream-lines', {...working, logs:[...prompt,log('Hey 👋')], streaming:true, streamingStart:prompt.length, stream:'How can I help'});
+  add(theme + '-reply', {...chat, logs:reply});
+  add(theme + '-second', {...chat, logs:[...reply,log('USER|thanks'),log('You are welcome!')], userTurns:2, elapsed:125000});
+  add(theme + '-thinking-reduced', {...working, preferences:{reduce_motion:true}, runElapsed:69000, transparentInput:true});
+}
+assert.equal(cases.length,76);
 writeFileSync(new URL('../fixtures/native-bootstrap.json',import.meta.url),JSON.stringify(cases,null,2)+'\n');
-console.log(`Recorded ${cases.length} approved startup frames.`);
+console.log(`Recorded ${cases.length} approved native frames.`);
 
 } finally {rmSync(folder,{recursive:true,force:true});}

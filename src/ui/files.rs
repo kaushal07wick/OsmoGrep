@@ -108,6 +108,14 @@ impl Viewer {
         changed
     }
 
+    pub(super) fn needs_draw(&self) -> bool {
+        self.dirty
+    }
+
+    pub(super) fn chat_layout(&self) -> (bool, bool) {
+        (self.shown, self.focused())
+    }
+
     pub fn focused(&self) -> bool {
         self.shown && !self.area.is_empty() && (self.focused || self.area.x == 0)
     }
@@ -191,6 +199,8 @@ impl Viewer {
         if self.root != state.repo_root {
             *self = Self {
                 root: state.repo_root.clone(),
+                graphic: self.graphic.take(),
+                dirty: true,
                 ..Self::default()
             };
         }
@@ -354,6 +364,8 @@ impl Viewer {
                 .selected
                 .saturating_add_signed(by)
                 .min(self.entries.len().saturating_sub(1));
+        } else if !self.source && self.document.kind == Kind::Image {
+            return; // Still images always fit the pane.
         } else {
             self.offset = self.offset.saturating_add_signed(by);
         }
@@ -378,7 +390,9 @@ impl Viewer {
             Event::Mouse(mouse) => {
                 let point = (mouse.column, mouse.row).into();
                 let click = mouse.kind == MouseEventKind::Down(MouseButton::Left);
-                self.hover(mouse.column, mouse.row);
+                if self.hover(mouse.column, mouse.row) {
+                    self.dirty = true;
+                }
                 if !self.area.contains(point) {
                     if click && self.focused {
                         self.run(Action::Chat);

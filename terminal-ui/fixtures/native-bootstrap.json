@@ -10252,5 +10252,2235 @@
         "rgb_sha256": "9bfd789ec014d590cfb7a960e77db1b3b946b847aa7bad27331f34545da9f8af"
       }
     ]
+  },
+  {
+    "name": "dark-starting",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "starting",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 40
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;235;155;105mPreparing context\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;145;145;145m0s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                       \u001b[38;2;145;145;145mtab queue\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 40,
+          "light": false,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "164111368b24f9293915a2f1cd1cfa868a22b8d909c2ebd5325c6c59947eae7b"
+      }
+    ]
+  },
+  {
+    "name": "dark-thinking",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 7300
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;235;155;105mWorking through your request\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                             \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;145;145;145m7s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                       \u001b[38;2;145;145;145mtab queue\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 7300,
+          "light": false,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "164111368b24f9293915a2f1cd1cfa868a22b8d909c2ebd5325c6c59947eae7b"
+      }
+    ]
+  },
+  {
+    "name": "dark-stream",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "The answer is",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 7300,
+      "streaming": true,
+      "streamingStart": 2
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mThe answer is▍\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                   \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;235;155;105mWorking through your request\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                             \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;145;145;145m7s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                       \u001b[38;2;145;145;145mtab queue\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 7300,
+          "light": false,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "164111368b24f9293915a2f1cd1cfa868a22b8d909c2ebd5325c6c59947eae7b"
+      }
+    ]
+  },
+  {
+    "name": "dark-stream-lines",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "Hey 👋"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "How can I help",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 7300,
+      "streaming": true,
+      "streamingStart": 2
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mHey 👋\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                           \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mHow can I help▍\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;235;155;105mWorking through your request\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                             \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;145;145;145m7s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                       \u001b[38;2;145;145;145mtab queue\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 7300,
+          "light": false,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "164111368b24f9293915a2f1cd1cfa868a22b8d909c2ebd5325c6c59947eae7b"
+      }
+    ]
+  },
+  {
+    "name": "dark-reply",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "Hey 👋"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "How can I help today?"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Finished in 79.4s"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mHey 👋\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                           \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mHow can I help today?\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                            \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mDone                                                            1m 19s elapsed\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                 \u001b[38;2;145;145;145mctrl+s sessions\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 17
+      },
+      "editorWidth": 76,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 17,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78,
+          78,
+          0,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "164111368b24f9293915a2f1cd1cfa868a22b8d909c2ebd5325c6c59947eae7b"
+      }
+    ]
+  },
+  {
+    "name": "dark-second",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 125000,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "Hey 👋"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "How can I help today?"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Finished in 79.4s"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|thanks"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "You are welcome!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 2,
+      "conversationStarted": true
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mHey 👋\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                           \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mHow can I help today?\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                            \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mDone                                                            1m 19s elapsed\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mthanks\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255mYou are welcome!\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                 \u001b[38;2;145;145;145mctrl+s sessions\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m⌘← / ctrl+s sessions · F8 shortcuts\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                              \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 0,
+        "width": 82,
+        "height": 22
+      },
+      "editorWidth": 76,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 0,
+        "width": 78,
+        "height": 22,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78,
+          78,
+          0,
+          78,
+          0,
+          8,
+          0,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "164111368b24f9293915a2f1cd1cfa868a22b8d909c2ebd5325c6c59947eae7b"
+      }
+    ]
+  },
+  {
+    "name": "dark-thinking-reduced",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "dark",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 69000,
+      "preferences": {
+        "reduce_motion": true
+      },
+      "transparentInput": true
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;255;255;255m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;233;229;220m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;145;145;145mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m  \u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▄\u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;233;229;220m▀\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m~/project\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;235;155;105m❯ \u001b[0m\u001b[49m\u001b[38;2;255;255;255m\u001b[38;2;255;255;255m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;235;155;105mThinking\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m           \u001b[38;2;145;145;145m1m 9s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                            \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m  \u001b[38;2;235;155;105m❯ \u001b[38;2;223;218;205m\u001b[38;2;142;139;125mTry \"explain this codebase\"\u001b[38;2;223;218;205m                                                   \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m \u001b[38;2;223;218;205m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;255;255;255m \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;255;255;255m   \u001b[38;2;145;145;145mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;255;255;255m                                       \u001b[38;2;145;145;145mtab queue\u001b[0m\u001b[49m\u001b[38;2;255;255;255m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 69000,
+          "light": false,
+          "reduced": true
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": []
+  },
+  {
+    "name": "light-starting",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "starting",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 40
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;210;105;20mPreparing context\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;95;95;95m0s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                       \u001b[38;2;95;95;95mtab queue\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 40,
+          "light": true,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "7c01ee8b3597668baaad4cc0cc92ee48e0059b4bbcfa200b8dbb10f04249f015"
+      }
+    ]
+  },
+  {
+    "name": "light-thinking",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 7300
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;210;105;20mWorking through your request\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                             \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;95;95;95m7s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                       \u001b[38;2;95;95;95mtab queue\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 7300,
+          "light": true,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "7c01ee8b3597668baaad4cc0cc92ee48e0059b4bbcfa200b8dbb10f04249f015"
+      }
+    ]
+  },
+  {
+    "name": "light-stream",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "The answer is",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 7300,
+      "streaming": true,
+      "streamingStart": 2
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mThe answer is▍\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                   \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;210;105;20mWorking through your request\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                             \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;95;95;95m7s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                       \u001b[38;2;95;95;95mtab queue\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 7300,
+          "light": true,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "7c01ee8b3597668baaad4cc0cc92ee48e0059b4bbcfa200b8dbb10f04249f015"
+      }
+    ]
+  },
+  {
+    "name": "light-stream-lines",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "Hey 👋"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "How can I help",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 7300,
+      "streaming": true,
+      "streamingStart": 2
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mHey 👋\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                           \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mHow can I help▍\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;210;105;20mWorking through your request\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                             \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;95;95;95m7s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                               \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                       \u001b[38;2;95;95;95mtab queue\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 7300,
+          "light": true,
+          "reduced": false
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "7c01ee8b3597668baaad4cc0cc92ee48e0059b4bbcfa200b8dbb10f04249f015"
+      }
+    ]
+  },
+  {
+    "name": "light-reply",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "Hey 👋"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "How can I help today?"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Finished in 79.4s"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mHey 👋\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                           \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mHow can I help today?\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                            \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mDone                                                            1m 19s elapsed\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                 \u001b[38;2;95;95;95mctrl+s sessions\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 17
+      },
+      "editorWidth": 76,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 17,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78,
+          78,
+          0,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "7c01ee8b3597668baaad4cc0cc92ee48e0059b4bbcfa200b8dbb10f04249f015"
+      }
+    ]
+  },
+  {
+    "name": "light-second",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 125000,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "Hey 👋"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "How can I help today?"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Finished in 79.4s"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|thanks"
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "You are welcome!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": false,
+      "phase": "idle",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 2,
+      "conversationStarted": true
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mHey 👋\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                           \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mHow can I help today?\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                            \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mDone                                                            1m 19s elapsed\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mthanks\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35mYou are welcome!\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                 \u001b[38;2;95;95;95mctrl+s sessions\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m⌘← / ctrl+s sessions · F8 shortcuts\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                              \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 0,
+        "width": 82,
+        "height": 22
+      },
+      "editorWidth": 76,
+      "animate": false,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "transcript": {
+        "x": 3,
+        "y": 0,
+        "width": 78,
+        "height": 22,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0,
+          78,
+          78,
+          0,
+          78,
+          0,
+          8,
+          0,
+          78
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": [
+      {
+        "id": 126,
+        "x": 1,
+        "y": 23,
+        "width": 1312,
+        "height": 96,
+        "placement": "\u001b_Ga=p,i=126,p=1,c=82,r=3,z=-1073741825,C=1,q=2;\u001b\\",
+        "rgb_sha256": "7c01ee8b3597668baaad4cc0cc92ee48e0059b4bbcfa200b8dbb10f04249f015"
+      }
+    ]
+  },
+  {
+    "name": "light-thinking-reduced",
+    "view": {
+      "id": 1,
+      "width": 84,
+      "height": 28,
+      "version": "test",
+      "cwd": "~/project",
+      "model": "test-model",
+      "provider": "local",
+      "branch": "main",
+      "indexed": true,
+      "indexing": false,
+      "theme": "light",
+      "accent": "orange",
+      "density": "standard",
+      "session": null,
+      "elapsed": 0,
+      "profile": "workspace-auto",
+      "autoApprove": false,
+      "planMode": false,
+      "logs": [
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "· Cleared input."
+        },
+        {
+          "level": "Info",
+          "kind": "Output",
+          "text": "USER|hello!"
+        }
+      ],
+      "plan": [],
+      "diffs": [],
+      "input": "",
+      "cursor": 0,
+      "selection": null,
+      "masked": false,
+      "inputMode": "AgentText",
+      "attachments": [],
+      "running": true,
+      "phase": "thinking",
+      "tool": null,
+      "followTail": true,
+      "scroll": 0,
+      "stream": "",
+      "permission": null,
+      "update": null,
+      "voice": null,
+      "commands": [],
+      "selectedCommand": 0,
+      "tokens": 0,
+      "nativeArtwork": true,
+      "introScene": "horizon",
+      "introElapsed": 10000,
+      "userTurns": 1,
+      "conversationStarted": true,
+      "runElapsed": 69000,
+      "preferences": {
+        "reduce_motion": true
+      },
+      "transparentInput": true
+    },
+    "frame": {
+      "id": 1,
+      "rows": [
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;35;35;35m\u001b[1mosmogrep\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                  \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;24;24;27m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m     \u001b[38;2;234;88;12m█\u001b[0m\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;95;95;95mtest-model · local\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                        \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m  \u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▄\u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;24;24;27m▀\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m~/project\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95m· Cleared input.\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;210;105;20m❯ \u001b[0m\u001b[49m\u001b[38;2;35;35;35m\u001b[38;2;35;35;35m\u001b[1mhello!\u001b[22m\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                         \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;210;105;20mThinking\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                                                 \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m           \u001b[38;2;95;95;95m1m 9s elapsed · esc interrupt\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                            \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m  \u001b[38;2;210;105;20m❯ \u001b[38;2;48;46;40m\u001b[38;2;121;115;102mTry \"explain this codebase\"\u001b[38;2;48;46;40m                                                   \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m \u001b[38;2;48;46;40m\u001b[49m                                                                                  \u001b[0m\u001b[49m\u001b[38;2;35;35;35m \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m                                                                                    \u001b[0m",
+        "\u001b[49m\u001b[38;2;35;35;35m   \u001b[38;2;95;95;95mworkspace-auto · ask approvals\u001b[0m\u001b[49m\u001b[38;2;35;35;35m                                       \u001b[38;2;95;95;95mtab queue\u001b[0m\u001b[49m\u001b[38;2;35;35;35m   \u001b[0m"
+      ],
+      "input": {
+        "x": 1,
+        "y": 23,
+        "width": 82,
+        "height": 3
+      },
+      "execution": {
+        "x": 1,
+        "y": 5,
+        "width": 82,
+        "height": 14
+      },
+      "editorWidth": 76,
+      "animate": true,
+      "artwork": null,
+      "cursor": {
+        "x": 5,
+        "y": 24
+      },
+      "images": [],
+      "controls": [],
+      "nativeArt": [
+        {
+          "id": 125,
+          "kind": "orb",
+          "x": 3,
+          "y": 19,
+          "width": 6,
+          "height": 3,
+          "elapsed": 69000,
+          "light": true,
+          "reduced": true
+        }
+      ],
+      "transcript": {
+        "x": 3,
+        "y": 5,
+        "width": 78,
+        "height": 14,
+        "start": 0,
+        "maxScroll": 0,
+        "scrollbar": null,
+        "lineWidths": [
+          16,
+          0,
+          8,
+          0
+        ]
+      },
+      "selectionText": ""
+    },
+    "pictures": []
   }
 ]

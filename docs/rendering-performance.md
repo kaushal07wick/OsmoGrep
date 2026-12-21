@@ -32,11 +32,21 @@ OsmoGrep writes text and Kitty graphics to a terminal. Ghostty owns font shaping
 the GPU and PTY parsing; copying its GPU renderer or PTY read loop into this TUI
 would solve a different problem.
 
-The current migration draws the approved empty-session UI in Rust, including
-paper and provider graphics. It retains generated static pixels and one current
-artwork frame. Unsupported views start the existing Node renderer, which stays
-alive for that session. This removes that process from eligible startup views,
-not from the whole coding session.
+On graphics terminals, Rust draws startup, draft editing, simple questions,
+streaming text, the activity orb and completion times. The native renderer
+accepts short, unwrapped plain text. If a turn needs Markdown, links, selection,
+tools, a panel or another unsupported feature, the full renderer takes over
+for that session. The limits decide which renderer runs. They never truncate
+the transcript.
+
+Once chat settles, the file pane can repaint without sending a chat snapshot.
+Opening or closing the pane, changing focus and resizing still update the full
+layout. Image previews use the [Kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/).
+Rust sends the decoded image as a PNG in chunks and discards the upload buffer.
+HTML scrolling moves the visible rectangle within that image. An ordinary image
+fits the pane, so scrolling it requires no redraw. Changing files, resizing or
+hiding a preview invalidates the upload. Terminals without graphics still get
+the text and half-block previews.
 
 The remaining work to measure is:
 
@@ -50,8 +60,9 @@ The remaining work to measure is:
    idle separately. Record CPU, process-tree RSS, terminal bytes and input echo.
    RSS sums shared pages; it is not PSS or a complete UI-overhead measurement.
 
-The native startup fixtures compare exact ANSI rows and image pixels with the
-approved TypeScript renderer. The independent artwork fixtures check animation
-pixels. End-to-end acceptance also checks morph settlement, orange rotation,
-hover, replay, input, settings, scrolling and the transition into conversation.
-No assembly or new dependency is justified before these larger costs are gone.
+The native fixtures compare exact ANSI rows, control positions and image pixels
+with the TypeScript renderer for startup and simple chat. Independent fixtures
+check animation pixels. End-to-end tests cover the intro, orange rotation, hover,
+replay, input, settings and scrolling. The macOS acceptance test checks
+that a simple reply leaves Node stopped, file navigation leaves chat graphics
+alone and opening Sessions starts the full renderer.

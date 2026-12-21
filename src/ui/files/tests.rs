@@ -174,3 +174,35 @@ fn image_is_rendered_in_pane_without_becoming_model_context() {
     assert!(draw(&mut files, &state, 130, 30).contains('▀'));
     assert!(state.ui.attachments.is_empty());
 }
+
+#[test]
+fn scrolling_html_repositions_one_upload_and_releases_it_on_close() {
+    let (_temp, state, mut files) = setup();
+    files.shown = true;
+    files.tabs.push("preview.html".into());
+    files.active = Some(0);
+    files.last_poll = Some(Instant::now());
+    files.document.kind = Kind::Html;
+    files.document.image = Some(image::RgbImage::new(100, 400).into());
+    files.poll(&state, Rect::new(0, 0, 140, 40));
+    let frame = |files: &mut Viewer, resized| {
+        let mut bytes = Vec::new();
+        files
+            .write(&mut bytes, UiTheme::Dark, resized, true, (2, 4))
+            .unwrap();
+        String::from_utf8(bytes).unwrap()
+    };
+    let first = frame(&mut files, false);
+    assert_eq!(first.matches("a=t,f=100").count(), 1);
+    assert!(first.contains("x=0,y=0,w=100,h=128,c=53,r=34"));
+    assert!(files.graphic.as_ref().unwrap().upload.is_none());
+    files.shift(3);
+    let moved = frame(&mut files, false);
+    assert!(moved.contains("a=p,") && moved.contains("x=0,y=11,w=100,h=128"));
+    assert!(!moved.contains("f=100") && !moved.contains("d=I,"));
+    let resized = frame(&mut files, true);
+    assert!(resized.contains("d=I,") && resized.contains("a=t,f=100"));
+    files.run(Action::Close);
+    assert!(frame(&mut files, false).contains("d=I,"));
+    assert!(files.graphic.is_none());
+}

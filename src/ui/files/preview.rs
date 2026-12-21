@@ -27,7 +27,8 @@ pub(super) struct Graphic {
     pub id: u32,
     pub x: u16,
     pub y: u16,
-    pub sequence: String,
+    pub placement: String,
+    pub upload: Option<Vec<u8>>,
 }
 
 struct Job {
@@ -40,6 +41,7 @@ pub(super) struct Document {
     pub kind: Kind,
     pub lines: Vec<String>,
     pub image: Option<DynamicImage>,
+    pub uploaded: bool,
     pub status: Option<String>,
     pub size: u64,
     styles: Vec<(PathBuf, Option<(SystemTime, u64)>)>,

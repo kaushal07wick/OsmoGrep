@@ -273,8 +273,19 @@ try:
     wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]))
     drain(.3)
     assert len(requests)==1 and requests[0]['tool_choice']=='none'
-    assert save_lifecycle('after_first_response')['compatibility_renderers']==1, 'conversation surfaces must retain the compatible renderer until their native port is complete'
-    result['compatibility_renderer_starts_for_conversation'] = True
+    assert save_lifecycle('after_first_response')['compatibility_renderers']==0, 'plain replies must retain the native renderer'
+    result['native_plain_chat_without_node']=True
+    at=len(transcript)
+    send(b'\x02')
+    wait_for(lambda:b'test image.png' in plain(transcript[at:]))
+    moved=len(transcript)
+    send(b'\x1b[B')
+    wait_for(lambda:b'\x1b[6;' in transcript[moved:])
+    assert b'\x1b_G' not in transcript[moved:], 'file navigation must leave chat graphics alone'
+    closed=len(transcript)
+    send(b'\x1b')
+    wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[closed:]))
+    result['files_scroll_without_redrawing_chat']=True
     assert b'Auto-review queued' not in transcript[at:] and b'Auto-eval queued' not in transcript[at:]
     legacy_state_path=state_path
     latest=state_path.with_suffix('.latest').read_text().strip()
@@ -291,6 +302,7 @@ try:
     at=len(transcript)
     paste('keep center draft');send(b'\x13')  # Ctrl+S: works with Ghostty's unchanged Command+Left binding
     wait_for(lambda:b'Sessions' in plain(transcript[at:]) and b'Inactive' in plain(transcript[at:]))
+    assert save_lifecycle('sessions')['compatibility_renderers']==1, 'rich views must hand off to the full renderer'
     send(b'\x1bOP')  # F1 preview of the current session
     wait_for(lambda:b'GREETING_ONLY_OK' in plain(transcript[at:]) and b'esc sessions' in plain(transcript[at:]))
     restored=len(transcript)

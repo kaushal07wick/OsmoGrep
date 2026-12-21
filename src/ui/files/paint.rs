@@ -411,27 +411,37 @@ impl Viewer {
         let h = (rows as u32 * image.height() / total)
             .max(1)
             .min(image.height() - start);
-        let crop = image.crop_imm(0, start, image.width(), h);
         if kitty {
             let id = std::process::id().wrapping_mul(128).wrapping_add(121);
-            if let Ok(sequence) = art::png_graphic(
-                crop.to_rgba8().as_raw(),
-                crop.width(),
-                crop.height(),
-                id,
-                cols,
-                rows,
-                png::ColorType::Rgba,
-            ) {
+            let upload = (!self.document.uploaded)
+                .then(|| {
+                    let (w, h) = (image.width(), image.height());
+                    match image {
+                        image::DynamicImage::ImageRgb8(rgb) => {
+                            art::encode_png(rgb, w, h, png::ColorType::Rgb)
+                        }
+                        image::DynamicImage::ImageRgba8(rgba) => {
+                            art::encode_png(rgba, w, h, png::ColorType::Rgba)
+                        }
+                        _ => art::encode_png(&image.to_rgba8(), w, h, png::ColorType::Rgba),
+                    }
+                })
+                .transpose();
+            if let Ok(upload) = upload {
                 self.graphic = Some(Graphic {
                     id,
                     x,
                     y: body.y,
-                    sequence,
+                    placement: format!(
+                        "\x1b_Ga=p,i={id},p=1,x=0,y={start},w={},h={h},c={cols},r={rows},C=1,q=2;\x1b\\",
+                        image.width()
+                    ),
+                    upload,
                 });
                 return;
             }
         }
+        let crop = image.crop_imm(0, start, image.width(), h);
         let tiny = crop.thumbnail_exact(cols as u32, rows as u32 * 2).to_rgb8();
         for dy in 0..rows {
             for dx in 0..cols {
@@ -497,39 +507,52 @@ impl Viewer {
                 ResetColor
             )?;
         }
-        if !self.dirty && !resized && self.shown {
+        if !self.dirty && !resized {
             return Ok(());
         }
-        if let Some(old) = self.graphic.take() {
+        let old = self.graphic.take();
+        if resized {
+            self.document.uploaded = false;
+        }
+        let mut next = Buffer::empty(self.area);
+        let kitty = tmux || (std::env::var_os("TMUX").is_none() && terminal::kitty_terminal());
+        self.draw(&mut next, theme, kitty);
+        if let Some(old) = old {
+            // Keep the full image in the terminal while we move its visible rectangle.
+            let keep = self.document.uploaded && self.graphic.is_some();
+            let delete = if keep { "i" } else { "I" };
             write!(
                 out,
                 "{}",
-                terminal::graphic_sequence(&format!("\x1b_Ga=d,d=I,i={},q=2;\x1b\\", old.id), tmux)
+                terminal::graphic_sequence(
+                    &format!("\x1b_Ga=d,d={delete},i={},q=2;\x1b\\", old.id),
+                    tmux
+                )
             )?;
+            self.document.uploaded = keep;
         }
-        self.dirty = false;
         if self.area.is_empty() || !self.shown {
             self.previous = None;
             return Ok(());
         }
-        let mut next = Buffer::empty(self.area);
-        let kitty = if std::env::var_os("TMUX").is_some() {
-            tmux
-        } else {
-            terminal::kitty_terminal()
-        };
-        self.draw(&mut next, theme, kitty);
         let previous = self
             .previous
             .take()
             .filter(|b| !resized && b.area == self.area)
             .unwrap_or_else(|| Buffer::empty(self.area));
         CrosstermBackend::new(&mut *out).draw(previous.diff(&next).into_iter())?;
-        if let Some(g) = &self.graphic {
+        if let Some(g) = &mut self.graphic {
+            if let Some(png) = g.upload.take() {
+                let header = format!("a=t,f=100,i={},q=2", g.id);
+                for chunk in art::kitty_chunks(&png, &header) {
+                    out.write_all(terminal::graphic_sequence(&chunk, tmux).as_bytes())?;
+                }
+                self.document.uploaded = true;
+            }
             queue!(
                 out,
                 MoveTo(g.x, g.y),
-                Print(terminal::graphic_at(&g.sequence, tmux, origin, g.x, g.y))
+                Print(terminal::graphic_at(&g.placement, tmux, origin, g.x, g.y))
             )?;
         }
         self.previous = Some(next);
