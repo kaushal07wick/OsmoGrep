@@ -8,6 +8,13 @@ pub struct Binding {
     pub default: &'static str,
     pub command: Option<&'static str>,
 }
+pub const FILES: Binding = Binding {
+    id: "files",
+    label: "Toggle file viewer",
+    group: "Workspace",
+    default: "ctrl+b",
+    command: None,
+};
 pub const BINDINGS: &[Binding] = &[
     Binding {
         id: "find",
@@ -16,6 +23,7 @@ pub const BINDINGS: &[Binding] = &[
         default: "ctrl+p",
         command: Some("/find"),
     },
+    FILES,
     Binding {
         id: "agents",
         label: "Sessions and team",

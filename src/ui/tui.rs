@@ -104,16 +104,34 @@ fn header_height(state: &AgentState, available_height: u16) -> u16 {
 }
 
 /// All panels share one readable column, including cursor and popup coordinates.
+#[cfg(test)]
 pub fn draw_ui<B: Backend>(
     terminal: &mut Terminal<B>,
     state: &AgentState,
+) -> io::Result<(Rect, Rect, Rect)> {
+    draw_with_files(terminal, state, None)
+}
+
+pub(super) fn draw_with_files<B: Backend>(
+    terminal: &mut Terminal<B>,
+    state: &AgentState,
+    mut files: Option<&mut super::files::Viewer>,
 ) -> io::Result<(Rect, Rect, Rect)> {
     let mut input_rect = Rect::default();
     let mut exec_rect = Rect::default();
     let mut hint_rect = Rect::default();
 
     terminal.draw(|f| {
-        let area = f.size();
+        let mut area = f.size();
+        let mut focus = false;
+        if let Some(files) = files.as_deref_mut() {
+            focus = files.focused();
+            area.width = files.chat_width(area.width);
+            files.native(f.buffer_mut(), state.theme);
+            if files.covers_chat() {
+                return;
+            }
+        }
         if state.ui.pending_update.is_some() {
             render_update_screen(f, state);
             return;
@@ -187,7 +205,7 @@ pub fn draw_ui<B: Backend>(
         render_execution(f, execution, state, lines);
         render_running_badge(f, running, state);
         render_voice_bar(f, panels[2], state);
-        render_input_box(f, input_rect, state);
+        render_input_box(f, input_rect, state, !focus);
         render_status_bar(f, panels[4], state);
         if let Some((characters, _)) = state
             .ui
@@ -1064,7 +1082,7 @@ fn render_voice_bar(f: &mut Frame, area: Rect, state: &AgentState) {
 }
 
 /// input box ui
-fn render_input_box(f: &mut Frame, area: Rect, state: &AgentState) {
+fn render_input_box(f: &mut Frame, area: Rect, state: &AgentState, cursor: bool) {
     if area.height < 3 || area.width == 0 {
         return;
     }
@@ -1175,7 +1193,9 @@ fn render_input_box(f: &mut Frame, area: Rect, state: &AgentState) {
         .saturating_add(1)
         .saturating_add(cursor_y_offset.min(visible_lines.saturating_sub(1)) as u16);
 
-    f.set_cursor(cursor_x, cursor_y);
+    if cursor {
+        f.set_cursor(cursor_x, cursor_y);
+    }
 }
 
 fn display_cursor_byte_index(state: &AgentState, raw: &str) -> usize {

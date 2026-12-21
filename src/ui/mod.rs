@@ -1,5 +1,6 @@
 //! ui/mod.rs
 mod art;
+mod files;
 pub mod diff;
 pub mod frame;
 pub mod helper;

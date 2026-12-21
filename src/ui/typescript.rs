@@ -402,7 +402,12 @@ impl TypeScriptUi {
         })
     }
 
-    pub fn handle_visual_event(&mut self, event: &Event, state: &mut AgentState) -> bool {
+    pub fn handle_visual_event(
+        &mut self,
+        event: &Event,
+        state: &mut AgentState,
+        files: &mut super::files::Viewer,
+    ) -> bool {
         if let Event::Mouse(mouse) = event {
             if state.ui.input_mode != InputMode::ApiKey
                 && state.ui.pending_update.is_none()
@@ -565,6 +570,13 @@ impl TypeScriptUi {
                             .contains((mouse.column, mouse.row).into())
                     }) {
                         match control.id.as_str() {
+                            "file" => {
+                                if let Some(label) = control.label.as_deref() {
+                                    if let Err(error) = files.open_link(label) {
+                                        crate::logger::log_status(state, error);
+                                    }
+                                }
+                            }
                             "source" => {
                                 if let Some(source) = control.label.as_deref() {
                                     if let Err(e) = super::experience::source(state, source) {
@@ -693,7 +705,10 @@ impl TypeScriptUi {
         model: &ModelConfig,
         width: u16,
         height: u16,
+        files: &mut super::files::Viewer,
     ) -> Result<Option<(Rect, Rect, usize, bool)>, String> {
+        let screen_width = width;
+        let width = files.chat_width(width);
         let started = Instant::now();
         let can_start_native = self
             .node
@@ -841,10 +856,11 @@ impl TypeScriptUi {
                         | "link"
                         | "workspace"
                         | "source"
+                        | "file"
                 ) || c.id == "choice"
                     && (!c.index.is_some_and(|i| i <= 1000)
                         || c.label.as_ref().is_none_or(|s| s.len() > 160))
-                    || matches!(c.id.as_str(), "workspace" | "source")
+                    || matches!(c.id.as_str(), "workspace" | "source" | "file")
                         && c.label.as_ref().is_none_or(|s| {
                             s.is_empty() || s.len() > 4096 || s.chars().any(char::is_control)
                         })
@@ -884,6 +900,14 @@ impl TypeScriptUi {
             })
         {
             return Err("TypeScript UI frame outside terminal bounds".into());
+        }
+        if files.covers_chat() {
+            frame.native_art.clear();
+            frame.images.clear();
+            frame.rows.clear();
+            frame.controls.clear();
+            frame.artwork = None;
+            frame.animate = false;
         }
         if frame.native_art.is_empty() {
             self.artwork.clear();
@@ -950,24 +974,26 @@ impl TypeScriptUi {
             )
             .map_err(|e| e.to_string())?;
         }
-        let resized = self.size != (width, height);
+        let resized =
+            self.size != (width, height) || self.previous.is_empty() != files.covers_chat();
         if resized && self.tmux_graphics {
             self.pane_origin = super::terminal::pane_origin()?;
         }
         if resized {
             queue!(output, Print("\x1b[49m"), Clear(ClearType::All)).map_err(|e| e.to_string())?;
         }
+        // EL would erase the native file pane on every chat repaint.
+        let blank = (width < screen_width).then(|| " ".repeat(width as usize));
         for (y, row) in frame.rows.iter().enumerate() {
             if resized || self.previous.get(y) != Some(row) {
-                queue!(
-                    output,
-                    MoveTo(0, y as u16),
-                    Print("\x1b[0m"),
-                    Clear(ClearType::UntilNewLine),
-                    Print(row),
-                    Print("\x1b[0m")
-                )
+                queue!(output, MoveTo(0, y as u16), Print("\x1b[0m")).map_err(|e| e.to_string())?;
+                if let Some(blank) = &blank {
+                    queue!(output, Print(blank), MoveTo(0, y as u16))
+                } else {
+                    queue!(output, Clear(ClearType::UntilNewLine))
+                }
                 .map_err(|e| e.to_string())?;
+                queue!(output, Print(row), Print("\x1b[0m")).map_err(|e| e.to_string())?;
             }
         }
         for image in &frame.images {
@@ -1002,6 +1028,15 @@ impl TypeScriptUi {
                 }
             }
         }
+        files
+            .write(
+                &mut output,
+                state.theme,
+                resized,
+                self.tmux_graphics,
+                self.pane_origin,
+            )
+            .map_err(|e| e.to_string())?;
         self.images = frame.images;
         self.controls = frame.controls;
         if let Some(view) = &frame.transcript {
@@ -1011,11 +1046,13 @@ impl TypeScriptUi {
         queue!(
             output,
             MoveTo(frame.cursor.x, frame.cursor.y),
-            Print(if frame.cursor_visible.unwrap_or(true) {
-                "\x1b[0m\x1b[?25h\x1b[?2026l"
-            } else {
-                "\x1b[0m\x1b[?2026l"
-            })
+            Print(
+                if !files.focused() && frame.cursor_visible.unwrap_or(true) {
+                    "\x1b[0m\x1b[?25h\x1b[?2026l"
+                } else {
+                    "\x1b[0m\x1b[?2026l"
+                }
+            )
         )
         .map_err(|e| e.to_string())?;
         output.flush().map_err(|e| e.to_string())?;

@@ -108,6 +108,16 @@ Paste a screenshot, edit a long prompt, or queue the next request while a run co
 
 Make it yours through `/settings`, including appearance, keyboard shortcuts and the status line. On Kitty-compatible terminals, native graphics add fine paper grain and dot-dithered animation. Other terminals use a text fallback.
 
+### Files beside chat
+
+Click **‹** in the upper right or press **Ctrl+B**. Select a folder or file, or click a local filename in a reply. The pane follows edits to the open file. On narrow terminals it fills the screen. Your draft stays in chat.
+
+- **Tab** cycles through files. **Backspace** goes back to the file list or parent folder. **X** closes the active tab.
+- Click **Preview** or **Source** for HTML and Markdown, or press **V**. Arrow keys scroll. **C** copies the path, **F** reveals the file, and **O** opens supported media in a player.
+- Click the composer to keep chatting. **Esc** closes the focused viewer. With chat focused, **Esc** still interrupts a running agent.
+
+HTML previews use a temporary headless Firefox profile to capture a static page with local styles, with scripts and external resources disabled. Source view works without Firefox. Kitty-compatible terminals display sharp images. Other terminals use colored cells. Text previews support UTF-8 files up to 256 KiB. Viewing a file leaves it out of model context.
+
 <details>
 <summary><strong>See the motion and usage views</strong></summary>
 

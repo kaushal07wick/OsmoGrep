@@ -5,12 +5,13 @@ use ratatui::{backend::CrosstermBackend, layout::Rect, Terminal};
 use crate::{
     agent::ModelConfig,
     state::{AgentState, LogLevel},
-    ui::tui::draw_ui,
+    ui::tui::draw_with_files,
 };
 
 use super::frame::FrameClock;
 
 pub struct TuiRuntime {
+    files: super::files::Viewer,
     frame: FrameClock,
     dirty: bool,
     input_rect: Rect,
@@ -37,6 +38,7 @@ impl Default for TuiRuntime {
                 }
             };
         Self {
+            files: super::files::Viewer::default(),
             frame: FrameClock::default(),
             dirty: true,
             input_rect: Rect::default(),
@@ -65,6 +67,9 @@ impl TuiRuntime {
         if size != self.last_size {
             self.last_size = size;
             self.mark_dirty();
+        }
+        if self.files.poll(state, size) {
+            self.dirty = true;
         }
         state.ui.presentation_model = Some(model.clone());
         if (!self.dirty && !self.animating) || !self.frame.draw_due(now) {
@@ -100,7 +105,7 @@ impl TuiRuntime {
         if let Some(ui) = self.typescript.as_mut() {
             self.request_revision.get_or_insert(self.revision);
             let size = terminal.size()?;
-            match ui.draw(state, model, size.width, size.height) {
+            match ui.draw(state, model, size.width, size.height, &mut self.files) {
                 Ok(Some((input, exec, editor_width, animate))) => {
                     self.input_rect = input;
                     self.exec_rect = exec;
@@ -136,7 +141,7 @@ impl TuiRuntime {
             io::stdout().write_all(b"\x1b[?1000h\x1b[?1002h\x1b[?1006h")?;
         }
         state.ui.exec_scroll_max = usize::MAX;
-        let (input, _, exec) = draw_ui(terminal, state)?;
+        let (input, _, exec) = draw_with_files(terminal, state, Some(&mut self.files))?;
         self.animating = state
             .ui
             .copy_notice
@@ -181,8 +186,11 @@ impl TuiRuntime {
         event: &crossterm::event::Event,
         state: &mut AgentState,
     ) -> bool {
+        if self.files.handle(event, state) {
+            return true;
+        }
         self.typescript
             .as_mut()
-            .is_some_and(|ui| ui.handle_visual_event(event, state))
+            .is_some_and(|ui| ui.handle_visual_event(event, state, &mut self.files))
     }
 }

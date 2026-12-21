@@ -1692,6 +1692,7 @@ dependencies = [
  "sha2",
  "similar",
  "sysinfo",
+ "tempfile",
  "tokio",
  "toml",
  "tree-sitter",

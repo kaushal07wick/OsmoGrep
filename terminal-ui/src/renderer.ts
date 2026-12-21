@@ -67,7 +67,7 @@ export interface Rendered {
   animationIntervalMs?:number;
   artwork: Rect | null;
   nativeArt?: (Rect & {id:number;kind:'intro'|'orb';elapsed:number;light:boolean;scene?:Scene;bright?:boolean;reduced?:boolean})[];
-  controls?:{id:'model'|'provider'|'choice'|'voice'|'team'|'copy'|'update'|'permission'|'expand'|'latest'|'link'|'workspace'|'source';index?:number;label?:string;x:number;y:number;width:number;height:number}[];
+  controls?:{id:'model'|'provider'|'choice'|'voice'|'team'|'copy'|'update'|'permission'|'expand'|'latest'|'link'|'workspace'|'source'|'file';index?:number;label?:string;x:number;y:number;width:number;height:number}[];
   transcript?:{x:number;y:number;width:number;height:number;start:number;maxScroll:number;lineWidths:number[];scrollbar?:Rect|null};
   selectionText?:string;
   workspaceScroll?:{requested:number;offset:number};
@@ -276,7 +276,7 @@ export function render(v: View): Rendered {
     const sources=sourceLinks(line,light);
     const marked=webLinks(sources.text,light);
     put(execution.y+i,highlightTranscript(marked.text,start+i,v.transcriptSelection,light),gutter+pad,width-pad*2);
-    if(!v.panel&&!v.approval&&!v.update&&!v.masked&&!v.commands.length)for(const link of sources.links){const length=Math.min(link.width,width-pad*2-link.x);if(length>0)controls.push({id:'source',label:link.label,x:gutter+pad+link.x,y:execution.y+i,width:length,height:1});}
+    if(!v.panel&&!v.approval&&!v.update&&!v.masked&&!v.commands.length)for(const link of sources.links){const length=Math.min(link.width,width-pad*2-link.x);if(length>0)controls.push({id:link.file?'file':'source',label:link.label,x:gutter+pad+link.x,y:execution.y+i,width:length,height:1});}
     if(!v.panel&&!v.approval&&!v.update&&!v.masked&&!v.commands.length)for(const link of marked.links){
       const length=Math.min(link.width,width-pad*2-link.x);
       if(length>0)controls.push({id:'link',label:link.url,x:gutter+pad+link.x,y:execution.y+i,width:length,height:1});
