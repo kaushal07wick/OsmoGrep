@@ -238,6 +238,7 @@ Important environment overrides:
 | `OSMOGREP_NO_STREAM` | Request non-streaming responses |
 | `OSMOGREP_MOUSE` | Mouse reporting; `off` leaves keyboard navigation available |
 | `OSMOGREP_UI=native` | Select the native Rust interface |
+| `OSMOGREP_TRANSPARENT_INPUT` | `1` lets the terminal background show through the composer. `0` keeps the themed bar. Unset follows Antimatter on macOS. |
 | `OSMOGREP_DISABLE_UPDATE_CHECK` | Disable silent background update checks |
 
 ## Development

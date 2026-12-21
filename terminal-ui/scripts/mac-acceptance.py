@@ -109,6 +109,7 @@ fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',44,160,0,0))
 before = termios.tcgetattr(slave)
 test_home=repo/'test-home';test_home.mkdir()
 env = os.environ.copy()
+env['OSMOGREP_TRANSPARENT_INPUT'] = '0'  # Exercise both paper themes regardless of the host backdrop.
 env['HOME']=str(test_home)
 env.update({'TERM':'xterm-ghostty','TERM_PROGRAM':'ghostty','COLORTERM':'truecolor',
             'OPENAI_API_KEY':'local-ui-test-key','OSMOGREP_BASE_URL':f'http://127.0.0.1:{server.server_port}',

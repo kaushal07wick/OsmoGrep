@@ -19,6 +19,85 @@ pub(crate) fn kitty_terminal() -> bool {
         )
 }
 
+pub(super) fn transparent_input() -> bool {
+    match std::env::var("OSMOGREP_TRANSPARENT_INPUT").as_deref() {
+        Ok("1") => true,
+        Ok("0") => false,
+        #[cfg(target_os = "macos")]
+        _ => antimatter::full_bleed(),
+        #[cfg(not(target_os = "macos"))]
+        _ => false,
+    }
+}
+
+#[cfg(target_os = "macos")]
+mod antimatter {
+    use objc2_core_foundation::{CFBoolean, CFPreferencesCopyAppValue, CFString};
+    use std::{cell::Cell, path::Path, time::Instant};
+
+    pub(super) fn full_bleed() -> bool {
+        // Recheck on redraw after a theme change without reading preferences every frame.
+        thread_local! {
+            static LAST: Cell<Option<(Instant, bool)>> = const { Cell::new(None) };
+        }
+        if let Some((at, value)) = LAST.get() {
+            if at.elapsed().as_secs() == 0 {
+                return value;
+            }
+        }
+        let hosted = std::env::var_os("ANTIMATTER_SESSION").is_some()
+            || std::env::var_os("GHOSTTY_RESOURCES_DIR").is_some_and(|path| {
+                Path::new(&path).ends_with("Antimatter.app/Contents/Resources/ghostty")
+            });
+        let value = hosted && backdrop_visible();
+        LAST.set(Some((Instant::now(), value)));
+        value
+    }
+
+    fn backdrop_visible() -> bool {
+        let app = CFString::from_str("local.antimatter.app");
+        let accessibility = CFString::from_str("com.apple.universalaccess");
+        let flag = |domain: &CFString, key: &str, fallback| {
+            CFPreferencesCopyAppValue(&CFString::from_str(key), domain)
+                .and_then(|v| v.downcast_ref::<CFBoolean>().map(CFBoolean::as_bool))
+                .unwrap_or(fallback)
+        };
+        if !flag(&app, "AntimatterMatchTerminal", true)
+            || !flag(&app, "AntimatterAurora", true)
+            || flag(&accessibility, "reduceTransparency", false)
+            || flag(&accessibility, "increaseContrast", false)
+        {
+            return false;
+        }
+        let theme = CFPreferencesCopyAppValue(&CFString::from_str("AntimatterTheme"), &app)
+            .and_then(|v| v.downcast_ref::<CFString>().map(ToString::to_string));
+        // Antimatter defaults to Aurora. A custom image replaces even a solid theme.
+        uses_backdrop(
+            theme.as_deref().unwrap_or("aurora"),
+            flag(&app, "AntimatterUseImage", false),
+        )
+    }
+
+    fn uses_backdrop(theme: &str, image: bool) -> bool {
+        image
+            || !matches!(
+                theme,
+                "pitch-matte-black" | "piano-black" | "light" | "04-paper-and-ink"
+            )
+    }
+
+    #[test]
+    fn paper_stays_on_neutral_themes_unless_an_image_is_active() {
+        for theme in ["pitch-matte-black", "piano-black", "light"] {
+            assert!(!uses_backdrop(theme, false));
+            assert!(uses_backdrop(theme, true));
+        }
+        for theme in ["aurora", "03-bone", "05-midnight-iris"] {
+            assert!(uses_backdrop(theme, false));
+        }
+    }
+}
+
 pub(super) fn tmux_graphics_enabled() -> bool {
     if std::env::var_os("TMUX").is_none() {
         return false;

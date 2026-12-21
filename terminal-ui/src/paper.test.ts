@@ -42,3 +42,32 @@ test('Kitty paper is placed below selection backgrounds and is independent of ed
  }finally{setCapabilities({images:null,trueColor:true,hyperlinks:false});}
  assert.equal(render(fixture()).images.length,0);
 });
+
+test('full-bleed backgrounds keep the composer clear without moving text or hiding selections', () => {
+  try {
+    for (const images of ['kitty', null] as const) {
+      setCapabilities({ images, trueColor: true, hyperlinks: false });
+      for (const theme of ['dark', 'light']) {
+        const view = { ...fixture(), theme, provider: 'openai', nativeArtwork: true };
+        for (const input of ['', 'first\n界 second']) {
+          const v = { ...view, input, cursor: Array.from(input).length, running: !!input };
+          const solid = render(v);
+          const clear = render({ ...v, transparentInput: true });
+          assert.deepEqual(clear.input, solid.input);
+          assert.deepEqual(clear.cursor, solid.cursor);
+          assert.deepEqual(clear.rows.map(stripTerminalSequences), solid.rows.map(stripTerminalSequences));
+          assert.equal(solid.images.some(i => i.y === solid.input.y), images === 'kitty');
+          assert.deepEqual(clear.images, solid.images.filter(i => i.y !== solid.input.y));
+          for (const row of clear.rows.slice(clear.input.y, clear.input.y + clear.input.height)) {
+            assert.ok(row.startsWith('\x1b[49m'));
+            assert.doesNotMatch(row, /\x1b\[(?:4[0-8]|10[0-7])(?:;|m)/);
+          }
+        }
+        const selected = render({ ...view, transparentInput: true, input: 'abc', cursor: 2, selection: [1, 2] });
+        assert.match(selected.rows[selected.cursor.y]!, /\x1b\[7m(?:\x1b\[[0-9;]*m)*b\x1b\[27m\x1b\[49mc/);
+      }
+    }
+  } finally {
+    setCapabilities({ images: null, trueColor: true, hyperlinks: false });
+  }
+});

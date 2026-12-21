@@ -105,6 +105,7 @@ impl Bootstrap {
             .unwrap_or_else(|_| state.repo_root.display().to_string());
         let value = json!({"id":id,"width":width,"height":height,"cwd":cwd,"model":model.model,"provider":model.provider,
             "theme":state.theme.as_str(),"accent":state.accent.as_str(),"density":state.density.as_str(),
+            "transparentInput":super::super::terminal::transparent_input(),
             "input":ui.input,"cursor":ui.input.char_indices().take_while(|(at,_)|*at<ui.input_cursor.min(ui.input.len())).count(),
             "logs":state.logs.iter().map(|log|json!({"text":log.text,"level":"Info","kind":"Output"})).collect::<Vec<_>>(),
             "selection":state.input_selection().map(|r|[ui.input[..r.start].chars().count(),ui.input[..r.end].chars().count()]),
@@ -473,10 +474,14 @@ impl Bootstrap {
                 canvas.rows[h - 1].push_str(&right);
             }
         }
-        let mut paper = self.paper(n as u16, composer_height as u16, light)?;
-        paper.x = gutter as u16;
-        paper.y = composer_y as u16;
-        images.insert(0, paper);
+        if v["transparentInput"] == true {
+            self.paper = None;
+        } else {
+            let mut paper = self.paper(n as u16, composer_height as u16, light)?;
+            paper.x = gutter as u16;
+            paper.y = composer_y as u16;
+            images.insert(0, paper);
+        }
         // This path runs only on graphics terminals. Keep the surface below the PNG clear.
         let root = "\x1b[49m";
         let restore = format!("{RESET}{root}{foreground}");

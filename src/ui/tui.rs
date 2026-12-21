@@ -1157,6 +1157,7 @@ fn render_input_box(f: &mut Frame, area: Rect, state: &AgentState) {
     )));
 
     let paper = match state.theme {
+        _ if super::terminal::transparent_input() => Color::Reset,
         UiTheme::Dark => Color::Rgb(37, 37, 33),
         UiTheme::Light => Color::Rgb(220, 214, 199),
     };

@@ -1136,6 +1136,7 @@ fn view(state: &AgentState, model: &ModelConfig, id: u64, width: u16, height: u1
     snapshot["copyNotice"] = json!(ui.copy_notice.filter(|(_,at)| at.elapsed().as_secs() < 3).map(|(characters,at)| json!({"characters":characters,"age":at.elapsed().as_millis() as u64})));
     snapshot["queuedMessages"] = json!(ui.queued_agent_prompts.len());
     snapshot["workspaceStatus"] = json!(ui.workspace_status);
+    snapshot["transparentInput"] = json!(super::terminal::transparent_input());
     snapshot["userTurns"] = json!(ui.user_turns);
     snapshot["conversationStarted"] = json!(state
         .conversation

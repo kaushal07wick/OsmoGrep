@@ -39,6 +39,7 @@ export interface View {
   introScene?: Scene;
   introBright?: boolean;
   nativeArtwork?: boolean;
+  transparentInput?: boolean;
   conversationStarted?:boolean;
   userTurns?:number;
   workspaceStatus?:string|null;
@@ -120,6 +121,7 @@ export function render(v: View): Rendered {
   const images: Rendered['images'] = [];
   const nativeArt:NonNullable<Rendered['nativeArt']>=[];
   const paperGraphics=getCapabilities().images==='kitty';
+  const defaultBackground=paperGraphics || !!v.transparentInput;
   const tint = (color: string) => (s: string) => color + s + reset;
   const markdown = (text: string, n: number) => new Markdown(clean(text), 0, 0, {
     heading: s => fg + bold(s) + reset, link: tint(light?rgb(38,103,175):rgb(112,166,224)), linkUrl: tint(light?rgb(38,103,175):rgb(112,166,224)), code: tint(accent),
@@ -352,12 +354,12 @@ export function render(v: View): Rendered {
       });
     });
   }
-  for (let y = composerY; y < composerY + composerHeight; y++) put(y, paperRow('',width,y-composerY,composerHeight,light,paperGraphics));
+  for (let y = composerY; y < composerY + composerHeight; y++) put(y, paperRow('',width,y-composerY,composerHeight,light,defaultBackground));
   if(verticalPad&&!v.masked&&!v.permission&&!v.update){
     let right=gutter+width-pad;const capsules:{x:number;content:string}[]=[];
     const capsule=(id:'voice'|'team',label:string)=>{const content=clip(label,Math.max(1,right-gutter-pad));if(!content)return;const x=right-visibleWidth(content);capsules.push({x,content});controls.push({id,x,y:composerY,width:visibleWidth(content),height:1});right=x-3;};
     if(v.voiceState?.enabled||v.voiceState?.connected||(!v.voiceState&&v.voice)) capsule('voice',v.voiceState?.connected?`◉ ${v.voiceState.partial?'Hearing you':'Listening'}`:v.voiceState?.enabled?'◌ Connecting voice':plain(v.voice??'○ Voice'));
-    let line='';for(const c of capsules.sort((a,b)=>a.x-b.x))line+=' '.repeat(Math.max(0,c.x-gutter-visibleWidth(line)))+c.content;if(capsules.length)put(composerY,paperRow(line,width,0,composerHeight,light,paperGraphics));
+    let line='';for(const c of capsules.sort((a,b)=>a.x-b.x))line+=' '.repeat(Math.max(0,c.x-gutter-visibleWidth(line)))+c.content;if(capsules.length)put(composerY,paperRow(line,width,0,composerHeight,light,defaultBackground));
   }
   teamDock.forEach((line, index) => put(composerY - teamHeight + 1 + index, line, gutter + pad, Math.max(1, width - pad * 2)));
   const copyNotice = v.copyNotice && v.copyNotice.age < 3000 && Number.isSafeInteger(v.copyNotice.characters) && v.copyNotice.characters >= 0;
@@ -404,7 +406,7 @@ export function render(v: View): Rendered {
     const prefix = index === 0 ? '❯ ' : '  ';
     for(const ref of v.references??[]){if(styled.includes(ref.label))styled=styled.replaceAll(ref.label,accent+ref.label+paper.foreground);}
     const content = ' '.repeat(pad) + accent + prefix + paper.foreground + styled;
-    put(textY + i, paperRow(content,width,textY+i-composerY,composerHeight,light,paperGraphics));
+    put(textY + i, paperRow(content,width,textY+i-composerY,composerHeight,light,defaultBackground));
   }
   if (footerHeight) {
     const showHints=!v.running&&!v.panel&&!v.masked&&!v.permission&&!v.update&&v.elapsed>=120000&&v.logs.some(log=>log.text.startsWith('USER|'));
@@ -462,8 +464,8 @@ export function render(v: View): Rendered {
       paint(menuY + (chrome ? 3 : 0) + i, (active ? accent + '  › ' + bold(label) : dim + '    ' + label) + description);
     }
   }
-  const rootBackground = paperGraphics ? '\x1b[49m' : light ? '\x1b[48;2;250;250;250m' : '\x1b[48;2;0;0;0m';
-  if(paperGraphics)images.unshift({...paperGraphic(width,composerHeight,light,(process.pid*128+126)>>>0),x:gutter,y:composerY});
+  const rootBackground = defaultBackground ? '\x1b[49m' : light ? '\x1b[48;2;250;250;250m' : '\x1b[48;2;0;0;0m';
+  if(paperGraphics && !v.transparentInput)images.unshift({...paperGraphic(width,composerHeight,light,(process.pid*128+126)>>>0),x:gutter,y:composerY});
 
 
   return {

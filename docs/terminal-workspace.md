@@ -86,6 +86,11 @@ remove obsolete image data. Copied text stays clean. `/theme light` and `/theme 
 surface. Other terminals and the native renderer use a uniform matte surface in the same
 base material colors, without cell-sized checkerboard noise.
 
+On macOS, the composer follows Antimatter’s backdrop. Colored themes and custom
+images show through the input. Black, Paper and Quiet keep the solid bar, as do
+Reduce Transparency and Increase Contrast. In other terminals, use
+`OSMOGREP_TRANSPARENT_INPUT=1 osmogrep` to show a wallpaper through the input.
+
 Tool output folds after three lines. **Ctrl+T** toggles details and longer diff
 hunks; it can be remapped in Keymap. Changed lines have numbers and shaded
 backgrounds. Pending permissions sit above the input while the transcript stays

@@ -65,6 +65,34 @@ fn native_startup_matches_approved_frames_and_texture_pixels() {
 }
 
 #[test]
+fn full_bleed_switches_only_the_paper_layer() {
+    let mut renderer = Bootstrap::default();
+    for theme in ["dark", "light"] {
+        for input in ["", "a界\nsecond line"] {
+            let mut view = json!({
+                "width": 100, "height": 28, "theme": theme, "input": input,
+                "cursor": input.chars().count(), "provider": "openai",
+                "statusEntries": [{"id": "model", "value": "test-model"}]
+            });
+            let mut solid = renderer.render(&view).unwrap().unwrap();
+            assert_eq!(solid.images.remove(0).id % 128, 126);
+            assert_eq!(solid.images[0].id % 128, 124);
+            view["transparentInput"] = json!(true);
+            let clear = renderer.render(&view).unwrap().unwrap();
+            assert!(renderer.paper.is_none());
+            let top = usize::from(clear.input.y);
+            for row in &clear.rows[top..top + usize::from(clear.input.height)] {
+                assert!(row.starts_with("\x1b[49m") && !row.contains("\x1b[48;"));
+            }
+            assert_eq!(
+                serde_json::to_value(clear).unwrap(),
+                serde_json::to_value(solid).unwrap()
+            );
+        }
+    }
+}
+
+#[test]
 fn native_startup_falls_back_without_dropping_user_content() {
     let mut state = crate::init_state();
     assert!(eligible(&state));

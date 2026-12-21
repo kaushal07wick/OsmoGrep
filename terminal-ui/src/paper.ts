@@ -5,12 +5,12 @@ const reset='\x1b[0m';
 const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
 export function paperColors(light:boolean){return {foreground:light?'\x1b[38;2;48;46;40m':'\x1b[38;2;223;218;205m',muted:light?'\x1b[38;2;121;115;102m':'\x1b[38;2;142;139;125m'};}
 
-/** Text stays text. Graphics use the default cell background so the negative-z paper remains visible. */
-export function paperRow(content:string,width:number,row:number,height:number,light:boolean,graphics=false):string {
+/** Default cells reveal the terminal or the negative-z paper. Keep selection contrast explicit. */
+export function paperRow(content:string,width:number,row:number,height:number,light:boolean,defaultBackground=false):string {
   const base=light?[220,214,199]:[37,37,33],foreground=paperColors(light).foreground;
   const edge=row===0?(light?4:2):row===height-1?(light?-7:-3):0;
   let inverse=false;
-  const bg=()=>graphics&&!inverse?'\x1b[49m':`\x1b[48;2;${base.map(n=>n+edge).join(';')}m`;
+  const bg=()=>defaultBackground&&!inverse?'\x1b[49m':`\x1b[48;2;${base.map(n=>n+edge).join(';')}m`;
   const clipped=truncateToWidth(content,Math.max(1,width),'');let result=foreground,x=0,last='';
   const write=(text:string)=>{for(const {segment}of graphemes.segment(text)){const cells=visibleWidth(segment);if(x+cells>width)break;const color=bg();if(color!==last){result+=color;last=color;}result+=segment;x+=cells;}};
   for(const token of clipped.split(/(\x1b\[[0-9;]*m)/g)){
