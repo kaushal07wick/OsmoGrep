@@ -81,7 +81,7 @@ fn endpoint(url: &str) -> Result<(), String> {
     Ok(())
 }
 fn post(url: &str, form: &BTreeMap<&str, String>) -> Result<Value, String> {
-    let response = reqwest::blocking::Client::builder()
+    let response = crate::http::blocking()
         .timeout(Duration::from_secs(20))
         .redirect(reqwest::redirect::Policy::none())
         .build()

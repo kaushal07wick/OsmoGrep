@@ -83,7 +83,7 @@ fn parse(bytes: &[u8]) -> Result<Profile, String> {
     Ok(value)
 }
 fn fetch(url: &str, token: &str) -> Result<Profile, String> {
-    let response = reqwest::blocking::Client::builder()
+    let response = crate::http::blocking()
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(20))
         .redirect(reqwest::redirect::Policy::none())

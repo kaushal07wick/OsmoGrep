@@ -454,7 +454,7 @@ impl GithubClient {
             headers.insert(AUTHORIZATION, HeaderValue::from_str(&value)?);
         }
 
-        let client = Client::builder().default_headers(headers).build()?;
+        let client = crate::http::blocking().default_headers(headers).build()?;
         Ok(Self { client })
     }
 

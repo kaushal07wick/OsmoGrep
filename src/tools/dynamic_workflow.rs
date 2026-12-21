@@ -707,7 +707,7 @@ struct SearchResult {
 
 fn search_web(query: &str, limit: usize) -> Result<Vec<SearchResult>, String> {
     let url = format!("https://duckduckgo.com/html/?q={}", encode_query(query));
-    let client = reqwest::blocking::Client::builder()
+    let client = crate::http::blocking()
         .timeout(Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?;
@@ -761,7 +761,7 @@ fn fetch_source(result: SearchResult) -> Value {
 }
 
 fn fetch_text(url: &str, max_chars: usize) -> Result<(u16, String, String), String> {
-    let client = reqwest::blocking::Client::builder()
+    let client = crate::http::blocking()
         .timeout(Duration::from_secs(25))
         .build()
         .map_err(|e| e.to_string())?;

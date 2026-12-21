@@ -43,7 +43,7 @@ impl Tool for WebFetch {
             .unwrap_or(10_000)
             .clamp(500, 50_000);
 
-        let client = reqwest::blocking::Client::builder()
+        let client = crate::http::blocking()
             .timeout(std::time::Duration::from_secs(25))
             .build()
             .map_err(|e| e.to_string())?;

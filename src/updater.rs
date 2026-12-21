@@ -180,7 +180,7 @@ fn release_notes(body: &str) -> Vec<String> {
 
 fn fetch_latest_release() -> Result<Release, String> {
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
-    reqwest::blocking::Client::builder()
+    crate::http::blocking()
         .timeout(Duration::from_secs(5))
         .build()
         .map_err(|e| e.to_string())?
@@ -241,7 +241,7 @@ pub(crate) fn download(
     stage: &'static str,
     progress: &mut impl FnMut(InstallProgress),
 ) -> Result<(), String> {
-    let client = reqwest::blocking::Client::builder()
+    let client = crate::http::blocking()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(180))
         .build()

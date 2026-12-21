@@ -3098,7 +3098,7 @@ fn fetch_model_catalog(model: &ModelConfig, key: Option<&str>) -> Result<Vec<Str
     {
         return Err("Invalid endpoint".into());
     }
-    let client = reqwest::blocking::Client::builder()
+    let client = crate::http::blocking()
         .connect_timeout(Duration::from_secs(2))
         .timeout(Duration::from_secs(5))
         .redirect(reqwest::redirect::Policy::none())

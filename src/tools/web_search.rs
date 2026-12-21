@@ -44,7 +44,7 @@ impl Tool for WebSearch {
             .min(20);
 
         let url = format!("https://duckduckgo.com/html/?q={}", encode_query(query));
-        let client = reqwest::blocking::Client::builder()
+        let client = crate::http::blocking()
             .timeout(std::time::Duration::from_secs(20))
             .build()
             .map_err(|e| e.to_string())?;

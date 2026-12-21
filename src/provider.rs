@@ -689,7 +689,7 @@ pub fn request(
     let worker_cancel = cancel.clone();
     crate::mcp::runtime().spawn(async move {
         let fetch=async {
-            let client=reqwest::Client::builder().connect_timeout(Duration::from_secs(10)).timeout(Duration::from_secs(120))
+            let client=crate::http::asynchronous().connect_timeout(Duration::from_secs(10)).timeout(Duration::from_secs(120))
                 .redirect(reqwest::redirect::Policy::none()).build().map_err(|e|Failure::from(e.to_string()))?;
             let request=client.post(url).json(&body);
             let request=if protocol==Api::AnthropicMessages {request.header("x-api-key",&key).header("anthropic-version","2023-06-01")}

@@ -93,7 +93,7 @@ fn avatar(id: &str) -> Option<String> {
     if id.is_empty() || id.len() > 32 || !id.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let client = reqwest::blocking::Client::builder()
+    let client = crate::http::blocking()
         .timeout(Duration::from_millis(1200))
         .redirect(reqwest::redirect::Policy::none())
         .build()

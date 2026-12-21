@@ -16,6 +16,7 @@ mod editor;
 mod file_guard;
 mod harness;
 mod hooks;
+mod http;
 mod intelligence;
 mod lab;
 mod language_server;
